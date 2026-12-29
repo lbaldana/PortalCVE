@@ -61,6 +61,34 @@
         } finally { lendoGup = false; lapisGup(); }
     }
 
+    // ---------- Validação da GUP correta (só tela: a marcação ainda não é salva) ----------
+    // Habilita para Central de Cadastro e Administrador com o campo preenchido. Marcado, trava o campo e não desmarca.
+    // O campo é travado com disabled: readOnly tiraria o valor do corpo do salvar.
+    function validacaoGup() {
+        const campo = $('[data-campo="gupInformada"]');
+        if (!campo) return;
+        let chk = $('#gup-validado');
+        if (!chk) {
+            const linha = document.createElement('div');
+            linha.className = 'd-flex align-items-center gap-3';
+            campo.before(linha);
+            linha.append(campo);
+            linha.insertAdjacentHTML('beforeend', '<div class="form-check flex-shrink-0 mb-0"><input type="checkbox" class="form-check-input" id="gup-validado" disabled><label class="form-check-label" for="gup-validado">Validado</label></div>');
+            chk = $('#gup-validado');
+            // O checkbox não vai no salvar: não marca a tela como alterada
+            chk.addEventListener('input', e => e.stopPropagation());
+            chk.addEventListener('change', e => {
+                e.stopPropagation();
+                if (chk.checked) campo.disabled = true;
+                validacaoGup();
+            });
+        }
+        chk.disabled = chk.checked || !ehHub() || campo.disabled || !campo.value.trim();
+    }
+    ['input', 'change'].forEach(tipo => document.addEventListener(tipo, e => {
+        if (e.target.matches && e.target.matches('[data-campo="gupInformada"]')) validacaoGup();
+    }));
+
     // ---------- Pesquisa QSA ----------
     // Preenchida pelo HUB: o asterisco só aparece para quem edita
     const COLUNAS_QSA = [['nomeCompleto', 'Nome completo'], ['funcao', 'Função'], ['cpf', 'CPF']];
@@ -151,6 +179,7 @@
         montarQsa(o.pesquisasQsa || []);
         nomesDoAnalista();
         lapisGup();
+        validacaoGup();
         $$('[data-colecao="clientesAdicionais"] [data-item="documento"]').forEach(i => { if (i.value.trim()) conferirClienteAdicional(i); });
     });
 
