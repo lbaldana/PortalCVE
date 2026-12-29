@@ -1,0 +1,32 @@
+﻿@model List<UserAlertNotificationViewModel>
+
+@if (Model == null || !Model.Any())
+{
+    <li class="dropdown-item text-center text-muted small">Nenhuma notificação</li>
+}
+else
+{
+    @foreach (var notification in Model)
+    {
+        <li class="dropdown-item notification-item py-2"
+            data-id="@notification.Id"
+            data-bs-toggle="modal"
+            data-bs-target="#notificationModal"
+            data-title="@notification.Subject"
+            data-date="@notification.CreatedDate.ToString("dd/MM/yyyy")"
+            data-content="@notification.Body"
+            style="cursor: pointer;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="notification-subject text-truncate" style="max-width: 180px;">
+                    <strong>@notification.Subject</strong>
+                </div>
+                <small class="text-muted ms-2">@notification.CreatedDate.ToString("dd/MM/yyyy")</small>
+            </div>
+            <div>
+                <span class="badge @(notification.ReadDate == null ? "bg-primary" : "bg-secondary") mt-1">
+                    @(notification.ReadDate == null ? "Não lido" : "Lido")
+                </span>
+            </div>
+        </li>
+    }
+}

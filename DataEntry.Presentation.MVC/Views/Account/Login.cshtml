@@ -1,0 +1,276 @@
+@using Microsoft.AspNetCore.Http
+@using DataEntry.Shared
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResources> Localizer
+@{
+    ViewData["Title"] = @Localizer["WelcomeMessage"];
+}
+<style>
+    /* Reset básico */
+    html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background-color: #f2f2f2;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    /* Container de fundo preto */
+    .full-black-background {
+        
+        color: #000;
+        height: 90vh; /* Preenche a tela toda */
+        display: flex;
+        justify-content: flex-end; /* empurra conteúdo para a direita */
+        align-items: center; /* centraliza verticalmente */
+        padding-right: 10%; /* margem da direita */
+        padding-left: 10%; /* opcional, evita colar na esquerda */
+    }
+
+    /* Conteúdo do login */
+    .welcome-content {
+        max-width: 400px;
+    }
+
+    .welcome-title {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .welcome-subtitle {
+        margin-bottom: 2rem;
+    }
+
+    .welcome-btn {
+        background-color: #86BC25;
+        border: none;
+        padding: 12px 25px;
+        font-size: 1rem;
+        border-radius: 5px;
+        color: white;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+        .welcome-btn:hover {
+            background-color: #86BC25;
+        }
+
+    #onetrust-consent-sdk #onetrust-banner-sdk {
+        position: fixed !important;
+        bottom: 20px !important;
+        right: 20px !important;
+        left: auto !important;
+        width: 480px !important;
+        max-width: 550px !important;
+        z-index: 99999 !important;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        padding-bottom:35px;
+    }
+
+    #onetrust-banner-sdk div, #onetrust-banner-sdk span, #onetrust-banner-sdk h1, #onetrust-banner-sdk h2, #onetrust-banner-sdk h3, #onetrust-banner-sdk h4, #onetrust-banner-sdk h5, #onetrust-banner-sdk h6, #onetrust-banner-sdk p, #onetrust-banner-sdk img, #onetrust-banner-sdk svg, #onetrust-banner-sdk button, #onetrust-banner-sdk section, #onetrust-banner-sdk a, #onetrust-banner-sdk label, #onetrust-banner-sdk input, #onetrust-banner-sdk ul, #onetrust-banner-sdk li, #onetrust-banner-sdk nav, #onetrust-banner-sdk table, #onetrust-banner-sdk thead, #onetrust-banner-sdk tr, #onetrust-banner-sdk td, #onetrust-banner-sdk tbody, #onetrust-banner-sdk .ot-main-content, #onetrust-banner-sdk .ot-toggle, #onetrust-banner-sdk #ot-content, #onetrust-banner-sdk #ot-pc-content, #onetrust-banner-sdk .checkbox, #onetrust-pc-sdk div, #onetrust-pc-sdk span, #onetrust-pc-sdk h1, #onetrust-pc-sdk h2, #onetrust-pc-sdk h3, #onetrust-pc-sdk h4, #onetrust-pc-sdk h5, #onetrust-pc-sdk h6, #onetrust-pc-sdk p, #onetrust-pc-sdk img, #onetrust-pc-sdk svg, #onetrust-pc-sdk button, #onetrust-pc-sdk section, #onetrust-pc-sdk a, #onetrust-pc-sdk label, #onetrust-pc-sdk input, #onetrust-pc-sdk ul, #onetrust-pc-sdk li, #onetrust-pc-sdk nav, #onetrust-pc-sdk table, #onetrust-pc-sdk thead, #onetrust-pc-sdk tr, #onetrust-pc-sdk td, #onetrust-pc-sdk tbody, #onetrust-pc-sdk .ot-main-content, #onetrust-pc-sdk .ot-toggle, #onetrust-pc-sdk #ot-content, #onetrust-pc-sdk #ot-pc-content, #onetrust-pc-sdk .checkbox, #ot-sdk-cookie-policy div, #ot-sdk-cookie-policy span, #ot-sdk-cookie-policy h1, #ot-sdk-cookie-policy h2, #ot-sdk-cookie-policy h3, #ot-sdk-cookie-policy h4, #ot-sdk-cookie-policy h5, #ot-sdk-cookie-policy h6, #ot-sdk-cookie-policy p, #ot-sdk-cookie-policy img, #ot-sdk-cookie-policy svg, #ot-sdk-cookie-policy button, #ot-sdk-cookie-policy section, #ot-sdk-cookie-policy a, #ot-sdk-cookie-policy label, #ot-sdk-cookie-policy input, #ot-sdk-cookie-policy ul, #ot-sdk-cookie-policy li, #ot-sdk-cookie-policy nav, #ot-sdk-cookie-policy table, #ot-sdk-cookie-policy thead, #ot-sdk-cookie-policy tr, #ot-sdk-cookie-policy td, #ot-sdk-cookie-policy tbody, #ot-sdk-cookie-policy .ot-main-content, #ot-sdk-cookie-policy .ot-toggle, #ot-sdk-cookie-policy #ot-content, #ot-sdk-cookie-policy #ot-pc-content, #ot-sdk-cookie-policy .checkbox, #ot-sync-ntfy div, #ot-sync-ntfy span, #ot-sync-ntfy h1, #ot-sync-ntfy h2, #ot-sync-ntfy h3, #ot-sync-ntfy h4, #ot-sync-ntfy h5, #ot-sync-ntfy h6, #ot-sync-ntfy p, #ot-sync-ntfy img, #ot-sync-ntfy svg, #ot-sync-ntfy button, #ot-sync-ntfy section, #ot-sync-ntfy a, #ot-sync-ntfy label, #ot-sync-ntfy input, #ot-sync-ntfy ul, #ot-sync-ntfy li, #ot-sync-ntfy nav, #ot-sync-ntfy table, #ot-sync-ntfy thead, #ot-sync-ntfy tr, #ot-sync-ntfy td, #ot-sync-ntfy tbody, #ot-sync-ntfy .ot-main-content, #ot-sync-ntfy .ot-toggle, #ot-sync-ntfy #ot-content, #ot-sync-ntfy #ot-pc-content, #ot-sync-ntfy .checkbox
+    {
+        font-family: 'Montserrat', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif!important;
+    }
+
+    #onetrust-consent-sdk img {
+        display: none !important;
+    }
+
+    #onetrust-consent-sdk #onetrust-banner-sdk:focus,
+    #onetrust-consent-sdk #onetrust-banner-sdk button:focus {
+        outline: none !important;
+        border: none !important;
+    }
+
+
+
+    /* Clean alert: fundo branco, borda cinza, texto cinza, ARREDONDADO */
+    .alert-clean {
+        background-color: #ffffff; /* branco */
+        border: 1px solid #d0d0d0; /* borda cinza */
+        color: #6c757d; /* texto cinza médio */
+        padding: 12px 16px;
+        border-radius: 8px; 
+        margin-bottom: 15px;
+        margin-top:15px;
+    }
+
+        /* botão fechar cinza suave */
+        .alert-clean .close {
+            color: #6c757d;
+            opacity: 0.6;
+            text-shadow: none;
+            font-size: 22px;
+        }
+
+            .alert-clean .close:hover {
+                opacity: 1;
+            }
+
+        /* ícone informativo opcional */
+        .alert-clean .icon {
+            margin-right: 8px;
+            color: #9aa0a6; /* cinza claro */
+        }
+
+
+</style>
+
+<script>
+    const observer = new MutationObserver((mutations) => {
+        mutations.forEach(mutation => {
+            mutation.addedNodes.forEach(node => {
+                if (node.nodeType === 1 && node.tagName === 'STYLE' && node.textContent.includes('#007cb0')) {
+                    node.textContent = node.textContent.replace(/#007cb0/g, '#68b631');
+                }
+            });
+        });
+    });
+
+    observer.observe(document.head, { childList: true });
+</script>
+
+<div class="full-black-background">
+    <div class="welcome-content">
+        <h1 class="welcome-title">@Localizer["WelcomeMessage"]</h1>
+        <p class="welcome-subtitle">
+            @Localizer["ClickTheButtonBelowToLogInToTheSystem"]
+        </p>
+
+
+        @{
+            var errorCode = Context.Request.Query["error"].ToString();
+            string message = "";
+
+            switch (errorCode)
+            {
+                case "MsalAccessDeniedUserNotLogged":
+                    message = Localizer["LoginErrorMessageMsalAccessDenied"];
+                    break;
+                    
+                case "UserNotFound":
+                    message = Localizer["LoginErrorMessageUserNotFound"];
+                    break;
+                case "AccessDeniedUserNotLogged":
+                case "AccessDenied":
+                    message = Localizer["LoginErrorMessageAccessDenied"];
+                    break;
+            }
+        }
+
+
+  
+
+
+        @* <a href="/Account/SignIn" class="btn btn-primary welcome-btn">@Localizer["Enter"]</a> *@
+
+        <a href="@Url.Action("SignIn", "Account")" class="btn btn-primary welcome-btn">@Localizer["Enter"]</a>
+        @if (!string.IsNullOrWhiteSpace(message))
+        {
+           
+            <div class="alert-clean" role="alert" aria-live="polite">
+                <span class="icon" aria-hidden="true">&#9432;</span> @message
+            </div>
+        }
+
+
+
+    </div>
+</div>
+
+<!-- Início do aviso de consentimento de cookies OneTrust para portaldeclientes.deloitte.com.br -->
+
+
+<script src="https://cdn.cookielaw.org/scripttemplates/otSDKStub.js" type="text/javascript" charset="UTF-8" data-domain-script="019a829a-6f21-7434-8c6e-5cdfb0e8b46d"></script>
+
+
+<script type="text/javascript">
+
+
+    const originalFetch = window.fetch;
+
+    window.fetch = async (input, init) => {
+      // Verifica se a URL é a que você quer interceptar
+      if (typeof input === 'string' && input.includes('https://cdn.cookielaw.org/consent/019a829a-6f21-7434-8c6e-5cdfb0e8b46d/01917fa8-a965-7993-b0bc-a61b2b6149d4/pt.json')) {
+        console.log('Interceptando requisição para JSON externo...');
+
+        // Carrega o JSON local (pode ser um arquivo no mesmo domínio)
+        const localResponse = await originalFetch('/js/legal-pt.json');
+        return localResponse; // Retorna como se fosse a resposta original
+      }
+
+      // Caso contrário, segue normalmente
+      return originalFetch(input, init);
+    };
+
+    function OptanonWrapper() { }
+
+</script>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.querySelector("#languageSelector form");
+
+        if (form) {
+            // Cria o link "Privacidade"
+            const link = document.createElement("a");
+            link.href = "#";
+            link.textContent = "Privacidade";
+            link.id = "privacyLink";
+            link.style.marginRight = "10px";
+            link.style.cursor = "pointer";
+
+            link.addEventListener("click", function (e) {
+                e.preventDefault();
+                const banner = document.getElementById("onetrust-banner-sdk");
+                if (banner) {
+                    // Mantém sua lógica atual
+                    banner.style.cssText = "bottom: 20px !important;";
+                    // Alternativa mais segura (se quiser trocar):
+                    // banner.style.setProperty("bottom", "20px", "important");
+                }
+            });
+
+            const firstButton = form.querySelector("button[name='culture'][value='pt-BR']");
+            form.insertBefore(link, firstButton);
+        }
+
+        // Helper: obtém visibility computada; se não existir, assume "hidden"
+        function getVisibility(el) {
+            if (!el) return "hidden";
+            return window.getComputedStyle(el).visibility;
+        }
+
+        // Fecha o banner ao clicar fora, exceto se o overlay estiver visível
+        document.addEventListener("click", function (e) {
+            const banner = document.getElementById("onetrust-banner-sdk");
+            if (!banner) return;
+
+            const clickedInsideBanner = banner.contains(e.target);
+            const clickedOnPrivacyLink = !!(e.target.closest && e.target.closest("#privacyLink"));
+
+            // Overlay de preferências do OneTrust
+            const darkFilter = document.querySelector(".onetrust-pc-dark-filter");
+
+            // Checagem solicitada: somente pela visibility
+            const overlayVisible = getVisibility(darkFilter) !== "hidden";
+
+            if (!clickedInsideBanner && !clickedOnPrivacyLink) {
+                // Se o overlay estiver visível, não ocultar o banner
+                if (overlayVisible) return;
+
+                // Oculta o banner com os estilos especificados
+                banner.style.display = "none";
+                banner.style.bottom = "0px";
+                banner.style.visibility = "hidden";
+                banner.style.opacity = "0";
+                banner.style.transition = "visibility 0s 400ms, opacity 400ms linear";
+            }
+        });
+    });
+</script>

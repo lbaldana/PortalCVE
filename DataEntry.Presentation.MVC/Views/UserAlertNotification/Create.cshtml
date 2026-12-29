@@ -1,0 +1,111 @@
+﻿@model DataEntry.Presentation.MVC.ViewModels.UserAlertNotificationViewModel
+
+@{
+    ViewData["Title"] = "Criar Notificação de Alerta";
+}
+
+<h1 class="mb-4">Criar Nova Notificação de Alerta</h1>
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Create">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="row">
+                <!-- Você pode remover este campo se for gerado automaticamente -->
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Type" class="form-label"></label>
+                    <input asp-for="Type" class="form-control" value="Alerta" readonly />
+                    <span asp-validation-for="Type" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Subject" class="form-label"></label>
+                    <input asp-for="Subject" class="form-control" />
+                    <span asp-validation-for="Subject" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <label asp-for="Description" class="form-label"></label>
+                    <input asp-for="Description" class="form-control" />
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+                <div class="col-md-12 mb-3">
+                    <label asp-for="Body" class="form-label"></label>
+                    <textarea asp-for="Body" class="form-control"></textarea>
+                    <span asp-validation-for="Body" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                <div class="form-group">
+                    <label for="userSearch">Usuário</label>
+                    <div class="input-group">
+                        <input type="text" id="userSearch" class="form-control" placeholder="Deixe em branco para todos" autocomplete="off" />
+                        <div class="input-group-append">
+                            <button type="button" id="btnChangeUser" class="btn btn-outline-secondary" style="display:none;">Alterar Usuário</button>
+                        </div>
+                    </div>
+                    @Html.Hidden("UserRecipientId", "")
+                    <span asp-validation-for="UserRecipientId" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+                <a asp-action="Index" class="btn btn-secondary">Voltar</a>
+                <button type="submit" class="btn btn-primary">Salvar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script src="~/lib/jquery-ui/1.13.2/jquery-ui.min.js"></script>
+    <link href="~/css/jquery-ui/1.13.2/themes/base/jquery-ui.css" rel="stylesheet" />
+
+
+    <script>
+        $(function () {
+            // Autocomplete usuário
+            $("#userSearch").autocomplete({
+                source: function (request, response) {
+                    $.ajax({
+                        url: '@Url.Action("SearchUsers", "UserSystemProfile")',
+                        type: 'GET',
+                        dataType: 'json',
+                        data: { term: request.term },
+                        success: function (data) {
+                            response($.map(data, function (item) {
+                                return {
+                                    label: item.email,
+                                    value: item.email,
+                                    id: item.id
+                                };
+                            }));
+                        }
+                    });
+                },
+                select: function (event, ui) {
+                    $("#UserRecipientId").val(ui.item.id);
+                    $("#userSearch").val(ui.item.value);
+                    $("#userSearch").prop("readonly", true);
+                    $("#btnChangeUser").show();
+                    return false; // evita que o autocomplete sobrescreva o valor
+                },
+                minLength: 2
+            });
+
+            // Botão para alterar usuário
+            $("#btnChangeUser").click(function () {
+                $("#UserRecipientId").val('');
+                $("#userSearch").prop("readonly", false).val('').focus();
+                $("#btnChangeUser").hide();
+
+            });
+
+            
+            
+        });
+    </script>
+}

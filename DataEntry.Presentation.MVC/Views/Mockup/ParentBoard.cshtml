@@ -1,0 +1,221 @@
+@model DataEntry.Presentation.MVC.ViewModels.OpportunityBoardVm
+@using DataEntry.Presentation.MVC.ViewModels
+@{
+    ViewData["Title"] = "Opportunity Board";
+}
+
+<style>
+    /* Modern look and smooth animations */
+    .board-header {
+        position: sticky; top: 0; z-index: 20;
+        backdrop-filter: blur(6px);
+        background-color: rgba(255,255,255,0.8);
+        border-bottom: 1px solid #eee;
+    }
+    .chip {
+        display: inline-flex; align-items: center; gap: .35rem;
+        padding: .35rem .6rem; border-radius: 999px; border: 1px solid #ddd;
+        background: #fafafa; cursor: pointer; transition: all .2s ease;
+    }
+    .chip:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.06); }
+    .chip.active { background: #0d6efd; color: #fff; border-color: transparent; }
+
+    .stage-column { min-width: 320px; }
+    .op-card {
+        border: 1px solid #eee; border-radius: 12px; padding: 12px;
+        background: white; box-shadow: 0 6px 20px rgba(0,0,0,.06);
+        transition: transform .25s ease, box-shadow .25s ease, opacity .5s ease, translate .5s ease;
+        opacity: 0; translate: 0 6px;
+    }
+    .op-card.visible { opacity: 1; translate: 0 0; }
+    .op-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.10); }
+
+    .account-badge {
+        display: inline-flex; align-items: center; gap: .4rem; font-size: .85rem;
+        background: #f1f5f9; color: #0f172a; padding: .25rem .5rem; border-radius: 8px;
+    }
+    .progress.sleek { height: 8px; border-radius: 999px; background: #f3f3f3; }
+    .progress-bar.sleek { border-radius: 999px; }
+
+    .kpi-card {
+        border: 1px dashed #e5e7eb; border-radius: 12px; padding: 10px; background: #fcfcfc;
+    }
+
+    .stage-header {
+        font-weight: 600; margin-bottom: .5rem;
+        display: flex; align-items: center; gap: .5rem;
+    }
+    .stage-header .dot {
+        width: 10px; height: 10px; border-radius: 50%;
+        display: inline-block;
+    }
+    /* Colors by Stage */
+    .stage-Qualification .dot { background: #3b82f6; }
+    .stage-Proposal .dot { background: #6366f1; }
+    .stage-Negotiation .dot { background: #f59e0b; }
+    .stage-Won .dot { background: #10b981; }
+    .stage-Lost .dot { background: #ef4444; }
+
+    .collapse-toggle {
+        color: #0d6efd; text-decoration: none; font-size: .9rem;
+    }
+</style>
+
+<div class="board-header py-2 mb-3">
+    <div class="container">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <h4 class="mb-1">
+                    @Model.Group.ParentAccountName
+                    <small class="text-muted">(@Model.Group.ParentAccountId)</small>
+                </h4>
+                <div class="d-flex flex-wrap gap-2">
+                    <div class="kpi-card">
+                        <strong>Total:</strong> @Model.Group.TotalCount
+                    </div>
+                    <div class="kpi-card">
+                        <strong>Valor:</strong> @Model.Group.TotalAmount.ToString("C")
+                    </div>
+                    <div class="kpi-card">
+                        <strong>Aberta:</strong> @Model.Group.OpenCount
+                    </div>
+                    <div class="kpi-card">
+                        <strong>Ganha:</strong> @Model.Group.WonCount
+                    </div>
+                    <div class="kpi-card">
+                        <strong>Perdida:</strong> @Model.Group.LostCount
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <!-- Stage chips -->
+                @{
+                    var stages = Enum.GetValues(typeof(OpportunityStage)).Cast<OpportunityStage>().ToList();
+                    foreach (var st in stages)
+                    {
+                        var isActive = Model.StageFilter.HasValue && Model.StageFilter.Value == st;
+                        <a class="chip @(isActive ? "active" : "")"
+                           href="@Url.Action("ParentBoard", "Mockup", new { parentAccountId = Model.Group.ParentAccountId, stageFilter = isActive ? (OpportunityStage?)null : st, statusFilter = Model.StatusFilter })">
+                            <span class="dot"></span>
+                            @st
+                        </a>;
+                    }
+                }
+                <!-- Status chips -->
+                @{
+                    var statuses = Enum.GetValues(typeof(OpportunityStatus)).Cast<OpportunityStatus>().ToList();
+                    foreach (var st in statuses)
+                    {
+                        var isActive = Model.StatusFilter.HasValue && Model.StatusFilter.Value == st;
+                        <a class="chip @(isActive ? "active" : "")"
+                           href="@Url.Action("ParentBoard", "Mockup", new { parentAccountId = Model.Group.ParentAccountId, stageFilter = Model.StageFilter, statusFilter = isActive ? (OpportunityStatus?)null : st })">
+                            @st
+                        </a>;
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Columns by Stage -->
+    <div class="row g-3">
+        @foreach (var kv in Model.Group.GroupedByStage)
+        {
+            var stage = kv.Key;
+            var items = kv.Value;
+
+            if (Model.StageFilter.HasValue && stage != Model.StageFilter.Value)
+            {
+                continue;
+            }
+
+            <div class="col-12 col-md-6 col-xl-4 stage-column">
+                <div class="stage-header stage-@stage">
+                    <span class="dot"></span>
+                    <span>@stage</span>
+                    <span class="text-muted">(@items.Count)</span>
+                </div>
+
+                @foreach (var o in items)
+                {
+                    if (Model.StatusFilter.HasValue && o.Status != Model.StatusFilter.Value)
+                    {
+                        continue;
+                    }
+
+                    var collapseId = $"details-{o.OpportunityId}";
+                    <div class="op-card" data-stage="@stage" data-status="@o.Status">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="me-2">
+                                <h6 class="mb-1">@o.Title</h6>
+                                <div class="mb-1">
+                                    <span class="account-badge">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zM2 20a10 10 0 0120 0v1H2v-1z" fill="#334155"/></svg>
+                                        @(o.IsChild ? o.AccountName : "Parent: " + o.ParentAccountName)
+                                    </span>
+                                </div>
+                                <div class="text-muted small">
+                                    Valor: <strong>@o.Amount.ToString("C")</strong> · Prob: <strong>@o.ProbabilityPercent%</strong>
+                                    @if (o.CloseDate.HasValue)
+                                    {
+                                        <text> · Fecha: <strong>@o.CloseDate.Value.ToString("dd/MM/yyyy")</strong></text>
+                                    }
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-light text-dark">@o.Status</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-2">
+                            <div class="progress sleek">
+                                <div class="progress-bar sleek
+                                    @(o.ProbabilityPercent >= 70 ? "bg-success" :
+                                      o.ProbabilityPercent >= 40 ? "bg-warning" : "bg-danger")"
+                                     role="progressbar"
+                                     style="width:@o.ProbabilityPercent%" aria-valuenow="@o.ProbabilityPercent"
+                                     aria-valuemin="0" aria-valuemax="100">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-2 d-flex align-items-center gap-3">
+                            <a class="collapse-toggle" data-bs-toggle="collapse" href="#@collapseId" role="button" aria-expanded="false" aria-controls="@collapseId">
+                                Detalhes
+                            </a>
+                            <a class="text-secondary small" href="@Url.Action("Details","Mockup", new { id = o.OpportunityId })">
+                                Abrir detalhe
+                            </a>
+                        </div>
+
+                        <div class="collapse mt-2" id="@collapseId">
+                            <div class="small text-muted">
+                                Cliente: <strong>@o.AccountName</strong><br />
+                                Pai: <strong>@o.ParentAccountName</strong><br />
+                                Stage: <strong>@o.Stage</strong> · Status: <strong>@o.Status</strong>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const cards = document.querySelectorAll('.op-card');
+        const io = new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    e.target.classList.add('visible');
+                    io.unobserve(e.target);
+                }
+            });
+        }, { threshold: 0.15 });
+        cards.forEach(c => io.observe(c));
+    </script>
+}

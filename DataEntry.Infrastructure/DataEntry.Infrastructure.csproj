@@ -1,0 +1,46 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Folder Include="Migrations\" />
+    <Folder Include="Persistence\Configurations\Report\" />
+    <Folder Include="Persistence\Configurations\Proposal\" />
+    <Folder Include="Persistence\Configurations\Notification\" />
+    <Folder Include="Persistence\Configurations\Customer\" />
+    <Folder Include="Persistence\Configurations\Audit\" />
+    <Folder Include="ExternalServices\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Repositories\OpportunitySecurityAccessRepository.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="linq2db" Version="6.5.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.6" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.6">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.6" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.6" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="9.0.6" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.14.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DataEntry.Audit\DataEntry.Audit.csproj" />
+    <ProjectReference Include="..\DataEntry.Client\DataEntry.Client.csproj" />
+    <ProjectReference Include="..\DataEntry.Identity\DataEntry.Identity.csproj" />
+    <ProjectReference Include="..\DataEntry.Integration\DataEntry.Integration.csproj" />
+    <ProjectReference Include="..\DataEntry.Notification\DataEntry.Notification.csproj" />
+    <ProjectReference Include="..\DataEntry.Opportunity\DataEntry.Opportunity.csproj" />
+    <ProjectReference Include="..\DataEntry.Shared\DataEntry.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

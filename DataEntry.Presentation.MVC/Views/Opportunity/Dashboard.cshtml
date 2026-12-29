@@ -1,0 +1,758 @@
+﻿@model List<DashboardItemViewModel>
+@using DataEntry.Shared
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResources> Localizer
+
+@{
+    var headers = Model.FirstOrDefault()?.Columns.Keys.ToList() ?? new List<string>();
+    var fixedCols = new[] { "Código", "Projeto", "Cliente", "Sócio", "Gerente", "CLM", "DCCS" }; // colunas fixas
+    var disableColumns = new[] { "" }; // colunas desabilitadas
+    var hiddenColumns = new[] { "idOppDashboardIX", "Programação", "Cotação" }; // colunas ocultas (não exibir no header nem nas linhas)
+    //var firstColumns = new[] { "Oportunidade", "BCK" , "DRMS" }; // colunas fixas
+    Layout = "_LayoutFull";
+    ViewData["Title"] = Localizer["Dashboard_ciclo_de_vida_do_engagements"];
+}
+
+
+<style>
+
+    #dashboardTable thead th {
+        font-size: 0.85rem;
+    }
+
+
+    #dashboardTable tbody td {
+        font-size: 0.75rem;
+    }
+
+    .table-container {
+        width: 100%;
+        overflow-x: auto;
+        max-height: 60vh;
+    }
+
+    table {
+        border-collapse: collapse;
+        min-width: 100%;
+        width: max-content;
+    }
+
+    th, td {
+        padding: 0.5rem 1rem;
+        white-space: nowrap;
+        border-bottom: 1px solid #dee2e6;
+        text-align: center;
+    }
+
+        th.sortable {
+            position: relative;
+            cursor: pointer;
+            user-select: none;
+            padding-right: 1.5rem;
+        }
+
+            th.sortable .sort-indicator {
+                position: absolute;
+                right: 6px;
+                top: 50%;
+                transform: translateY(-50%);
+                display: inline-flex;
+                flex-direction: column;
+                line-height: 0.5;
+                font-size: 0.7rem;
+                color: #ccc;
+                pointer-events: none;
+            }
+
+            th.sortable.sorted-asc .asc, th.sortable.sorted-desc .desc {
+                color: #0d6efd;
+            }
+
+        th.sticky-header {
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 1;
+        }
+
+        th.sticky-left {
+            position: sticky;
+            background: white;
+            z-index: 5;
+            max-width:140px;
+        }
+
+
+        td.sticky-left {
+            position: sticky;
+            background: white;
+            z-index: 4;
+            max-width: 140px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            vertical-align: bottom; /* opcional para alinhar melhor em linhas altas */
+            
+        }
+
+th.disabled {
+    background-color: #f8f9fa; /* Cor de fundo clara */
+    color: #6c757d;           /* Texto acinzentado */
+    cursor: not-allowed;      /* Cursor indicando desabilitado */
+    opacity: 0.6;             /* Um pouco transparente */
+    pointer-events: none;     /* Impede interação */
+}
+
+
+
+
+    .action-cell {
+        position: relative;
+        overflow: visible !important;
+    }
+
+    .action-menu {
+        position: absolute;
+        right: 0;
+        top: 100%;
+        z-index: 9999;
+        display: none;
+        min-width: 140px;
+    }
+
+        .action-menu.show {
+            display: block;
+        }
+
+    /* .datatable-search {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 0.5rem;
+    } */
+
+    .datatable-search {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .datatable-search input {
+        max-width: 500px;
+    }
+
+
+    .icon-white-wrapper {
+        position: relative;
+        width: 2rem;
+        height: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .icon-white-wrapper i {
+        font-size: 2rem;
+        color: white; /* círculo branco */
+        position: absolute;
+            border: solid 1px #000;
+    }
+
+        .icon-white-wrapper::after {
+       
+    }
+
+    th:nth-child(6) {
+  width: 5px;
+  min-width: 5px;
+  max-width: 5px;
+  padding: 0; /* opcional */
+}
+
+    #loadingOverlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255,255,255,0.8);
+        z-index: 99999;
+        display: none;
+        justify-content: center;
+        align-items: center;
+    }
+
+    #managerSuggestions {
+        position: absolute;
+        width: 100%;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 9999;
+        display: none;
+        max-height: 250px;
+        overflow-y: auto;
+        border: 1px solid #dee2e6;
+        background: #fff;
+    }
+</style>
+
+
+@await Html.PartialAsync("_OpportunityDESCQuestionaryModal", new OpportunityDESCQuestionaryViewModel())
+
+<div id="loadingOverlay">
+    <div class="text-center">
+        <div class="spinner-border text-primary"
+             style="width: 4rem; height: 4rem;"
+             role="status">
+        </div>
+
+        <div class="mt-3 fw-bold">
+            Carregando Dashboard...
+        </div>
+    </div>
+</div>
+<div style="margin:20px; margin-top:0px;">
+     @if (ViewBag.IsCentralCadastro == true)
+            {
+<div class="datatable-search">
+        <div class="d-flex align-items-center gap-2">
+            <!-- Combo executivo -->
+       
+                <label class="me-2 mb-0">
+                    Executivo:
+                </label>
+
+                <div class="position-relative" style="width:400px;">
+                    <input type="text"
+                           id="managerSearch"
+                    class="form-control form-control-sm"
+                    placeholder="Digite o nome do executivo"
+                           value="@ViewBag.SelectedManager"
+                    style="width:400px;" />
+
+                    <input type="hidden"
+                           id="managerName"
+                           value="@ViewBag.SelectedManager" />
+
+                    <div id="managerSuggestions"
+                    class="list-group">
+                    </div>
+                </div>
+
+
+                <label class="mb-0">
+                    Oportunidade:
+                </label>
+
+                <input type="text"
+                id="searchInput"
+                class="form-control form-control-sm"
+                style="width:220px"
+                value="@ViewBag.SelectedOpportunityId"
+                placeholder="Número da oportunidade" />
+
+                <button type="button"
+                id="btnBuscarDashboard"
+                class="btn btn-primary btn-sm">
+                    Buscar
+                </button>
+            
+        </div>
+   
+        </div>
+    }
+
+<div class="table-container">
+    <table id="dashboardTable" class="table table-striped align-middle">
+        <thead>
+            <tr>
+                @foreach (var col in headers.Where(kv => kv?.IndexOf("Status", StringComparison.OrdinalIgnoreCase) < 0)
+                                            .Where(kv => !hiddenColumns.Contains(kv)))
+                {
+                    var isFixed = fixedCols.Contains(col);
+                    var isDisabled = disableColumns.Contains(col);
+                    <th class="sticky-header sortable @(isFixed ? "sticky-left" : "") @(isDisabled ? "disabled" : "")">
+                        @((col.ToLower() == "smartnet") ? "Oportunidade" : col)
+
+                        @if(col != "")
+                        {
+                            <span class="sort-indicator">
+                                <i class="bi bi-caret-up-fill asc"></i>
+                                <i class="bi bi-caret-down-fill desc"></i>
+                            </span>
+                        }
+                    </th>
+                }
+                @* <th class="sticky-header">Ações</th> *@
+            </tr>
+        </thead>
+        <tbody>
+
+                @{
+                    // Colunas que devem abrir o modal quando houver erro
+                    var columnsThatTriggerModal = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                                {
+                                "DESC/SRM"
+                    };
+
+                    // Exemplo: um identificador da linha (ajuste conforme seu modelo)
+                    // Se seu objeto "row" tiver um Id, ótimo; senão, gere um índice no foreach pai
+                }
+
+            @foreach (var row in Model)
+            {
+
+                    <tr>
+                        @{
+                            bool canEnable = true;
+
+
+                            @foreach (var (colName, value) in
+                                                row.Columns
+                                                .Where(kv => kv.Key?.IndexOf("Status", StringComparison.OrdinalIgnoreCase) < 0)
+                                                .Where(kv => !hiddenColumns.Contains(kv.Key))
+                                                )
+                        {
+                            var isFixed = fixedCols.Contains(colName);
+                            <td class="@(isFixed ? "sticky-left" : "")">
+                                @if (value is string status)
+                                {
+                                    var lower = status.ToLowerInvariant();
+
+                                    if (lower == "green")
+                                    {
+                                        <i class="bi bi-check-circle-fill text-success" data-bs-toggle="tooltip" title="
+@(row.Columns.TryGetValue($"{colName.Replace("/SRM","")}Status", out var dynStatus) 
+    ? dynStatus?.ToString() 
+    : "null")
+ "></i>
+                                    }
+                                    else if (lower == "red")
+                                    {
+                                        canEnable = false;
+                                        // Somente abre modal se a coluna estiver na lista
+                                     
+
+                                            <i class="bi bi-exclamation-circle-fill text-danger" data-bs-toggle="tooltip" title="@(row.Columns.TryGetValue($"{colName.Replace("/SRM","")}Status", out var dynStatus) 
+    ? dynStatus?.ToString() 
+    : "null")"></i>
+                                        
+
+                                        // Se você precisa desabilitar ações desta linha:
+                                        
+                                    }
+                                    else if (lower == "white")
+                                    {
+                                        canEnable = false;
+                                            <span class="d-inline-block bg-white border border-dark rounded-circle" style="width: 16px; height: 16px;" data-bs-toggle="tooltip" title="@(row.Columns.TryGetValue($"{colName.Replace("/SRM","")}Status", out var dynStatus) 
+    ? dynStatus?.ToString() 
+    : "null")"></span>
+                                            
+                                    }
+                                    else if (lower == "yellow")
+                                    {
+                                         canEnable = false;
+                                        <i class="bi bi-exclamation-circle-fill text-warning" data-bs-toggle="tooltip" title="@(row.Columns.TryGetValue($"{colName.Replace("/SRM","")}Status", out var dynStatus) 
+    ? dynStatus?.ToString() 
+    : "null")"></i>
+                                    }
+                                   
+                                    else if (lower == "grey")
+                                    {
+                                        canEnable = false;
+
+                                        // Somente abre modal se a coluna estiver na lista
+                                        if (columnsThatTriggerModal.Contains(colName))
+                                        {
+                                            // Ícone que abre o modal e carrega contexto via data-*
+                                            <i class="bi bi-dash-circle-fill text-secondary"
+                                               role="button" 
+                                               data-bs-toggle="modal"
+                                                   data-bs-target="#descQuestionaryModal"
+                                               
+                                                data-row-id="@(row.Columns.GetValueOrDefault("idOppDashboardIX"))"
+                                               data-column-name="@(colName)"
+                                               data-original-value="@status"
+                                               title="Erro"></i>
+                                        }
+                                        else
+                                        {
+                                            // Ícone normal sem modal
+                                            <i class="bi bi-dash-circle-fill text-secondary" data-bs-toggle="tooltip" title="@(row.Columns.TryGetValue($"{colName.Replace("/SRM","")}Status", out var dynStatus) 
+    ? dynStatus?.ToString() 
+    : "null")"></i>
+                                        }
+
+                                    }
+                                    else if (!string.IsNullOrWhiteSpace(status))
+                                    {
+                                        <span data-bs-toggle="tooltip" title="@status">
+                                            @status
+                                        </span>
+                                        
+                                    }
+                                }
+                            </td>
+                        }
+                        }
+
+
+                        <!-- Botões -->
+                        <td class="text-center">
+                      @*       <button type="button"
+                                    class="btn btn-sm btn-outline-secondary"
+                                    onclick="showDetails('@row.Columns["Projeto"]')">
+                                Visualizar
+                            </button>
+ *@
+
+                      @*       @if (canEnable)
+                            {
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary"
+                                        onclick="showDetails('@row.Columns["Projeto"]')">
+                                    Criar Engagement
+                                </button>
+                            }
+ *@
+                        </td>
+                    </tr>
+
+            }
+        </tbody>
+
+    </table>
+</div>
+</div>
+@section Scripts {
+   
+    <script>
+    @if (ViewBag.IsCentralCadastro == true)
+    {
+        
+
+            <text>
+            const managers = [
+
+                @foreach (var manager in (IEnumerable<SelectListItem>)ViewBag.Managers)
+                {
+                        <text>
+                        {
+                                        name: "@Html.Raw(manager.Text)"
+                        },
+                        </text>
+                }
+
+            ];
+
+            $('#btnBuscarDashboard').on('click', function () {
+
+                const manager = $('#managerName').val();
+                const opportunityId = $('#searchInput').val();
+
+                console.log('Manager:', manager);
+                console.log('OpportunityId:', opportunityId);
+
+                if (!manager && !opportunityId) {
+
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Atenção',
+                        text: 'Informe um Executivo ou uma Oportunidade.'
+                    });
+
+                    return;
+                }
+
+                $('#loadingOverlay')
+                    .css('display', 'flex');
+
+                const params = new URLSearchParams();
+
+                if (manager) {
+                    params.append('manager', manager);
+                }
+
+                if (opportunityId) {
+                    params.append('opportunityId', opportunityId);
+                }
+
+                window.location =
+                    '/Opportunity/Dashboard?' +
+                    params.toString();
+            });
+
+            $('#managerSearch').on('keyup', function () {
+
+                const value = $(this).val().toLowerCase();
+
+                const container = $('#managerSuggestions');
+
+                container.empty();
+
+                if (!value) {
+                    container.hide();
+                    return;
+                }
+
+                const filtered = managers.filter(x =>
+                    x.name.toLowerCase().includes(value));
+
+                if (filtered.length === 0) {
+                    container.hide();
+                    return;
+                }
+
+                filtered.forEach(item => {
+
+                    container.append(`
+                        <button type="button"
+                                class="list-group-item list-group-item-action manager-item"
+                                data-name="${item.name}">
+                            ${item.name}
+                        </button>
+                    `);
+
+                });
+
+                container.show();
+
+            });
+
+            $('#managerSearch').on('input', function () {
+
+                const currentText = $(this).val();
+
+                const exists = managers.some(x => x.name === currentText);
+
+                if (!exists) {
+                    $('#managerName').val('');
+                }
+
+            });
+
+            $('#managerSearch').on('focus', function () {
+
+                const container = $('#managerSuggestions');
+
+                container.empty();
+
+                managers.forEach(item => {
+
+                    container.append(`
+                        <button type="button"
+                                class="list-group-item list-group-item-action manager-item"
+                                data-name="${item.name}">
+                            ${item.name}
+                        </button>
+                    `);
+
+                });
+
+                container.show();
+
+            });
+
+            $(document).on('click', '.manager-item', function () {
+
+                const name = $(this).data('name');
+
+                $('#managerSearch').val(name);
+
+                $('#managerName').val(name);
+
+                $('#managerSuggestions').hide();
+
+            });
+
+            $(document).click(function (e) {
+
+                if (!$(e.target).closest(
+                    '#managerSearch, #managerSuggestions'
+                ).length) {
+
+                    $('#managerSuggestions').hide();
+
+                }
+
+            });
+            </text>
+        
+    }
+    </script>
+
+    <script>
+    jQuery(function ($) { // garante que $ está definido
+        $('[data-bs-toggle="tooltip"]').tooltip();
+
+        // $('#searchInput').on('keyup', function () {
+        //     var val = $(this).val().toLowerCase();
+        //     $('#dashboardTable tbody tr').filter(function () {
+        //         $(this).toggle($(this).text().toLowerCase().indexOf(val) > -1);
+        //     });
+        // });
+
+        $('#dashboardTable th.sortable').click(function () {
+            var $th = $(this);
+            var table = $th.closest('table');
+            var index = $th.index();
+            var asc = !$th.hasClass('sorted-asc');
+
+            table.find('th.sortable').removeClass('sorted-asc sorted-desc');
+            $th.addClass(asc ? 'sorted-asc' : 'sorted-desc');
+
+            var rows = table.find('tbody tr').toArray().sort(function (a, b) {
+                var valA = $(a).children('td').eq(index).text().trim().toLowerCase();
+                var valB = $(b).children('td').eq(index).text().trim().toLowerCase();
+                if ($.isNumeric(valA) && $.isNumeric(valB)) return asc ? valA - valB : valB - valA;
+                return asc ? valA.localeCompare(valB) : valB.localeCompare(valA);
+            });
+            $.each(rows, (i, row) => table.children('tbody').append(row));
+        });
+
+        var leftOffsets = [], left = 0;
+        $('#dashboardTable th.sticky-left').each(function () {
+            $(this).css('left', left + 'px');
+            leftOffsets.push(left);
+            left += $(this).outerWidth();
+        });
+        $('#dashboardTable td.sticky-left').each(function () {
+            var idx = $(this).index();
+            if (idx < leftOffsets.length) $(this).css('left', leftOffsets[idx] + 'px');
+        });
+
+        $(document).on('click', '.action-btn', function (e) {
+            e.stopPropagation();
+            var $menu = $(this).siblings('.action-menu');
+            $('.action-menu').not($menu).removeClass('show');
+            $menu.toggleClass('show');
+        });
+        $(document).on('click', function () { $('.action-menu').removeClass('show'); });
+    });
+
+    function showDetails(projectName) { alert('Exibir detalhes de: ' + projectName); }
+    function editProject(projectName) { alert('Editar: ' + projectName); }
+
+
+
+
+        
+          document.addEventListener('click', function (evt) {
+             // $('#modalHiddenRowId').val('');
+             // $('#SrmId').val('');
+
+            const icon = evt.target.closest('i.bi-dash-circle-fill.text-secondary');
+            if (!icon) return;
+
+            const targetSelector = icon.getAttribute('data-bs-target');
+            if (!targetSelector) return;
+
+            const rowId = icon.getAttribute('data-row-id') || '';
+            const columnName = icon.getAttribute('data-column-name') || '';
+            const originalValue = icon.getAttribute('data-original-value') || '';
+
+            const modalEl = document.querySelector(targetSelector);
+            if (!modalEl) return;
+
+            // Fill only if elements exist (prevents JS errors that can break modal behavior)
+            const rowEl = modalEl.querySelector('#modalRowId');
+            if (rowEl) rowEl.value = rowId;
+
+            const colEl = modalEl.querySelector('#modalColumnName');
+            if (colEl) colEl.value = columnName;
+
+            const origEl = modalEl.querySelector('#modalOriginalValue');
+            if (origEl) origEl.value = originalValue;
+
+            const hiddenRowEl = modalEl.querySelector('#modalHiddenRowId');
+            if (hiddenRowEl) hiddenRowEl.value = rowId;
+
+          });
+
+
+
+
+          document.getElementById('descQuestionaryForm')?.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const form = e.target;
+
+            const payload = {
+              // Context
+              // RowId: form.RowId?.value || '',
+              // ColumnName: form.ColumnName?.value || '',
+              // OriginalValue: form.OriginalValue?.value || '',
+
+              // // Questionnaire fields
+              // DCCSPMOProposal: form.DCCSPMOProposal?.value || '',
+              // DCCSManagerResponseDate: form.DCCSManagerResponseDate?.value || '',
+              // LCSPManagerInvolvement: form.LCSPManagerInvolvement?.value || '',
+              // LCSPManagerResponseDate: form.LCSPManagerResponseDate?.value || ''
+              idOppDashboardIX : $('#modalHiddenRowId').val(),
+              SrmId : $('#SrmId').val()
+            };
+
+            // Example fetch (adjust URL)
+            fetch('/Opportunity/SaveSRMid', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+              },
+              body: JSON.stringify(payload)
+            })
+            .then(r => {
+              if (!r.ok)
+              {
+                  throw new Error('Failed to save');
+              }
+              else
+              {
+                  
+                  Swal.fire({
+    title: "Sucesso!",
+    text: "O SRMId foi gravado, aguarde algumas horas para atualização de status.",
+    icon: "success",
+    confirmButtonText: "OK"
+}).then((result) => {
+    if (result.isConfirmed) {
+        location.reload(); // Recarrega a página
+    }
+});
+                  
+              }
+              return r.json();
+            })
+            .then(() => {
+              const modalEl = document.getElementById('descQuestionaryModal');
+              const bsModal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+              bsModal.hide();
+            })
+            .catch(err => {
+              console.error(err);
+              alert('Erro ao salvar. Tente novamente.');
+            });
+          });
+
+          // Garante que roda após o DOM carregar
+$(function () {
+  // Quando o modal for exibido
+  $('#descQuestionaryModal').on('show.bs.modal', function () {
+    const $input = $(this).find('input[name="SrmId"]');
+    $input.val('');                 // limpa o valor
+    $input.removeClass('is-invalid is-valid'); // limpa classes de validação (opcional)
+
+    // Se usa unobtrusive validation, pode resetar o form:
+    const $form = $input.closest('form');
+    if ($form.length && $form.data('validator')) {
+      $form.validate().resetForm();          // mensagens
+      $form.find('.input-validation-error')   // classes antigas
+           .removeClass('input-validation-error');
+    }
+  });
+});
+
+
+</script>
+}

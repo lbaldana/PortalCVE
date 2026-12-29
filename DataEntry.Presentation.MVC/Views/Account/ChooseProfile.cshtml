@@ -1,0 +1,41 @@
+﻿@using DataEntry.Shared
+@model List<SystemProfileViewModel>
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResources> Localizer
+
+@{
+    ViewData["Title"] = Localizer["ChooseProfile"];
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<table style="width: 100%; border-collapse: separate; border-spacing: 0 1rem; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+    <thead>
+        <tr>
+            <th style="text-align: left; padding-bottom: 0.75rem; font-weight: 600;"></th>
+            <th style="padding-bottom: 0.75rem;"></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var profile in Model)
+        {
+            <tr style="background: #f9fafb; border-radius: 8px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.05);">
+                <td style="padding: 1rem 1.5rem; vertical-align: middle;">
+                    @profile.Name
+                </td>
+                <td style="padding: 1rem 1.5rem; text-align: right; vertical-align: middle;">
+                    @using (Html.BeginForm("ChooseProfile", "Account", FormMethod.Post, new { style = "margin: 0;" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.Hidden("systemProfileId", profile.Id)
+                        @Html.Hidden("systemProfileName", profile.Name)
+
+
+                        <button type="submit" class="btn btn-outline-secondary">
+                            @Localizer["Select"]
+                        </button>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

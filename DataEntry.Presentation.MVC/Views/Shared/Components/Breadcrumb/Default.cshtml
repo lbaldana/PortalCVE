@@ -1,0 +1,19 @@
+﻿@model List<(string title, string url)>
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Home</a></li>
+        @for (int i = 0; i < Model.Count; i++)
+        {
+            var item = Model[i];
+            if (i == Model.Count - 1)
+            {
+                <li class="breadcrumb-item active" aria-current="page">@item.title</li>
+            }
+            else
+            {
+                <li class="breadcrumb-item"><a href="@item.url">@item.title</a></li>
+            }
+        }
+    </ol>
+</nav>

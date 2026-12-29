@@ -1,0 +1,61 @@
+﻿@{
+    ViewData["Title"] = "Solicitações de Oportunidade";
+}
+<link rel="stylesheet" href="~/css/hub/hub.css" asp-append-version="true" />
+
+<div class="pagina" id="tela-lista">
+    <div class="titulo">
+        <h1>Solicitações de Oportunidade</h1>
+        <a class="btn btn-primary ms-auto" href="@Url.Action("Novo")"><i class="bi bi-plus-lg"></i> Nova solicitação</a>
+    </div>
+
+    <div class="contadores">
+        <button type="button" class="cont ativo" data-filtro=""><span>Todas</span><strong id="c-total">–</strong></button>
+        <button type="button" class="cont" data-filtro="1"><span>Rascunhos</span><strong id="c-rasc">–</strong></button>
+        <button type="button" class="cont" data-filtro="2"><span>Submetidas</span><strong id="c-sub">–</strong></button>
+    </div>
+
+    <div class="filtros">
+        <div class="busca"><i class="bi bi-search"></i><input class="form-control" id="f-busca" aria-label="Buscar solicitações" placeholder="Buscar por nº, título, cliente, documento ou Número da Oportunidade"></div>
+        <select class="form-select" id="f-status" aria-label="Filtrar por status da solicitação"><option value="">Todos os status</option><option value="1">Rascunho</option><option value="2">Submetidas (todas)</option><option value="a:Aguardando atendimento">Aguardando atendimento</option><option value="a:Em atendimento">Em atendimento</option><option value="a:Pendente Engagement Team">Pendente Engagement Team</option><option value="a:Suspensa">Suspensa</option><option value="a:Cancelada">Cancelada</option><option value="a:Concluída">Concluída</option></select>
+        <select class="form-select" id="f-etapa" aria-label="Filtrar por etapa"><option value="">Todas as etapas</option><option value="0">Dados para Oportunidade</option><option value="1">KYC-BCK</option><option value="2">Independência &amp; Conflitos</option><option value="3">Riscos</option><option value="4">PAF-Engagement</option><option value="5">Concluída</option></select>
+        <select class="form-select" id="f-analista" aria-label="Filtrar por responsável Hub"><option value="">Todos os responsáveis Hub</option><option value="-">Sem responsável</option><option value="eu">Atribuídas a mim</option></select>
+        <select class="form-select" id="f-tipo" aria-label="Filtrar por tipo de solicitação"><option value="">Todos os tipos</option><option>Oportunidade Local</option><option>Oportunidade referida</option><option>Reavaliação do DRMS</option><option>Client retention</option><option>Engagement filho</option><option>Aditivo</option></select>
+        <select class="form-select" id="f-status-criacao" aria-label="Filtrar por status da criação"><option value="">Todos os status da criação</option><option>Inicial</option><option>Hub</option><option>Gerente</option><option>Emissão</option><option>Finalizado</option><option>Não aplicável</option></select>
+        <button type="button" class="btn btn-link text-decoration-none" id="f-limpar">Limpar filtros</button>
+        <a class="btn btn-outline-primary" id="btn-exportar" href="/FormularioSolicitacao/Exportar"><i class="bi bi-file-earmark-excel"></i> Exportar</a>
+    </div>
+
+    <div class="legenda-etapas" aria-hidden="true">
+        <span class="etp etp-concluida"><i class="bi bi-check-circle-fill"></i> Concluída</span>
+        <span class="etp etp-andamento"><i class="bi bi-hourglass-split"></i> Em andamento</span>
+        <span class="etp etp-nao-iniciada"><i class="bi bi-circle"></i> Não iniciada</span>
+        <span class="etp etp-na"><i class="bi bi-dash-circle"></i> Não aplicável</span>
+    </div>
+
+    <div class="tabela-wrap">
+        <table class="table align-middle mb-0" id="tb-lista">
+            <thead><tr><th>Nº</th><th>Número da Oportunidade</th><th>Tipo de solicitação</th><th>Status da criação da oportunidade</th><th>Responsável Hub</th><th>Título da oportunidade</th><th>Cliente</th><th>Opportunity Leader</th><th class="text-end">Valor total</th><th>Status da solicitação</th><th>Etapa atual e etapas</th><th>Atualizado em</th><th class="text-end">Ações</th></tr></thead>
+            <tbody></tbody>
+        </table>
+        <div class="vazio d-none" id="lista-vazia"><i class="bi bi-inbox"></i><h3>Nenhuma solicitação encontrada</h3><p>Ajuste os filtros ou crie uma nova solicitação.</p></div>
+        <div class="paginacao">
+            <span id="pag-info"></span>
+            <nav><ul class="pagination pagination-sm mb-0" id="pag"></ul></nav>
+            <select class="form-select form-select-sm w-auto" id="f-tamanho" aria-label="Itens por página"><option value="10">10 por página</option><option value="25">25 por página</option><option value="50">50 por página</option></select>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modal-excluir" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title"><i class="bi bi-trash text-danger"></i> Excluir solicitação</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">Excluir a solicitação <b id="excluir-nome"></b>? Ela sai da lista. Só rascunhos podem ser excluídos.</div>
+    <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-danger" id="btn-confirma-excluir">Excluir</button></div>
+</div></div></div>
+
+@Html.AntiForgeryToken()
+
+@section Scripts {
+    <script src="~/js/hub/hub-datas.js" asp-append-version="true"></script>
+    <script src="~/js/hub/hub-lista.js" asp-append-version="true"></script>
+}

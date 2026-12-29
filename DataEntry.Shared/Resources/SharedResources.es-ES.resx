@@ -1,0 +1,1554 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AbbreviatedNames" xml:space="preserve">
+    <value>Nombres Abreviados</value>
+  </data>
+  <data name="AbbreviatedNamesDescription" xml:space="preserve">
+    <value>Considere el nombre corporativo</value>
+  </data>
+  <data name="AccessType" xml:space="preserve">
+    <value>Tipo de Acceso</value>
+  </data>
+  <data name="AccessTypeDescription" xml:space="preserve">
+    <value>Tipo de acceso</value>
+  </data>
+  <data name="AccountType" xml:space="preserve">
+    <value>Tipo de Cuenta</value>
+  </data>
+  <data name="AccountTypeDescription" xml:space="preserve">
+    <value>Tipo de cuenta</value>
+  </data>
+  <data name="Reque" xml:space="preserve">
+    <value>Dirección</value>
+  </data>
+  <data name="AddressDescription" xml:space="preserve">
+    <value>Dirección</value>
+  </data>
+  <data name="BCKBusinessDescription" xml:space="preserve">
+    <value>Área de solicitud</value>
+  </data>
+  <data name="BCKBusiness" xml:space="preserve">
+    <value>Área de solicitud</value>
+  </data>
+  <data name="BCKId" xml:space="preserve">
+    <value>ID BCK</value>
+  </data>
+  <data name="BCKIdDescription" xml:space="preserve">
+    <value>Identificador BCK</value>
+  </data>
+  <data name="BusinessUnit" xml:space="preserve">
+    <value>Unidad de Negocio</value>
+  </data>
+  <data name="BusinessUnitDescription" xml:space="preserve">
+    <value>Unidad de negocio</value>
+  </data>
+  <data name="Button_Accept" xml:space="preserve">
+    <value>Aceptar</value>
+  </data>
+  <data name="Button_Decline" xml:space="preserve">
+    <value>Rechazar</value>
+  </data>
+  <data name="CategoryID" xml:space="preserve">
+    <value>ID de Categoría</value>
+  </data>
+  <data name="CategoryIDDescription" xml:space="preserve">
+    <value>Categoría</value>
+  </data>
+  <data name="CategoryName" xml:space="preserve">
+    <value>Nombre de Categoría</value>
+  </data>
+  <data name="CategoryNameDescription" xml:space="preserve">
+    <value>Nombre de categoría</value>
+  </data>
+  <data name="City" xml:space="preserve">
+    <value>Ciudad</value>
+  </data>
+  <data name="CityDescription" xml:space="preserve">
+    <value>Ciudad</value>
+  </data>
+  <data name="ClassificationDescription" xml:space="preserve">
+    <value>Descripción de la Clasificación</value>
+  </data>
+  <data name="ClassificationDescriptionDescription" xml:space="preserve">
+    <value>Descripción de clasificación</value>
+  </data>
+  <data name="ClientID" xml:space="preserve">
+    <value>ID del Cliente</value>
+  </data>
+  <data name="ClientIDDescription" xml:space="preserve">
+    <value>Identificador del cliente</value>
+  </data>
+  <data name="ClientProgramID" xml:space="preserve">
+    <value>ID del Programa del Cliente</value>
+  </data>
+  <data name="ClientProgramIDDescription" xml:space="preserve">
+    <value>Programa del cliente</value>
+  </data>
+  <data name="ClientProgramName" xml:space="preserve">
+    <value>Nombre del Programa del Cliente</value>
+  </data>
+  <data name="ClientProgramNameDescription" xml:space="preserve">
+    <value>Nombre del programa del cliente</value>
+  </data>
+  <data name="ControllerDescription" xml:space="preserve">
+    <value>Descripción del Controlador</value>
+  </data>
+  <data name="ControllerDescriptionDescription" xml:space="preserve">
+    <value>Descripción del controlador</value>
+  </data>
+  <data name="CountryID" xml:space="preserve">
+    <value>ID del País</value>
+  </data>
+  <data name="CountryIDDescription" xml:space="preserve">
+    <value>País</value>
+  </data>
+  <data name="CountryName" xml:space="preserve">
+    <value>Country</value>
+  </data>
+  <data name="CountryNameDescription" xml:space="preserve">
+    <value>Country name</value>
+  </data>
+  <data name="CreatedDate" xml:space="preserve">
+    <value>Fecha de Creación</value>
+  </data>
+  <data name="CreatedDateDescription" xml:space="preserve">
+    <value>Fecha de creación</value>
+  </data>
+  <data name="DeloittePrivateClientIndicator" xml:space="preserve">
+    <value>DeloittePrivateClientIndicator</value>
+  </data>
+  <data name="DescriptionDescription" xml:space="preserve">
+    <value>Descripción</value>
+  </data>
+  <data name="DGMFId" xml:space="preserve">
+    <value>DGMFId</value>
+  </data>
+  <data name="DGMFIdDescription" xml:space="preserve">
+    <value>Identificador DGMF</value>
+  </data>
+  <data name="District" xml:space="preserve">
+    <value>Barrio</value>
+  </data>
+  <data name="DistrictDescription" xml:space="preserve">
+    <value>Nombre del barrio</value>
+  </data>
+  <data name="DocumentNumber" xml:space="preserve">
+    <value>Número de Documento</value>
+  </data>
+  <data name="DocumentNumberDescription" xml:space="preserve">
+    <value>Número de documento</value>
+  </data>
+  <data name="DocumentTypeID" xml:space="preserve">
+    <value>Tipo de Documento</value>
+  </data>
+  <data name="DocumentTypeIDDescription" xml:space="preserve">
+    <value>Tipo de documento</value>
+  </data>
+  <data name="EntityDesignation" xml:space="preserve">
+    <value>Designación de la Entidad</value>
+  </data>
+  <data name="EntityDesignationDescription" xml:space="preserve">
+    <value>Designación de la entidad</value>
+  </data>
+  <data name="EntityName" xml:space="preserve">
+    <value>Nombre de la Entidad</value>
+  </data>
+  <data name="EntityNameDescription" xml:space="preserve">
+    <value>Nombre de la entidad</value>
+  </data>
+  <data name="EntityRole" xml:space="preserve">
+    <value>Rol de la Entidad</value>
+  </data>
+  <data name="EntityRoleDescription" xml:space="preserve">
+    <value>Papel de la entidad</value>
+  </data>
+  <data name="ExtendedOwnership" xml:space="preserve">
+    <value>Propiedad Extendida</value>
+  </data>
+  <data name="ExtendedOwnershipDescription" xml:space="preserve">
+    <value>Propiedad extendida</value>
+  </data>
+  <data name="GlobalID" xml:space="preserve">
+    <value>Identificación Global</value>
+  </data>
+  <data name="GlobalIDDescription" xml:space="preserve">
+    <value>Identificador global del cliente</value>
+  </data>
+  <data name="GlobalSegment" xml:space="preserve">
+    <value>Segmento Global</value>
+  </data>
+  <data name="GlobalSegmentDescription" xml:space="preserve">
+    <value>Segmento global</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="GroupDescription" xml:space="preserve">
+    <value>Group name</value>
+  </data>
+  <data name="GupClientGroup" xml:space="preserve">
+    <value>Grupo de Clientes GUP</value>
+  </data>
+  <data name="GupClientGroupDescription" xml:space="preserve">
+    <value>Grupo de cliente GUP</value>
+  </data>
+  <data name="HasHadOtherNamesInLastThreeYears" xml:space="preserve">
+    <value>Ha Tenido Otros Nombres en los Últimos Tres Años</value>
+  </data>
+  <data name="HasHadOtherNamesInLastThreeYearsDescription" xml:space="preserve">
+    <value>Ha tenido otros nombres en los últimos tres años</value>
+  </data>
+  <data name="IsActive" xml:space="preserve">
+    <value>Está Activo</value>
+  </data>
+  <data name="IsActiveDescription" xml:space="preserve">
+    <value>Está activo</value>
+  </data>
+  <data name="IsGlobalController" xml:space="preserve">
+    <value>Es Controlador Global</value>
+  </data>
+  <data name="IsGlobalControllerDescription" xml:space="preserve">
+    <value>Es controlador global</value>
+  </data>
+  <data name="IsOriginal" xml:space="preserve">
+    <value>Es Original</value>
+  </data>
+  <data name="IsOriginalDescription" xml:space="preserve">
+    <value>Es original</value>
+  </data>
+  <data name="IsPubliclyListedOrTraded" xml:space="preserve">
+    <value>Está Listado o Negociado Públicamente</value>
+  </data>
+  <data name="IsPubliclyListedOrTradedDescription" xml:space="preserve">
+    <value>Está Listado o Negociado Públicamente</value>
+  </data>
+  <data name="LastUpdate" xml:space="preserve">
+    <value>Fecha de Expiración</value>
+  </data>
+  <data name="LastUpdateDescription" xml:space="preserve">
+    <value>Última actualización</value>
+  </data>
+  <data name="LocalID" xml:space="preserve">
+    <value>Identificación Local</value>
+  </data>
+  <data name="LocalIDDescription" xml:space="preserve">
+    <value>Identificador local</value>
+  </data>
+  <data name="LocalLanguageName" xml:space="preserve">
+    <value>Nombre en el Idioma Local</value>
+  </data>
+  <data name="LocalLanguageNameDescription" xml:space="preserve">
+    <value>Nombre en el idioma local</value>
+  </data>
+  <data name="MemberFirmClientId" xml:space="preserve">
+    <value>ID del Cliente de la Firma Miembro</value>
+  </data>
+  <data name="MemberFirmClientIdDescription" xml:space="preserve">
+    <value>Identificador del cliente de la firma miembro</value>
+  </data>
+  <data name="ModifiedDate" xml:space="preserve">
+    <value>Fecha de Modificación</value>
+  </data>
+  <data name="ModifiedDateDescription" xml:space="preserve">
+    <value>Fecha de modificación</value>
+  </data>
+  <data name="Number" xml:space="preserve">
+    <value>Number</value>
+  </data>
+  <data name="NumberDescription" xml:space="preserve">
+    <value>Organization number</value>
+  </data>
+  <data name="NumberOfEmployees" xml:space="preserve">
+    <value>Número de Empleados</value>
+  </data>
+  <data name="NumberOfEmployeesDescription" xml:space="preserve">
+    <value>Número de empleados</value>
+  </data>
+  <data name="OrganizationTypeID" xml:space="preserve">
+    <value>Tipo de Organización</value>
+  </data>
+  <data name="OrganizationTypeIDDescription" xml:space="preserve">
+    <value>Tipo de organización</value>
+  </data>
+  <data name="OrganizationTypeName" xml:space="preserve">
+    <value>Nombre del Tipo de Organización</value>
+  </data>
+  <data name="OrganizationTypeNameDescription" xml:space="preserve">
+    <value>Nombre del tipo de organización</value>
+  </data>
+  <data name="OrgHierarchy" xml:space="preserve">
+    <value>Organizational Hierarchy</value>
+  </data>
+  <data name="OrgHierarchyDescription" xml:space="preserve">
+    <value>Organization structure</value>
+  </data>
+  <data name="OrgID" xml:space="preserve">
+    <value>ID de la Organización</value>
+  </data>
+  <data name="OrgIDDescription" xml:space="preserve">
+    <value>Identificador de la organización</value>
+  </data>
+  <data name="OrgName" xml:space="preserve">
+    <value>Nombre de la Organización</value>
+  </data>
+  <data name="OrgNameDescription" xml:space="preserve">
+    <value>Nombre de la organización</value>
+  </data>
+  <data name="OrgRegNumber" xml:space="preserve">
+    <value>Número de Registro de la Organización</value>
+  </data>
+  <data name="OrgRegNumberDescription" xml:space="preserve">
+    <value>Número de registro de la organización</value>
+  </data>
+  <data name="OtherNamesLastYears" xml:space="preserve">
+    <value>Otros Nombres en los Últimos Años</value>
+  </data>
+  <data name="OtherNamesLastYearsDescription" xml:space="preserve">
+    <value>Otros nombres en los últimos años</value>
+  </data>
+  <data name="OwnershipPercentage" xml:space="preserve">
+    <value>Porcentaje de Propiedad</value>
+  </data>
+  <data name="OwnershipPercentageDescription" xml:space="preserve">
+    <value>Porcentaje de propiedad</value>
+  </data>
+  <data name="ParentEntityID" xml:space="preserve">
+    <value>ID de la Entidad Padre</value>
+  </data>
+  <data name="ParentEntityIDDescription" xml:space="preserve">
+    <value>Identificador de la entidad matriz</value>
+  </data>
+  <data name="PostalCode" xml:space="preserve">
+    <value>Código Postal</value>
+  </data>
+  <data name="PostalCodeDescription" xml:space="preserve">
+    <value>Código postal</value>
+  </data>
+  <data name="PrimaryIndustry" xml:space="preserve">
+    <value>Industria Primaria</value>
+  </data>
+  <data name="PrimaryIndustryCode" xml:space="preserve">
+    <value>Primary Industry Code</value>
+  </data>
+  <data name="PrimaryIndustryCodeDescription" xml:space="preserve">
+    <value>Main industry code</value>
+  </data>
+  <data name="PrimaryIndustryDescription" xml:space="preserve">
+    <value>Industria principal</value>
+  </data>
+  <data name="PrivateClientCategoryID" xml:space="preserve">
+    <value>ID de la Categoría de Cliente Privado</value>
+  </data>
+  <data name="PrivateClientCategoryIDDescription" xml:space="preserve">
+    <value>Categoría de cliente privado</value>
+  </data>
+  <data name="PubliclyListedOrTraded" xml:space="preserve">
+    <value>Listado o Negociado Públicamente</value>
+  </data>
+  <data name="PubliclyListedOrTradedDescription" xml:space="preserve">
+    <value>Listado o negociado públicamente</value>
+  </data>
+  <data name="Region" xml:space="preserve">
+    <value>Region</value>
+  </data>
+  <data name="RegionDescription" xml:space="preserve">
+    <value>Region name</value>
+  </data>
+  <data name="Sector" xml:space="preserve">
+    <value>Sector</value>
+  </data>
+  <data name="SectorDescription" xml:space="preserve">
+    <value>Setor
+</value>
+  </data>
+  <data name="Segment" xml:space="preserve">
+    <value>Segment</value>
+  </data>
+  <data name="SegmentDescription" xml:space="preserve">
+    <value>Segment category/type</value>
+  </data>
+  <data name="SellTo" xml:space="preserve">
+    <value>Vender A</value>
+  </data>
+  <data name="SellToDescription" xml:space="preserve">
+    <value>Vender a</value>
+  </data>
+  <data name="SicName" xml:space="preserve">
+    <value>Nombre SIC</value>
+  </data>
+  <data name="SicNameDescription" xml:space="preserve">
+    <value>Nombre SIC</value>
+  </data>
+  <data name="Situation" xml:space="preserve">
+    <value>Situation</value>
+  </data>
+  <data name="SituationDescription" xml:space="preserve">
+    <value>Organization status</value>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="StateName" xml:space="preserve">
+    <value>Nombre del Estado</value>
+  </data>
+  <data name="StatusID" xml:space="preserve">
+    <value>ID de Estado</value>
+  </data>
+  <data name="StatusIDDescription" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="SubSector" xml:space="preserve">
+    <value>Subsector</value>
+  </data>
+  <data name="SubSectorDescription" xml:space="preserve">
+    <value>Subsector</value>
+  </data>
+  <data name="SwiftClientId" xml:space="preserve">
+    <value>ID del Cliente Swift</value>
+  </data>
+  <data name="SwiftClientIdDescription" xml:space="preserve">
+    <value>Identificador SWIFT del cliente</value>
+  </data>
+  <data name="TaxID" xml:space="preserve">
+    <value>Identificación fiscal</value>
+  </data>
+  <data name="TaxIDDescription" xml:space="preserve">
+    <value>Identificación fiscal (CPF/CNPJ)</value>
+  </data>
+  <data name="ValidationRequired" xml:space="preserve">
+    <value>{0}: Este campo es obligatorio</value>
+  </data>
+  <data name="WelcomeMessage" xml:space="preserve">
+    <value>Bienvenido</value>
+  </data>
+  <data name="BCKTypeId" xml:space="preserve">
+    <value>Tipo BCK</value>
+  </data>
+  <data name="BCKTypeIdDescription" xml:space="preserve">
+    <value>Tipo BCK</value>
+  </data>
+  <data name="ParentEntityName" xml:space="preserve">
+    <value>Entidade Pai - GUP (Global ultimate parent)</value>
+  </data>
+  <data name="CompanyGroup" xml:space="preserve">
+    <value>Grupo Empresarial</value>
+  </data>
+  <data name="CompanyGroupDescription" xml:space="preserve">
+    <value>Grupo Empresarial</value>
+  </data>
+  <data name="TaxonomyCNAECode" xml:space="preserve">
+    <value>Codigo del CNAE</value>
+  </data>
+  <data name="TaxonomyCNAECodeDescription" xml:space="preserve">
+    <value>Ingrese el código CNAE</value>
+  </data>
+  <data name="Street2" xml:space="preserve">
+    <value>Complementar</value>
+  </data>
+  <data name="Street2Description" xml:space="preserve">
+    <value>Complementar</value>
+  </data>
+  <data name="LCSP" xml:space="preserve">
+    <value>LCSP</value>
+  </data>
+  <data name="LCSPDescription" xml:space="preserve">
+    <value>LCSP</value>
+  </data>
+  <data name="CodigoCNAE" xml:space="preserve">
+    <value>Codigo del CNAE</value>
+  </data>
+  <data name="CodigoCNAEDescription" xml:space="preserve">
+    <value>Ingrese el código CNAE</value>
+  </data>
+  <data name="OpportunityName" xml:space="preserve">
+    <value>Nombre de la Oportunidad</value>
+  </data>
+  <data name="OpportunityDescription" xml:space="preserve">
+    <value>Descripción de la Oportunidad</value>
+  </data>
+  <data name="OpportunityId" xml:space="preserve">
+    <value>ID de la Oportunidad</value>
+  </data>
+  <data name="ParentOpportunityId" xml:space="preserve">
+    <value>ID de la Oportunidad Padre</value>
+  </data>
+  <data name="BidNumber" xml:space="preserve">
+    <value>Número de Oferta</value>
+  </data>
+  <data name="Currency" xml:space="preserve">
+    <value>Moneda</value>
+  </data>
+  <data name="Modality" xml:space="preserve">
+    <value>Modalidad</value>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="CompletionPercentage" xml:space="preserve">
+    <value>Porcentaje de Finalización</value>
+  </data>
+  <data name="ClosingChance" xml:space="preserve">
+    <value>Probabilidad de Cierre</value>
+  </data>
+  <data name="ExpectedClosingDate" xml:space="preserve">
+    <value>Fecha Prevista de Cierre</value>
+  </data>
+  <data name="EstimatedStartDate" xml:space="preserve">
+    <value>Fecha Estimada de Inicio</value>
+  </data>
+  <data name="PlannedCompletionDate" xml:space="preserve">
+    <value>Fecha Planificada de Finalización</value>
+  </data>
+  <data name="ParentOrganization" xml:space="preserve">
+    <value>Organización Padre</value>
+  </data>
+  <data name="MainClientContract" xml:space="preserve">
+    <value>Contrato Principal del Cliente</value>
+  </data>
+  <data name="ClientContractRole" xml:space="preserve">
+    <value>Rol del Contrato del Cliente</value>
+  </data>
+  <data name="OpportunityOwner" xml:space="preserve">
+    <value>Responsable de la Oportunidad</value>
+  </data>
+  <data name="OpportunityPartner" xml:space="preserve">
+    <value>Socio de la Oportunidad</value>
+  </data>
+  <data name="OpportunityDirector" xml:space="preserve">
+    <value>Director de la Oportunidad</value>
+  </data>
+  <data name="Office" xml:space="preserve">
+    <value>Oficina</value>
+  </data>
+  <data name="BusinessLine" xml:space="preserve">
+    <value>Línea de Negocio</value>
+  </data>
+  <data name="Department" xml:space="preserve">
+    <value>Departamento</value>
+  </data>
+  <data name="ServiceLine" xml:space="preserve">
+    <value>Línea de Servicio</value>
+  </data>
+  <data name="SGO" xml:space="preserve">
+    <value>SGO</value>
+  </data>
+  <data name="OpportunitySource" xml:space="preserve">
+    <value>Fuente de la Oportunidad</value>
+  </data>
+  <data name="OpportunityIdentifier" xml:space="preserve">
+    <value>Identificador de la Oportunidad</value>
+  </data>
+  <data name="MSAType" xml:space="preserve">
+    <value>Tipo de MSA</value>
+  </data>
+  <data name="ExpectedAmount" xml:space="preserve">
+    <value>Monto Esperado</value>
+  </data>
+  <data name="Confidentiality" xml:space="preserve">
+    <value>Confidencialidad</value>
+  </data>
+  <data name="StartDate" xml:space="preserve">
+    <value>Fecha de Inicio</value>
+  </data>
+  <data name="EndDate" xml:space="preserve">
+    <value>Fecha de Finalización</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Categoría</value>
+  </data>
+  <data name="IsFrameworkAgreement" xml:space="preserve">
+    <value>¿Es un Acuerdo Marco (MSA)?</value>
+  </data>
+  <data name="IsInnovationService" xml:space="preserve">
+    <value>¿El servicio se clasifica como Innovación? (y/o aprovecha o está apalancado en un Activo)</value>
+  </data>
+  <data name="IsNonTraditionalModel" xml:space="preserve">
+    <value>¿Esta oferta puede clasificarse como un Modelo de Negocio No Tradicional?</value>
+  </data>
+  <data name="InvestInInnovation" xml:space="preserve">
+    <value>¿Invertiremos o desarrollaremos innovación en el compromiso?</value>
+  </data>
+  <data name="RelatedToAlliances" xml:space="preserve">
+    <value>¿El proyecto está relacionado de alguna manera con alianzas/prácticas técnicas?</value>
+  </data>
+  <data name="Operate" xml:space="preserve">
+    <value>¿Operate?</value>
+  </data>
+  <data name="TotalHours" xml:space="preserve">
+    <value>Horas Totales</value>
+  </data>
+  <data name="NonRecurringHours" xml:space="preserve">
+    <value>Horas No Recurrentes</value>
+  </data>
+  <data name="NonRecurringContingency" xml:space="preserve">
+    <value>Contingencia No Recurrente</value>
+  </data>
+  <data name="RecurringHours" xml:space="preserve">
+    <value>Horas Recurrentes</value>
+  </data>
+  <data name="RecurringContingency" xml:space="preserve">
+    <value>Contingencia Recurrente</value>
+  </data>
+  <data name="OpportunityNameDescription" xml:space="preserve">
+    <value>Descripción del Nombre de la Oportunidad</value>
+  </data>
+  <data name="OpportunityDescriptionDescription" xml:space="preserve">
+    <value>Descripción de la Oportunidad</value>
+  </data>
+  <data name="OpportunityIdDescription" xml:space="preserve">
+    <value>Descripción del ID de la Oportunidad</value>
+  </data>
+  <data name="ParentOpportunityIdDescription" xml:space="preserve">
+    <value>Descripción del ID de la Oportunidad Padre</value>
+  </data>
+  <data name="BidNumberDescription" xml:space="preserve">
+    <value>Descripción del Número de la Oferta</value>
+  </data>
+  <data name="CurrencyDescription" xml:space="preserve">
+    <value>Descripción de la Moneda</value>
+  </data>
+  <data name="ModalityDescription" xml:space="preserve">
+    <value>Descripción de la Modalidad</value>
+  </data>
+  <data name="TypeDescription" xml:space="preserve">
+    <value>Descripción del Tipo</value>
+  </data>
+  <data name="OpportunityStatusDescription" xml:space="preserve">
+    <value>Descripción del Estado de la Oportunidad</value>
+  </data>
+  <data name="CompletionPercentageDescription" xml:space="preserve">
+    <value>Descripción del Porcentaje de Finalización</value>
+  </data>
+  <data name="ClosingChanceDescription" xml:space="preserve">
+    <value>Descripción de la Probabilidad de Cierre</value>
+  </data>
+  <data name="ExpectedClosingDateDescription" xml:space="preserve">
+    <value>Descripción de la Fecha Prevista de Cierre</value>
+  </data>
+  <data name="EstimatedStartDateDescription" xml:space="preserve">
+    <value>Descripción de la Fecha Estimada de Inicio</value>
+  </data>
+  <data name="PlannedCompletionDateDescription" xml:space="preserve">
+    <value>Descripción de la Fecha Planificada de Finalización</value>
+  </data>
+  <data name="ParentOrganizationDescription" xml:space="preserve">
+    <value>Descripción de la Organización Padre</value>
+  </data>
+  <data name="MainClientContractDescription" xml:space="preserve">
+    <value>Descripción del Contrato Principal del Cliente</value>
+  </data>
+  <data name="ClientContractRoleDescription" xml:space="preserve">
+    <value>Descripción del Rol del Contrato del Cliente</value>
+  </data>
+  <data name="OpportunityOwnerDescription" xml:space="preserve">
+    <value>Descripción del Responsable de la Oportunidad</value>
+  </data>
+  <data name="OpportunityPartnerDescription" xml:space="preserve">
+    <value>Descripción del Socio de la Oportunidad</value>
+  </data>
+  <data name="OpportunityDirectorDescription" xml:space="preserve">
+    <value>Descripción del Director de la Oportunidad</value>
+  </data>
+  <data name="OfficeDescription" xml:space="preserve">
+    <value>Descripción de la Oficina</value>
+  </data>
+  <data name="BusinessLineDescription" xml:space="preserve">
+    <value>Descripción de la Línea de Negocio</value>
+  </data>
+  <data name="DepartmentDescription" xml:space="preserve">
+    <value>Descripción del Departamento</value>
+  </data>
+  <data name="ServiceLineDescription" xml:space="preserve">
+    <value>Descripción de la Línea de Servicio</value>
+  </data>
+  <data name="SGODescription" xml:space="preserve">
+    <value>Descripción de SGO</value>
+  </data>
+  <data name="OpportunitySourceDescription" xml:space="preserve">
+    <value>Descripción de la Fuente de la Oportunidad</value>
+  </data>
+  <data name="OpportunityIdentifierDescription" xml:space="preserve">
+    <value>Descripción del Identificador de la Oportunidad</value>
+  </data>
+  <data name="MSATypeDescription" xml:space="preserve">
+    <value>Descripción del Tipo de MSA</value>
+  </data>
+  <data name="ExpectedAmountDescription" xml:space="preserve">
+    <value>Descripción del Monto Esperado</value>
+  </data>
+  <data name="ConfidentialityDescription" xml:space="preserve">
+    <value>Descripción de la Confidencialidad</value>
+  </data>
+  <data name="StartDateDescription" xml:space="preserve">
+    <value>Descripción de la Fecha de Inicio</value>
+  </data>
+  <data name="EndDateDescription" xml:space="preserve">
+    <value>Descripción de la Fecha de Finalización</value>
+  </data>
+  <data name="CategoryDescription" xml:space="preserve">
+    <value>Descripción de la Categoría</value>
+  </data>
+  <data name="IsFrameworkAgreementDescription" xml:space="preserve">
+    <value>Descripción de "¿Es un Acuerdo Marco (MSA)?"</value>
+  </data>
+  <data name="IsInnovationServiceDescription" xml:space="preserve">
+    <value>Descripción de "¿El servicio se clasifica como Innovación?"</value>
+  </data>
+  <data name="IsNonTraditionalModelDescription" xml:space="preserve">
+    <value>Descripción del Modelo de Negocio No Tradicional</value>
+  </data>
+  <data name="InvestInInnovationDescription" xml:space="preserve">
+    <value>Descripción de la Inversión en Innovación</value>
+  </data>
+  <data name="RelatedToAlliancesDescription" xml:space="preserve">
+    <value>Descripción de la Relación con Alianzas</value>
+  </data>
+  <data name="OperateDescription" xml:space="preserve">
+    <value>Descripción de Operate</value>
+  </data>
+  <data name="TotalHoursDescription" xml:space="preserve">
+    <value>Descripción del Total de Horas</value>
+  </data>
+  <data name="NonRecurringHoursDescription" xml:space="preserve">
+    <value>Descripción de las Horas No Recurrentes</value>
+  </data>
+  <data name="NonRecurringContingencyDescription" xml:space="preserve">
+    <value>Descripción de la Contingencia No Recurrente</value>
+  </data>
+  <data name="RecurringHoursDescription" xml:space="preserve">
+    <value>Descripción de las Horas Recurrentes</value>
+  </data>
+  <data name="RecurringContingencyDescription" xml:space="preserve">
+    <value>Descripción de la Contingencia Recurrente</value>
+  </data>
+  <data name="CountryPrefix" xml:space="preserve">
+    <value>Abreviatura de País</value>
+  </data>
+  <data name="ChooseProfile" xml:space="preserve">
+    <value>Elegir Perfil</value>
+  </data>
+  <data name="Select" xml:space="preserve">
+    <value>Seleccionar</value>
+  </data>
+  <data name="SmartnetJupiterIdentifier" xml:space="preserve">
+    <value>Identificador Smartnet o Júpiter</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Buscar</value>
+  </data>
+  <data name="Consult" xml:space="preserve">
+    <value>Consultar</value>
+  </data>
+  <data name="RegisterClient" xml:space="preserve">
+    <value>Registrar Cliente</value>
+  </data>
+  <data name="Clean" xml:space="preserve">
+    <value>Limpiar</value>
+  </data>
+  <data name="ConsultationResults" xml:space="preserve">
+    <value>Resultados de la consulta</value>
+  </data>
+  <data name="LastCustomer" xml:space="preserve">
+    <value>último cliente</value>
+  </data>
+  <data name="LatestClients" xml:space="preserve">
+    <value>últimos clientes</value>
+  </data>
+  <data name="Found" xml:space="preserve">
+    <value>encontrado</value>
+  </data>
+  <data name="FoundPlural" xml:space="preserve">
+    <value>encontrados</value>
+  </data>
+  <data name="ConsultCustomer" xml:space="preserve">
+    <value>Consultar Cliente</value>
+  </data>
+  <data name="NoCustomerFound" xml:space="preserve">
+    <value>No se encontró ningún cliente para los filtros indicados.</value>
+  </data>
+  <data name="ClientCreateCallAction" xml:space="preserve">
+    <value>Para empezar, necesitamos identificar al cliente mediante el documento. Seleccione el tipo de documento, indique el número y valide la información.</value>
+  </data>
+  <data name="Document" xml:space="preserve">
+    <value>Documento</value>
+  </data>
+  <data name="RequiredField" xml:space="preserve">
+    <value>Campo obligatorio</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Anterior</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Próximo</value>
+  </data>
+  <data name="SearchZIPCode" xml:space="preserve">
+    <value>Buscar código postal</value>
+  </data>
+  <data name="DoesClientHaveController" xml:space="preserve">
+    <value>¿El cliente tiene controlador/GUP (Global Ultimate Parent)?</value>
+  </data>
+  <data name="TheEntityIsTheControllerItself" xml:space="preserve">
+    <value>No, la entidad es la propia controladora</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Sí</value>
+  </data>
+  <data name="AdministrativeContacts" xml:space="preserve">
+    <value>Contactos Administrativos</value>
+  </data>
+  <data name="ClientData" xml:space="preserve">
+    <value>Datos del cliente</value>
+  </data>
+  <data name="Contacts" xml:space="preserve">
+    <value>Contactos</value>
+  </data>
+  <data name="RiskInfo" xml:space="preserve">
+    <value>Información de riesgos</value>
+  </data>
+  <data name="Responsables" xml:space="preserve">
+    <value>Responsables</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Resumen</value>
+  </data>
+  <data name="WeNeedTheCustomerInformation" xml:space="preserve">
+    <value>Para continuar, necesitamos los datos del cliente.</value>
+  </data>
+  <data name="ManageCustomerContacts" xml:space="preserve">
+    <value>Gestione los contactos del cliente.</value>
+  </data>
+  <data name="GeneralRiskInformation" xml:space="preserve">
+    <value>Información General de Riesgos</value>
+  </data>
+  <data name="SelectParentEntity" xml:space="preserve">
+    <value>Seleccionar entidad padre</value>
+  </data>
+  <data name="Identifier" xml:space="preserve">
+    <value>Identificador</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="SelectCountryStateZipCode" xml:space="preserve">
+    <value>Seleccionar País, Estado y Código Postal</value>
+  </data>
+  <data name="SelectGroup" xml:space="preserve">
+    <value>Seleccionar grupo</value>
+  </data>
+  <data name="GroupCode" xml:space="preserve">
+    <value>Código del Grupo</value>
+  </data>
+  <data name="GroupName" xml:space="preserve">
+    <value>Nombre del grupo</value>
+  </data>
+  <data name="CreateNewGroup" xml:space="preserve">
+    <value>Crear nuevo grupo</value>
+  </data>
+  <data name="SelectBusinessUnit" xml:space="preserve">
+    <value>Seleccionar Unidad de Negocios</value>
+  </data>
+  <data name="CreateNewBusinessUnit" xml:space="preserve">
+    <value>Crear Nueva Unidad de Negocio</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Salvar</value>
+  </data>
+  <data name="BusinessUnitName" xml:space="preserve">
+    <value>Nombre de la Unidad de Negocio</value>
+  </data>
+  <data name="SelectIndustry" xml:space="preserve">
+    <value>Seleccionar Industria</value>
+  </data>
+  <data name="Industry" xml:space="preserve">
+    <value>Industria</value>
+  </data>
+  <data name="SelectSector" xml:space="preserve">
+    <value>Seleccionar sector</value>
+  </data>
+  <data name="SelectSubsector" xml:space="preserve">
+    <value>Seleccionar subsector</value>
+  </data>
+  <data name="SelectCNAECode" xml:space="preserve">
+    <value>Seleccionar código CNAE</value>
+  </data>
+  <data name="CNAECode" xml:space="preserve">
+    <value>Codigo del CNAE</value>
+  </data>
+  <data name="SelectUser" xml:space="preserve">
+    <value>Seleccionar usuario</value>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Acciones</value>
+  </data>
+  <data name="ShowMore" xml:space="preserve">
+    <value>mostrar más</value>
+  </data>
+  <data name="NoCustomer" xml:space="preserve">
+    <value>Ningún cliente</value>
+  </data>
+  <data name="SelectRegistrationCenterUserAssignAnalysis" xml:space="preserve">
+    <value>Seleccionar Usuario del Centro de Registro para asignar el análisis</value>
+  </data>
+  <data name="CompletionOfRegistration" xml:space="preserve">
+    <value>Finalización del registro</value>
+  </data>
+  <data name="CheckSummaryShownBelowAndConfirm" xml:space="preserve">
+    <value>Revise el resumen mostrado abajo y confirme</value>
+  </data>
+  <data name="SendToRegistrationCenter" xml:space="preserve">
+    <value>Enviar al centro de registros</value>
+  </data>
+  <data name="RegistrationComplete" xml:space="preserve">
+    <value>Registro listo</value>
+  </data>
+  <data name="ValidatedByRegistrationCenter" xml:space="preserve">
+    <value>Validado por la Central de Registro</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Enviar</value>
+  </data>
+  <data name="InitiateRiskAnalysis" xml:space="preserve">
+    <value>Iniciar análisis de riesgos</value>
+  </data>
+  <data name="BCKRequested" xml:space="preserve">
+    <value>BCK Solicitado</value>
+  </data>
+  <data name="GeneralCustomerInformation" xml:space="preserve">
+    <value>Información general para el cliente</value>
+  </data>
+  <data name="BusinessData" xml:space="preserve">
+    <value>Datos empresariales</value>
+  </data>
+  <data name="TaxonomyData" xml:space="preserve">
+    <value>Datos taxonómicos</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>Teléfono</value>
+  </data>
+  <data name="PeopleSurveyed" xml:space="preserve">
+    <value>personas encuestadas</value>
+  </data>
+  <data name="ResponsibleUsers" xml:space="preserve">
+    <value>Usuarios responsables</value>
+  </data>
+  <data name="DefineWhoWillBeResponsibleForTheAccount" xml:space="preserve">
+    <value>Define quién será responsable de la cuenta</value>
+  </data>
+  <data name="AddResponsibleParty" xml:space="preserve">
+    <value>Agregar parte responsable</value>
+  </data>
+  <data name="Function" xml:space="preserve">
+    <value>Función</value>
+  </data>
+  <data name="NoResponsibleUserAdded" xml:space="preserve">
+    <value>No se ha añadido ningún usuario responsable</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Eliminar</value>
+  </data>
+  <data name="Information" xml:space="preserve">
+    <value>Información</value>
+  </data>
+  <data name="IndicateTheRespondent" xml:space="preserve">
+    <value>Indique los encuestados</value>
+  </data>
+  <data name="AddNewSearchedItem" xml:space="preserve">
+    <value>Agregar un nuevo elemento de búsqueda.</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Editar</value>
+  </data>
+  <data name="NoRecordsFound" xml:space="preserve">
+    <value>No se encontraron registros</value>
+  </data>
+  <data name="AddToSearch" xml:space="preserve">
+    <value>Agregar a la búsqueda</value>
+  </data>
+  <data name="DataFromTheRespondent" xml:space="preserve">
+    <value>Datos del encuestado</value>
+  </data>
+  <data name="FullName" xml:space="preserve">
+    <value>Nombre Completo</value>
+  </data>
+  <data name="AddContact" xml:space="preserve">
+    <value>Agregar contacto</value>
+  </data>
+  <data name="CustomerCategorizationAndClassification" xml:space="preserve">
+    <value>Categorización y clasificación del cliente</value>
+  </data>
+  <data name="BusinessContinuityInformationKnowYourCustomer" xml:space="preserve">
+    <value>Información sobre continuidad del negocio y Conozca a su Cliente (KYC)</value>
+  </data>
+  <data name="CustomerRegistration" xml:space="preserve">
+    <value>registro de cliente</value>
+  </data>
+  <data name="NewClientEdition" xml:space="preserve">
+    <value>Edición de nuevo cliente</value>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>nuevo</value>
+  </data>
+  <data name="Customer" xml:space="preserve">
+    <value>Cliente</value>
+  </data>
+  <data name="ClickTheButtonBelowToLogInToTheSystem" xml:space="preserve">
+    <value>Haga clic en el botón de abajo para entrar en el sistema</value>
+  </data>
+  <data name="Enter" xml:space="preserve">
+    <value>Entrar</value>
+  </data>
+  <data name="ReasonForEditing" xml:space="preserve">
+    <value>Motivo de la edición</value>
+  </data>
+  <data name="PrivacyPolicy" xml:space="preserve">
+    <value>Política de privacidad</value>
+  </data>
+  <data name="UnderReview" xml:space="preserve">
+    <value>En revisión</value>
+  </data>
+  <data name="ManageAccounts" xml:space="preserve">
+    <value>Gestionar Cuentas</value>
+  </data>
+  <data name="CustomerSearch" xml:space="preserve">
+    <value>Búsqueda de clientes</value>
+  </data>
+  <data name="NotAuthenticated" xml:space="preserve">
+    <value>No autenticado</value>
+  </data>
+  <data name="YouAreNotAuthenticated" xml:space="preserve">
+    <value>No estás autenticado</value>
+  </data>
+  <data name="ToAccessThisFeaturePleaseLogIn" xml:space="preserve">
+    <value>Para acceder a esta funcionalidad, por favor, inicie sesión</value>
+  </data>
+  <data name="Unauthorized" xml:space="preserve">
+    <value>No Autorizado</value>
+  </data>
+  <data name="YouAreNotAuthorized" xml:space="preserve">
+    <value>No estás autorizado</value>
+  </data>
+  <data name="ToAccessThisFeaturePleaseContactTheAdministrator" xml:space="preserve">
+    <value>Para acceder a esta funcionalidad, por favor, póngase en contacto con el administrador</value>
+  </data>
+  <data name="Exit" xml:space="preserve">
+    <value>Salir</value>
+  </data>
+  <data name="Cliente" xml:space="preserve">
+    <value>Cliente</value>
+  </data>
+  <data name="Gerenciar_Contas" xml:space="preserve">
+    <value>Gestionar Cuentas</value>
+  </data>
+  <data name="Cadastro_de_Cliente" xml:space="preserve">
+    <value>Registro de Cliente</value>
+  </data>
+  <data name="Consultar_Clientes" xml:space="preserve">
+    <value>Consultar Clientes</value>
+  </data>
+  <data name="Consultar" xml:space="preserve">
+    <value>Consultar</value>
+  </data>
+  <data name="Cadastro" xml:space="preserve">
+    <value>Registro</value>
+  </data>
+  <data name="Relatórios" xml:space="preserve">
+    <value>Informes</value>
+  </data>
+  <data name="RegistrationApproval" xml:space="preserve">
+    <value>Aprobación del registro</value>
+  </data>
+  <data name="ConfirmApprovalRegistration" xml:space="preserve">
+    <value>¿Confirma que desea aprobar este registro?</value>
+  </data>
+  <data name="RegistrationReject" xml:space="preserve">
+    <value>Registro rechazado</value>
+  </data>
+  <data name="RejectionReason" xml:space="preserve">
+    <value>Por favor indique el motivo del rechazo:</value>
+  </data>
+  <data name="DescribeRejectReason" xml:space="preserve">
+    <value>Describe la razón...</value>
+  </data>
+  <data name="Approve" xml:space="preserve">
+    <value>Aprobar</value>
+  </data>
+  <data name="Reject" xml:space="preserve">
+    <value>Rechazar</value>
+  </data>
+  <data name="PleaseDescribeReasonForEdit" xml:space="preserve">
+    <value>Por favor indique el motivo de la edición</value>
+  </data>
+  <data name="StatusReturnToDraft" xml:space="preserve">
+    <value>Tu registro volverá al estado de borrador. ¿Realmente deseas continuar?</value>
+  </data>
+  <data name="SearchCountry" xml:space="preserve">
+    <value>Buscar país</value>
+  </data>
+  <data name="AwaitingAdjustment" xml:space="preserve">
+    <value>En espera de ajuste</value>
+  </data>
+  <data name="Rejected" xml:space="preserve">
+    <value>Rechazado</value>
+  </data>
+  <data name="Assign" xml:space="preserve">
+    <value>Asignar</value>
+  </data>
+  <data name="Reassign" xml:space="preserve">
+    <value>Reasignar</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="SelectUserRegistrationCenter" xml:space="preserve">
+    <value>Seleccione Usuario del Centro de Registro para asignar el análisis</value>
+  </data>
+  <data name="UserID" xml:space="preserve">
+    <value>ID de usuario</value>
+  </data>
+  <data name="UserName" xml:space="preserve">
+    <value>Nombre del Usuario</value>
+  </data>
+  <data name="UserEmail" xml:space="preserve">
+    <value>Email del usuario</value>
+  </data>
+  <data name="ClientName" xml:space="preserve">
+    <value>Nombre del cliente</value>
+  </data>
+  <data name="ClientNameDescription" xml:space="preserve">
+    <value>Nombre del cliente</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Volver</value>
+  </data>
+  <data name="EditConfirmationMessageReturnToAnalisys" xml:space="preserve">
+    <value>Al editar, el estado del registro volverá al estado 'En Análisis'. ¿Realmente desea continuar?</value>
+  </data>
+  <data name="EditOrProceedQuestion" xml:space="preserve">
+    <value>¿Desea editar la información o continuar con la finalización?</value>
+  </data>
+  <data name="Proceed" xml:space="preserve">
+    <value>Continuar</value>
+  </data>
+  <data name="OpportunityStatus" xml:space="preserve">
+    <value>Estado de la Oportunidad</value>
+  </data>
+  <data name="ParentOppID" xml:space="preserve">
+    <value>Oportunidad Padre</value>
+  </data>
+  <data name="OppID" xml:space="preserve">
+    <value>ID de la Oportunidad en Smartnet</value>
+  </data>
+  <data name="OpportunityIDJupiter" xml:space="preserve">
+    <value>Código de la Oportunidad en Jupiter</value>
+  </data>
+  <data name="OpportunityGUID" xml:space="preserve">
+    <value>GUID de la Oportunidad</value>
+  </data>
+  <data name="OppDesc" xml:space="preserve">
+    <value>Nombre de la Oportunidad</value>
+  </data>
+  <data name="OppLongDesc" xml:space="preserve">
+    <value>Descripción de la Oportunidad</value>
+  </data>
+  <data name="OppStatusDate" xml:space="preserve">
+    <value>Fecha del Estado</value>
+  </data>
+  <data name="OppSourceID" xml:space="preserve">
+    <value>Código de Origen</value>
+  </data>
+  <data name="OppStatusID" xml:space="preserve">
+    <value>Código del Estado</value>
+  </data>
+  <data name="OppStatusDesc" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="CreatedDate1" xml:space="preserve">
+    <value>Fecha de Creación</value>
+  </data>
+  <data name="ModifiedDate1" xml:space="preserve">
+    <value>Fecha de Modificación</value>
+  </data>
+  <data name="PercentageComplete" xml:space="preserve">
+    <value>Porcentaje de Completitud</value>
+  </data>
+  <data name="OppChanceID" xml:space="preserve">
+    <value>Probabilidad de Cierre</value>
+  </data>
+  <data name="SLSectorID" xml:space="preserve">
+    <value>Código del Sector</value>
+  </data>
+  <data name="SLSectorDesc" xml:space="preserve">
+    <value>Descripción del Sector</value>
+  </data>
+  <data name="CompanyTypeID" xml:space="preserve">
+    <value>Tipo de Empresa</value>
+  </data>
+  <data name="CompanyTypeDesc" xml:space="preserve">
+    <value>Descripción de la Empresa</value>
+  </data>
+  <data name="Confidential" xml:space="preserve">
+    <value>Indicador de Confidencialidad</value>
+  </data>
+  <data name="CurrencyID" xml:space="preserve">
+    <value>Moneda</value>
+  </data>
+  <data name="OppStatusReason" xml:space="preserve">
+    <value>Información sobre el Estado</value>
+  </data>
+  <data name="OppDeadlineDate" xml:space="preserve">
+    <value>Fecha Límite</value>
+  </data>
+  <data name="OppStatusDropDownReason" xml:space="preserve">
+    <value>Motivo de Pérdida/Ganancia</value>
+  </data>
+  <data name="OppExpectedRisk" xml:space="preserve">
+    <value>Tipo de Riesgo Esperado</value>
+  </data>
+  <data name="OppEvaluationType" xml:space="preserve">
+    <value>Tipo de Evaluación</value>
+  </data>
+  <data name="OppBIDNumber" xml:space="preserve">
+    <value>Número de Propuesta</value>
+  </data>
+  <data name="OppModalityID" xml:space="preserve">
+    <value>Modalidad de la Oportunidad</value>
+  </data>
+  <data name="OppModalityTypeID" xml:space="preserve">
+    <value>Tipo de Modalidad</value>
+  </data>
+  <data name="ParentOppID1" xml:space="preserve">
+    <value>Oportunidad Padre</value>
+  </data>
+  <data name="MSAIsFrameworkAgreement" xml:space="preserve">
+    <value>¿Usa Acuerdo Marco?</value>
+  </data>
+  <data name="MSAType1" xml:space="preserve">
+    <value>Tipo de Acuerdo Marco</value>
+  </data>
+  <data name="MSAAmount" xml:space="preserve">
+    <value>Valor del Acuerdo Marco</value>
+  </data>
+  <data name="MSAStartDate" xml:space="preserve">
+    <value>Fecha de Inicio del Acuerdo</value>
+  </data>
+  <data name="MSACloseDate" xml:space="preserve">
+    <value>Fecha de Fin del Acuerdo</value>
+  </data>
+  <data name="OrgID1" xml:space="preserve">
+    <value>Número del Cliente</value>
+  </data>
+  <data name="OrgName1" xml:space="preserve">
+    <value>Nombre del Cliente</value>
+  </data>
+  <data name="ContactID" xml:space="preserve">
+    <value>Código del Contacto</value>
+  </data>
+  <data name="ContactName" xml:space="preserve">
+    <value>Nombre del Contacto</value>
+  </data>
+  <data name="ReferralUserId" xml:space="preserve">
+    <value>Código de la Persona de Referencia</value>
+  </data>
+  <data name="ReferralUserName" xml:space="preserve">
+    <value>Nombre de la Persona de Referencia</value>
+  </data>
+  <data name="ReferralUserSurname" xml:space="preserve">
+    <value>Apellido de la Persona de Referencia</value>
+  </data>
+  <data name="SendApproveListResearchers" xml:space="preserve">
+    <value>Enviar la lista de encuestados para aprobacion</value>
+  </data>
+  <data name="SendApproveListInformation" xml:space="preserve">
+    <value>Lista de Encuestados - Aprobación</value>
+  </data>
+  <data name="ListResearchersBCK" xml:space="preserve">
+    <value>Lista de Encuestados BCK</value>
+  </data>
+  <data name="CheckListResearchersBCKShowBelowAndConfirm" xml:space="preserve">
+    <value>Confira la lista de encuestados para aprobación</value>
+  </data>
+  <data name="ResearchersReject" xml:space="preserve">
+    <value>Motivo del Rechazo</value>
+  </data>
+  <data name="BCKID_SN" xml:space="preserve">
+    <value>Numero Solicitud</value>
+  </data>
+  <data name="BCKCreation_SN" xml:space="preserve">
+    <value>Solicitud de fecha de creación</value>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>Dirección</value>
+  </data>
+  <data name="ExpirationDate" xml:space="preserve">
+    <value>Data de Caducidad</value>
+  </data>
+  <data name="ResearchersApproval" xml:space="preserve">
+    <value>Aprobar Pesquisados</value>
+  </data>
+  <data name="ConfirmApprovalResearchers" xml:space="preserve">
+    <value>Confirme la aprobación utilizando los botones bajos</value>
+  </data>
+  <data name="BCKFinalization_SN" xml:space="preserve">
+    <value>Solicitud de fecha de finalización</value>
+  </data>
+  <data name="Partner" xml:space="preserve">
+    <value>Pareja</value>
+  </data>
+  <data name="Manager" xml:space="preserve">
+    <value>Gerente</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Detalhes</value>
+  </data>
+  <data name="Dashboard_ciclo_de_vida_do_engagements" xml:space="preserve">
+    <value>Ciclo de vida de los compromisos</value>
+  </data>
+  <data name="Oportunidade" xml:space="preserve">
+    <value>Oportunidad</value>
+  </data>
+  <data name="Consultar_Oportunidades" xml:space="preserve">
+    <value>Consultar Oportunidades</value>
+  </data>
+  <data name="LoginErrorMessageMsalAccessDenied" xml:space="preserve">
+    <value>Necesitas estar conectado para continuar. Inicia sesión e inténtalo de nuevo.</value>
+  </data>
+  <data name="LoginErrorMessageUserNotFound" xml:space="preserve">
+    <value>Usuario no encontrado. Si este es tu primer acceso y necesitas ayuda, ponte en contacto con jessicamelo@deloitte.com y ou thidani@deloitte.com</value>
+  </data>
+  <data name="LoginErrorMessageAccessDenied" xml:space="preserve">
+    <value>Acceso denegado. Inicia sesión e inténtalo de nuevo.</value>
+  </data>
+  <data name="ExecutiveArea" xml:space="preserve">
+    <value>Área Ejecutiva</value>
+  </data>
+  <data name="ExecutiveAreaNotFound" xml:space="preserve">
+    <value>Ejecutivo ou area não encontrado</value>
+  </data>
+  <data name="BCKCompleted" xml:space="preserve">
+    <value>BCK Terminado</value>
+  </data>
+  <data name="BCKPersonnelTypeId" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="PreviousBCKs" xml:space="preserve">
+    <value>BCKs Anteriores</value>
+  </data>
+  <data name="AwaitingApproval" xml:space="preserve">
+    <value>En espera de aprobacion</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Descripción</value>
+  </data>
+  <data name="DescribeReason" xml:space="preserve">
+    <value>Describe la razón...</value>
+  </data>
+  <data name="ExecutiveName" xml:space="preserve">
+    <value>Ejecutivo Nombre</value>
+  </data>
+  <data name="ExecutiveEmail" xml:space="preserve">
+    <value>Ejecutivo Email</value>
+  </data>
+  <data name="UrgentBilling" xml:space="preserve">
+    <value>Registro para fines de facturación</value>
+  </data>
+  <data name="AdvanceToTheEnd" xml:space="preserve">
+    <value>Avanzar hasta el final</value>
+  </data>
+  <data name="FinalizeBCK" xml:space="preserve">
+    <value>Encerrar BCK</value>
+  </data>
+  <data name="PortalRequestDate" xml:space="preserve">
+    <value>Fecha de solicitud</value>
+  </data>
+  <data name="PortalModifiedDate" xml:space="preserve">
+    <value>Fecha de modificación en el portal</value>
+  </data>
+  <data name="ConfirmRevertToDraft" xml:space="preserve">
+    <value>El registro volverá al estado de borrador. ¿Realmente desea continuar?</value>
+  </data>
+  <data name="RequiredEditReason" xml:space="preserve">
+    <value>Por favor, informe el motivo de la edición.</value>
+  </data>
+  <data name="WarningTitle" xml:space="preserve">
+    <value>Atención</value>
+  </data>
+  <data name="NoClientSelectedToAssign" xml:space="preserve">
+    <value>No se ha seleccionado ningún cliente para asignar.</value>
+  </data>
+  <data name="SelectDocumentTypeTitle" xml:space="preserve">
+    <value>Seleccione el tipo de documento</value>
+  </data>
+  <data name="SelectDocumentTypeMessage" xml:space="preserve">
+    <value>Por favor, seleccione un tipo de documento antes de ingresar el número.</value>
+  </data>
+  <data name="OnlyNumbersTitle" xml:space="preserve">
+    <value>¡Solo números!</value>
+  </data>
+  <data name="OnlyNumbersMessage" xml:space="preserve">
+    <value>Este campo solo acepta números.</value>
+  </data>
+  <data name="ConfirmAssignTitle" xml:space="preserve">
+    <value>Confirmación de Asignación de Registro</value>
+  </data>
+<data name="ConfirmAssignHtml" xml:space="preserve">
+  <value>
+¿Está seguro de que desea &amp;lt;strong&amp;gt;EDITAR&amp;lt;/strong&amp;gt; este Registro de Cliente?&amp;lt;br&amp;gt;&amp;lt;br&amp;gt;
+Si continúa, el estado cambiará a
+&amp;lt;strong style="color:#009A44;"&amp;gt;{0}&amp;lt;/strong&amp;gt;
+y usted se convertirá en el &amp;lt;strong style="color:#009A44;"&amp;gt;Ejecutivo Responsable&amp;lt;/strong&amp;gt; de la cuenta en el Portal.
+  </value>
+</data>
+<data name="ConfirmButton" xml:space="preserve">
+  <value>Confirmar</value>
+</data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="StartPageBreadcrumb" xml:space="preserve">
+    <value>Inicio</value>
+  </data>
+  <data name="StartPageTitle" xml:space="preserve">
+    <value>Bienvenido al HUB - CVE (Ciclo de Vida del Engagement)</value>
+  </data>
+  <data name="StartPageSubtitle" xml:space="preserve">
+    <value>Seleccione un módulo para continuar.</value>
+  </data>
+  <data name="StartPageClientPortalTitle" xml:space="preserve">
+    <value>Portal de Clientes</value>
+  </data>
+  <data name="StartPageClientPortalText" xml:space="preserve">
+    <value>Registre nuevos clientes o actualice los registros existentes.</value>
+  </data>
+  <data name="StartPageClientPortalButton" xml:space="preserve">
+    <value>Acceder al Módulo Portal de Clientes</value>
+  </data>
+  <data name="StartPageHubTitle" xml:space="preserve">
+    <value>Solicitudes</value>
+  </data>
+  <data name="StartPageHubText" xml:space="preserve">
+    <value>Solicite soporte con la creación de la oportunidad, BCK, Conflictos e Independencia, DRMS y Apertura de Engagement.</value>
+  </data>
+  <data name="StartPageHubButton" xml:space="preserve">
+    <value>Acceder al Módulo Solicitudes</value>
+  </data>
+</root>

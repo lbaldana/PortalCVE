@@ -1,0 +1,718 @@
+﻿@model List<DataEntry.Presentation.MVC.ViewModels.ClientManageViewModel>
+@inject DataEntry.Presentation.MVC.Helpers.LoggedUserHelper LoggedUser
+@using DataEntry.Shared
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResources> Localizer
+
+@{
+    ViewData["Title"] = Localizer["ManageAccounts"];
+    Layout = "_LayoutFull";
+    var statusList = ViewBag.ClientStatusList as List<SelectListItem>;
+    var documentTypes = ViewBag.DocumentTypeList as List<SelectListItem>;
+
+    var statusColors = new List<string> {
+        "#6c757d", "#0d6efd", "#198754", "#20c997", "#fd7e14", "#dc3545", "#6f42c1"
+    };
+
+    // Flag de permissão (ajuste conforme sua regra real)
+    var IsAdmin = true;
+}
+
+<style>
+    .kanban-board {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 1rem;
+        justify-content: flex-start;
+        overflow-x: auto;
+        padding: 1rem;
+    }
+
+    .kanban-column {
+        background-color: #f9fafb;
+        border: 1px solid #e1e4e8;
+        border-radius: 6px;
+        flex: 1 1 18%;
+        min-width: 195px;
+        display: flex;
+        flex-direction: column;
+        padding: 0.5rem;
+        position: relative;
+    }
+
+    .kanban-column-header {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #24292f;
+        padding: 0.5rem 0.5rem;
+        border-bottom: 1px solid #e1e4e8;
+        margin-bottom: 0.5rem;
+    }
+
+    .kanban-card {
+        background-color: #ffffff;
+        border: 1px solid #d1d5da;
+        border-radius: 6px;
+        padding: 0.75rem;
+        margin-bottom: 0.5rem;
+        transition: background 0.2s ease;
+        cursor: pointer;
+    }
+
+        .kanban-card:hover {
+            background-color: #f3f4f6;
+        }
+
+    .card-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+        color: #24292f;
+    }
+
+    .card-desc {
+        font-size: 0.85rem;
+        color: #586069;
+        margin-bottom: 0.5rem;
+    }
+
+    .card-meta {
+        font-size: 0.75rem;
+        color: #6a737d;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .badge-tag {
+        background-color: #eaecef;
+        color: #586069;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-size: 0.75rem;
+        margin-left: 4px;
+    }
+
+    .kanban-card-link {
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .pagination-controls {
+        margin-top: auto;
+        text-align: center;
+    }
+
+    .search-container {
+        margin-top: -70px;
+        margin-right: 15px;
+        max-width: 380px;
+    }
+
+    .client-card[data-can-drag="true"] .kanban-card {
+        position: relative;
+        outline: 2px dashed #009A44;
+        outline-offset: 2px;
+        border-radius: 8px;
+    }
+
+    /* 1) Aplica cursor “grab” ao card quando pode arrastar */
+    .client-card[data-can-drag="true"],
+    .client-card[data-can-drag="true"] .kanban-card {
+        cursor: grab !important;
+    }
+
+        /* 2) O <a> por cima costuma forçar cursor pointer; sobrescreva aqui */
+        .client-card[data-can-drag="true"] .kanban-card a.kanban-card-link {
+            cursor: grab !important;
+        }
+
+            /* 3) Visual de “pegando” quando clica/segura */
+            .client-card[data-can-drag="true"]:active,
+            .client-card[data-can-drag="true"] .kanban-card:active,
+            .client-card[data-can-drag="true"] .kanban-card a.kanban-card-link:active {
+                cursor: grabbing !important;
+            }
+
+        /* 4) Preserve cursores adequados em elementos interativos internos */
+        .client-card[data-can-drag="true"] button,
+        .client-card[data-can-drag="true"] [role="button"],
+        .client-card[data-can-drag="true"] .btn {
+            cursor: pointer !important;
+        }
+</style>
+
+
+
+@Html.AntiForgeryToken()
+
+<div class="search-container" style="
+    position: absolute;
+    right: 0;
+    width: 400px;
+    display: flex;
+    flex-direction: column; /* coloca os elementos em coluna */
+    gap: 8px;               /* espaço entre input e checkbox */
+">
+    <div style="position: relative; width: 100%;">
+        <svg xmlns="http://www.w3.org/2000/svg"
+             style="
+           left: 12px;
+           top: 50%;
+           position: absolute;
+           transform: translateY(-50%);
+           color: #888;
+           pointer-events: none;
+           width: 16px;
+           height: 16px;
+         "
+             fill="currentColor" viewBox="0 0 16 16">
+            <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001l3.85 3.85a1 1 0 0 0
+               1.415-1.414l-3.85-3.85zm-5.242.656a5 5 0 1 1 0-10 5 5 0 0 1 0 10z" />
+        </svg>
+        <input type="text" class="form-control" id="cardSearch" placeholder='@Localizer["CustomerSearch"]...' style="
+      width: 100%;
+      height: 38px;
+      font-size: 1rem;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      padding-left: 36px; /* espaço para o ícone */
+    ">
+    </div>
+
+    <div>
+        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+            <input class="form-check-input" type="checkbox" id="myTasksCheckbox" />
+            Filtrar por Minhas Atribuições
+        </label>
+        <!-- Hidden input para enviar no formulário -->
+        <input type="hidden" id="loggedUserId" value="@LoggedUser.UserId" />
+    </div>
+</div>
+
+<!-- Kanban Board -->
+<div class="kanban-board">
+    @for (int i = 0; i < statusList.Count; i++)
+    {
+        var status = statusList[i];
+        var statusId = int.Parse(status.Value);
+        var statusName = status.Text;
+        var color = i < statusColors.Count ? statusColors[i] : "#343a40";
+        var profileId = LoggedUser.ProfileId;
+        var clientsInStatus = Model.Where(c => c.StatusID == statusId).ToList();
+
+        <div class="kanban-column"
+             style="border-top: 4px solid @color;"
+             ondragover="onDragOver(event)"
+             ondrop="onDrop(event)"
+             data-status-id="@statusId">
+            <div class="kanban-column-header">
+                @statusName
+                <span class="badge bg-secondary ms-2">@clientsInStatus.Count</span>
+            </div>
+
+            @if (clientsInStatus.Any())
+            {
+                for (int j = 0; j < clientsInStatus.Count; j++)
+                {
+                    var client = clientsInStatus[j];
+                    var isStatus2 = statusId == 2 && profileId == 3;
+                    var url = isStatus2
+                    ? "/client/ChangeStatusToAnalysis"
+                    : $"/client/edit?clientId={client.ClientID}";
+
+                    <div class="client-card"
+                         draggable="true"
+                         ondragstart="onDragStart(event)"
+                         ondragend="onDragEnd(event)"
+                         data-index="@j"
+                         style="display:@(j < 5 ? "block" : "none")"
+                         data-search-text="@($"{client.OrgName} {client.TaxID} {client.ExecutiveUserName} {client.ExecutiveUserEmail}")"
+                         data-search-user="@($"{client.RegistrationCenterUserID} {client.RegistrationCenterUserName}")"
+                         data-search-registrationcenteruserid-id="@($"{client.RegistrationCenterUserID}")"
+                         data-clientId="@client.ClientID"
+                         data-can-drag="@((statusId == 3 || statusId == 4) && string.IsNullOrEmpty(client.GMDM_ID) == false ? "true" : "false")"
+                         @(isStatus2 ? $"data-post-url=/client/ChangeStatusToAnalysis data-client-id={client.ClientID}" : "")
+                         onclick="return handleCardClick(event, this)">
+
+                        <div class="kanban-card">
+                            <a href="@url" class="kanban-card-link">
+                                @if (client.ClientManagementActiveStatus != null && client.ClientManagementActiveStatus == true && client.ClientManagementAcceptStatus == null && client.isFix != true)
+                                {
+                                    <small class="badge bg-secondary ms-2" style="margin-left:0px !important;background:#86BC25!important;">@Localizer["UnderReview"]</small>
+                                    <div class="card-title">@client.OrgName</div>
+                                }
+                                else if (client.ClientManagementActiveStatus != null && client.ClientManagementActiveStatus == true && client.ClientManagementAcceptStatus != null && client.ClientManagementAcceptStatus == false && client.isFix != true)
+                                {
+                                    <small class="badge bg-secondary ms-2" style="margin-left:0px !important;background:#DA291C!important;">@Localizer["Rejected"]</small>
+                                    <div class="card-title">@client.OrgName</div>
+                                }
+                                else if (client.isFix == true)
+                                {
+                                    <small class="badge bg-secondary ms-2" style="margin-left:0px !important;background:#00ABAB!important;">@Localizer["AwaitingAdjustment"]</small>
+                                    <div class="card-title">@client.OrgName</div>
+                                }
+                                else if (client.StatusID == 5 && client.PeopleSurveyStatusTag == "PeopleSurveyAwaitingApproval")
+                                {
+                                    <small class="badge bg-secondary ms-2" style="margin-left:0px !important;background:#ED8B00!important;">@Localizer["AwaitingApproval"]</small>
+                                    <div class="card-title">@client.OrgName</div>
+                                }
+                                else if (client.StatusID == 5 && client.PeopleSurveyStatusTag == "PeopleSurveyReject")
+                                {
+                                    <small class="badge bg-secondary ms-2" style="margin-left:0px !important;background:#DA291C!important;">@Localizer["Rejected"]</small>
+                                    <div class="card-title">@client.OrgName</div>
+                                }
+                                else if (client.StatusID == 6 && client.isBCKFinalizado == true)
+                                {
+                                    <small class="badge bg-secondary ms-2" style="margin-left:0px !important;background:#43B02A!important;">@Localizer["BCKCompleted"]</small>
+                                    <div class="card-title">@client.OrgName</div>
+                                }
+                                else if (client.StatusID == 6 && client.isBCKFinalizado == false)
+                                {
+                                    <small class="badge bg-secondary ms-2" style="margin-left:0px !important;background:#FFCD00!important;">@Localizer["BCKRequested"]</small>
+                                    <div class="card-title">@client.OrgName</div>
+                                }
+                                else
+                                {
+                                    <div class="card-title">@client.OrgName</div>
+                                }
+                                <div class="card-desc">@(documentTypes?.FirstOrDefault(d => d.Value == client.DocumentTypeID?.ToString())?.Text ?? "Desconhecido") @client.TaxID</div>
+                                <div class="card-meta">
+                                    <span>@client.ExecutiveUserName @client.ExecutiveUserEmail</span>
+                                </div>
+                                <div class="card-meta">
+                                    @if (
+                                                            (LoggedUser.ProfileId == 1 || LoggedUser.ProfileId == 3) &&
+                                                            (client.StatusID >= 3 && client.StatusID <= 7) &&
+                                                            (client.RegistrationCenterUserID > 0)
+                                                            )
+                                    {
+                                        <i class="bi bi-person-circle fs-4"
+                                           style="color: #C4D600;"
+                                           data-bs-toggle="tooltip"
+                                           data-search-registrationcenteruserid-id="@client.RegistrationCenterUserID"
+                                           data-search-user="@client.RegistrationCenterUserName"
+                                           title="@client.RegistrationCenterUserName"></i>
+                                    }
+
+                                    @if (string.IsNullOrEmpty(client.IntegationControlExceptionsMsgs) == false)
+                                    {
+                                        <i class="bi bi-robot fs-4"></i>
+                                    }
+                                </div>
+                            </a>
+                            <div style="margin-top:10px;">
+                                @if (LoggedUser.ProfileId == 1 && (client.StatusID >= 3 && client.StatusID < 7))
+                                {
+                                    <button type="button"
+                                            class="btn btn-sm"
+                                            title="@Localizer["Assign"]"
+                                            data-client-id="@client.ClientID"
+                                            onclick="ClientUserAssignRoot.openModal(this)"
+                                            style="
+                                                        border: 1px solid #009A44;
+                                                        color: #009A44;
+                                                        background-color: transparent;
+                                                        transition: all 0.2s ease-in-out;"
+                                            onmouseover="this.style.backgroundColor='#009A44'; this.style.color='white'; this.querySelector('i').style.color='white';"
+                                            onmouseout="this.style.backgroundColor='transparent'; this.style.color='#009A44'; this.querySelector('i').style.color='#009A44';">
+                                        <i class="bi bi-person-plus" style="color: #009A44;"></i>
+                                    </button>
+
+                                }
+
+                                @*   @if (LoggedUser.ProfileId == 1 && client.StatusID == 3)
+                            {
+                                <button type="button"
+                                        class="btn btn-sm"
+                                        title="Delegar"
+                                        data-client-id="@client.ClientID"
+                                        onclick="ClientUserAssignRoot.openModal(this)"
+                                        style="
+                                                        border: 1px solid #2C5234;
+                                                        color: #2C5234;
+                                                        background-color: transparent;
+                                                        transition: all 0.2s ease-in-out;"
+                                        onmouseover="this.style.backgroundColor='#2C5234'; this.style.color='white'; this.querySelector('i').style.color='white';"
+                                        onmouseout="this.style.backgroundColor='transparent'; this.style.color='#2C5234'; this.querySelector('i').style.color='#2C5234';">
+                                    <i class="bi bi-person-fill-gear" style="color: #2C5234;"></i>
+                                </button>
+
+                            } *@
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                if (clientsInStatus.Count > 5)
+                {
+                    <button class="btn btn-sm btn-outline-secondary show-more-btn mt-2"
+                            onclick="showMore(this)">
+                        @Localizer["ShowMore"]
+                    </button>
+                }
+            }
+            else
+            {
+                <div class="text-muted small"> @Localizer["NoCustomer"]</div>
+            }
+        </div>
+    }
+</div>
+
+@Html.Hidden("hiddenClientId", "")
+<!--  Modal de Atribuição de Usuários -->
+<div class="modal fade" id="userAssignModal" tabindex="-1" aria-labelledby="userAssignModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">@Localizer["SelectRegistrationCenterUserAssignAnalysis"]</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Results Table -->
+                <table class="table table-striped table-bordered datatable" id="userAssignTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>>@Localizer["Name"]</th>
+                            <th>E-mail</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Populated via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    function handleCardClick(event, element) {
+        const postUrl = element.getAttribute("data-post-url");
+        const clientId = element.getAttribute("data-client-id");
+        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+
+        if (postUrl && clientId) {
+            event.preventDefault();
+
+            const form = document.createElement("form");
+            form.method = "POST";
+            form.action = postUrl;
+
+            const hiddenInput = document.createElement("input");
+            hiddenInput.type = "hidden";
+            hiddenInput.name = "Id";
+            hiddenInput.value = clientId;
+
+            const hiddenToken = document.createElement("input");
+            hiddenToken.type = "hidden";
+            hiddenToken.name = "__RequestVerificationToken";
+            hiddenToken.value = token;
+
+            form.appendChild(hiddenInput);
+            form.appendChild(hiddenToken);
+            document.body.appendChild(form);
+            form.submit();
+
+            return false;
+        }
+
+        return true;
+    }
+
+    function showMore(button) {
+        const column = button.closest('.kanban-column');
+        const cards = column.querySelectorAll('.client-card');
+        let shown = 0;
+
+        cards.forEach(card => {
+            if (card.style.display !== 'none') shown++;
+        });
+
+        let shownNow = 0;
+        for (let i = shown; i < cards.length && shownNow < 5; i++) {
+            cards[i].style.display = 'block';
+            shownNow++;
+        }
+
+        if (shown + shownNow >= cards.length) {
+            button.style.display = 'none';
+        }
+    }
+
+    // Filtro de pesquisa nos cards
+    document.getElementById("cardSearch").addEventListener("input", function () {
+        const searchTerm = this.value.toLowerCase();
+        const cards = document.querySelectorAll(".client-card");
+
+        cards.forEach(card => {
+            const text = card.getAttribute("data-search-text").toLowerCase();
+            if (text.includes(searchTerm)) {
+                card.style.display = "block";
+            } else {
+                card.style.display = "none";
+            }
+        });
+
+        // Oculta os botões "Mostrar mais" se estiver buscando
+        const showMoreButtons = document.querySelectorAll(".show-more-btn");
+        showMoreButtons.forEach(button => {
+            button.style.display = searchTerm ? "none" : "inline-block";
+        });
+    });
+
+    // Filtro de pesquisa por usuário
+    const myTasksCheckbox = document.getElementById("myTasksCheckbox");
+    const loggedUserId = document.getElementById("loggedUserId").value;
+    const cards = document.querySelectorAll(".client-card");
+
+    myTasksCheckbox.addEventListener("change", function (){
+        if(this.checked){
+            // Filtra somente minhas tarefas
+            cards.forEach(card => {
+                const user = card.getAttribute("data-search-registrationcenteruserid-id");
+               if (user == loggedUserId) {
+                    card.style.display = "block";
+                } else {
+                    card.style.display = "none";
+                }
+            });
+        } else {
+            // Mostro todas as tarefas
+            cards.forEach(card => {
+                card.style.display = "";
+            });
+        }
+
+         // Oculta os botões "Mostrar mais" se estiver buscando
+        const showMoreButtons = document.querySelectorAll(".show-more-btn");
+        showMoreButtons.forEach(button => {
+            button.style.display = this.checked ? "none" : "inline-block";
+        });
+    });
+</script>
+
+<script>
+    var ClientUserAssignRoot = function () {
+        let userAssignRootTable = null;
+
+        return {
+            init: function () {
+                setTimeout(() => {
+                    const systemProfileId = 3;
+                    const fullUrl = `/User/GetAllByProfile?systemProfileID=${systemProfileId}`;
+
+                    if (!userAssignRootTable) {
+                        userAssignRootTable = $('#userAssignTable').DataTable({
+                            language: {
+                                url: '/lib/datatables/plug-ins/1.13.6/i18n/pt-BR.json'
+                            },
+                            ajax: {
+                                url: fullUrl,
+                                dataSrc: ''
+                            },
+                            destroy: true,
+                            order: [[1, 'asc']], // ordena pela segunda coluna (Nome)
+                            columns: [
+                                { data: 'userID', visible: false }, // coluna oculta
+                                { data: 'name' },
+                                { data: 'email' },
+                                {
+                                    data: null,
+                                    render: function (data, type, row) {
+                                        return `
+                                            <button class=\"btn btn-sm btn-outline-secondary\"
+                                                    onclick=\"ClientUserAssignRoot.selectUserAssign('${row.userID}')\">\n                                                Atribuir\n                                            </button>`;
+                                    }
+                                }
+                            ]
+                        });
+                    } else {
+                        userAssignRootTable.ajax.url(fullUrl).load();
+                    }
+                }, 500);
+            },
+
+            openModal: function (button) {
+                const modalElement = document.getElementById("userAssignModal");
+                if (!modalElement) {
+                    console.error("Modal 'userAssignModal' não encontrada no DOM.");
+                    return;
+                }
+
+                const modal = new bootstrap.Modal(modalElement);
+                modal.show();
+
+                const clientId = button.getAttribute("data-client-id");
+                document.getElementById("hiddenClientId").value = clientId;
+
+                this.init();
+            },
+
+            selectUserAssign: function (userID) {
+                const token = getAntiForgeryTokenFromCookie?.() || document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+                const clientId = document.getElementById("hiddenClientId").value;
+
+                if (!clientId) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Atenção',
+                        text: 'Nenhum cliente selecionado para atribuir.'
+                    });
+                    return;
+                }
+
+                $.ajax({
+                    url: '/Client/AssignUserToClient',
+                    type: 'POST',
+                    data: { clientId: clientId, userId: userID },
+                     headers: {
+                        'RequestVerificationToken': token
+                      },
+                    success: function (result) {
+                        if (result.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Sucesso',
+                                text: result.message,
+                                confirmButtonText: 'OK'
+                            }).then(() => {
+                                const modalElement = document.getElementById("userAssignModal");
+                                const modal = bootstrap.Modal.getInstance(modalElement);
+                                modal.hide();
+                                location.reload();
+                            });
+
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Erro',
+                                text: result.message
+                            });
+                        }
+                    },
+                    error: function (xhr) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Erro',
+                            text: 'Erro ao processar a requisição.'
+                        });
+                        console.error(xhr.responseText);
+                    }
+                });
+            }
+        };
+    }();
+</script>
+
+<!-- Drag & Drop com restrições: apenas ADMIN, somente 4 -> 5, e apenas cards com data-can-drag="true" -->
+<script>
+    const IS_ADMIN = @LoggedUser.ProfileId == 1;
+
+    let draggedCard = null;
+    let draggedOriginalStatus = null;
+    let draggedCanDrag = false;
+    let clientIdDrag = 0;
+
+    function onDragStart(event) {
+        const card = event.currentTarget;
+        const col = card.closest('.kanban-column');
+        const fromStatus = col ? col.getAttribute('data-status-id') : null;
+        const canDragAttr = (card.getAttribute('data-can-drag') || '').toLowerCase();
+        clientIdDrag = card.getAttribute('data-clientId');
+        const canDrag = canDragAttr === 'true';
+
+        // validações de início de arrasto
+        const canStart = IS_ADMIN && canDrag && (fromStatus === '3' || fromStatus === '4');
+        if (!canStart) {
+            event.preventDefault();
+            return;
+        }
+
+        draggedCard = card;
+        draggedOriginalStatus = fromStatus;
+        draggedCanDrag = canDrag;
+
+        draggedCard.classList.add('dragging');
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', draggedCard.getAttribute('data-index') || '');
+    }
+
+    function onDragEnd(event) {
+        if (draggedCard) {
+            draggedCard.classList.remove('dragging');
+        }
+        draggedCard = null;
+        draggedOriginalStatus = null;
+        draggedCanDrag = false;
+    }
+
+    function onDragOver(event) {
+        event.preventDefault();
+        event.dataTransfer.dropEffect = 'move';
+    }
+
+    function onDrop(event) {
+        event.preventDefault();
+        const newColumn = event.currentTarget;
+        const newStatus = newColumn.getAttribute('data-status-id');
+
+        if (!draggedCard) return;
+
+        // validações de drop
+        const canDrop = IS_ADMIN && draggedCanDrag && (draggedOriginalStatus === '3' || draggedOriginalStatus === '4') && newStatus === '5';
+        if (!canDrop) {
+            alert('Movimentação não permitida. Apenas de 3 → 5 e 4 → 5.');
+            return;
+        }
+
+        // move visualmente o card para a nova coluna
+        newColumn.appendChild(draggedCard);
+
+        // ALERT para você substituir pela chamada real de atualização de status
+        //alert('Status ANTES: ' + draggedOriginalStatus + '\nStatus DEPOIS: ' + newStatus);
+
+        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+        //alert(clientIdDrag);
+        $.ajax({
+            url: '/Client/ManageStatus',
+            type: 'POST',
+            data: { clientId: clientIdDrag },
+                headers: {
+                'RequestVerificationToken': token
+                },
+            success: function (result) {
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Sucesso',
+                        text: result.message,
+                        confirmButtonText: 'OK'
+                    }).then(() => {
+                        location.reload();
+                    });
+
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Erro',
+                        text: result.message
+                    });
+                }
+            },
+            error: function (xhr) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Erro',
+                    text: 'Erro ao processar a requisição.'
+                });
+                console.error(xhr.responseText);
+            }
+        });
+    }
+</script>

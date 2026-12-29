@@ -1,0 +1,21 @@
+﻿using DataEntry.Auditing.Common.ServiceLine;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace DataEntry.Opportunity.Domain.Entities.HUB;
+
+[Table("ServiceLineL5", Schema = "HUB")]
+public class HUBServiceLineL5 : BaseEntity
+{
+    #region properties
+
+    [Required]
+    public int SharePointId { get; set; }
+
+    public string? ServiceLineL4 { get; set; } = string.Empty;
+
+    public string? ServiceLineL5 { get; set; } = string.Empty;
+
+    #endregion
+
+}

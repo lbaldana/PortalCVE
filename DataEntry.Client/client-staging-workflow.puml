@@ -1,0 +1,144 @@
+@startuml Workflow Staging com Estados dos Campos
+
+!theme plain
+skinparam backgroundColor #ffffff
+skinparam defaultFontName 'Segoe UI'
+skinparam defaultFontSize 10
+skinparam roundcorner 6
+skinparam shadowing false
+
+' Cores da Deloitte - Verde e Preto
+skinparam activity {
+  BackgroundColor #ffffff
+  BorderColor #86bc25
+  FontColor #2e2e38
+  FontSize 9
+}
+
+skinparam activityDiamond {
+  BackgroundColor #f0f8f0
+  BorderColor #86bc25
+  FontColor #2e2e38
+  FontSize 9
+}
+
+skinparam activityStart {
+  BackgroundColor #86bc25
+  BorderColor #86bc25
+  FontColor #ffffff
+}
+
+skinparam activityEnd {
+  BackgroundColor #2e2e38
+  BorderColor #2e2e38
+  FontColor #ffffff
+}
+
+title **Workflow de Staging com Estados dos Campos**\n\n*Controle de Edição e Validação Multi-Sistema + RPA Central de Cadastro*
+
+start
+
+:Um usuário com permissão de\n**Editar e/ou Criar Cliente**;
+
+:**Usuário Salva no Portal**;
+
+:**StagingWorkflowDomainService**\n*Cria os stagings*;
+
+fork
+  :**Criar ClientStaging**\n*Dados do CRM/SmartNet*;
+  :**Status: Pendente**\n*Campos DESC: Editáveis*;
+  :**Enviar dados para DESC**\n*API Integration*;
+  :**Integração DESC ativa**\n*Monitora resultado*;
+  
+  if (**DESC Aprovou?**) then (sim)
+    :**CRM Status: Aprovado**\n*Campos DESC: Bloqueados*;
+  else (não)
+    :**CRM Status: Rejeitado**\n*Campos DESC: Reabertos*;
+    :**Usuário corrige dados**;
+    :**Reenviar para DESC**;
+    stop
+  endif
+fork again
+  :**Criar PortalDataStaging**\n*Dados do Portal*;
+  :**Status: Pendente**\n*Campos DCCS/DRMS: Editáveis*;
+  
+  fork
+    :**Enviar dados para DCCS**\n*API Integration*;
+    :**Integração DCCS ativa**\n*Monitora resultado*;
+    
+    if (**DCCS Aprovou?**) then (sim)
+      :**Portal Status: Aprovado DCCS**\n*Campos DCCS: Bloqueados*;
+    else (não)
+      :**Portal Status: Rejeitado DCCS**\n*Campos DCCS: Reabertos*;
+      :**Usuário corrige dados**;
+      :**Reenviar para DCCS**;
+      stop
+    endif
+  fork again
+    :**Enviar dados para DRMS**\n*API Integration*;
+    :**Integração DRMS ativa**\n*Monitora resultado*;
+    
+    if (**DRMS Aprovou?**) then (sim)
+      :**Portal Status: Aprovado DRMS**\n*Campos DRMS: Bloqueados*;
+    else (não)
+      :**Portal Status: Rejeitado DRMS**\n*Campos DRMS: Reabertos*;
+      :**Usuário corrige dados**;
+      :**Reenviar para DRMS**;
+      stop
+    endif
+  end fork
+fork again
+  :**Criar PortalDataBckStaging**\n*Dados BCK*;
+  :**Status: Pendente**\n*Campos BCK: Editáveis*;
+  :**Enviar dados para BCK**\n*API Integration*;
+  :**Integração BCK ativa**\n*Monitora resultado*;
+  
+  if (**BCK Aprovou?**) then (sim)
+    :**BCK Status: Aprovado**\n*Campos BCK: Bloqueados*;
+  else (não)
+    :**BCK Status: Rejeitado**\n*Campos BCK: Reabertos*;
+    :**Usuário corrige dados**;
+    :**Reenviar para BCK**;
+    stop
+  endif
+end fork
+
+if (**Todos os Sistemas Aprovaram?**) then (sim)
+  :**Sistema Validado**;
+  
+  :**Trigger RPA API**\n*Ativar RPA Central de Cadastro*;
+  
+  :**RPA Cria Chamado**\n*Central de Cadastro*;
+  note right
+    **SLA: 72 horas**
+    Sistema: Jupiter/SmartNet
+    Tipo: Criação de Cliente
+  end note
+  
+  :**Status: Aguardando Criação**\n*Sistema Origem*;
+  
+  :**Sincronização Automática**\n*Executa a cada X tempo*;
+  
+  if (**Cliente Criado no\nSistema Origem?**) then (sim)
+    :**Capturar Dados Atualizados**\n*Jupiter/SmartNet*;
+    :**Atualizar Portal**\n*Com dados finais*;
+    :**Status: Cliente Ativo**\n*Sincronização Completa*;
+  else (não)
+    :**Continuar Monitoramento**\n*Aguardar criação*;
+    :**Verificar SLA**\n*72 horas*;
+    if (**SLA Expirado?**) then (sim)
+      :**Escalar Chamado**\n*Central de Cadastro*;
+      :**Notificar Stakeholders**;
+    else (não)
+      :**Aguardar Próximo Ciclo**\n*Sincronização*;
+    endif
+  endif
+  
+else (não)
+  :**Aguardar Aprovações Restantes**;
+  stop
+endif
+
+stop
+
+@enduml

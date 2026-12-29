@@ -1,0 +1,440 @@
+﻿@model DataEntry.Presentation.MVC.ViewModels.ClientViewModel
+@using DataEntry.Shared
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResources> Localizer
+@{
+    var isDisabled = Model.StatusID == 6 ? "disabled" : "";
+}
+<div class="accordion" id="clientAccordion">
+
+
+<!-- Informações gerais do cliente -->
+<div class="accordion-item" data-accordion-index="0">
+    <h2 class="accordion-header" id="headingInfo">
+            <button class="accordion-button" data-accordion-index="0" type="button">
+                @Localizer["GeneralCustomerInformation"]
+        </button>
+    </h2>
+        <div id="collapseInfo" class="accordion-collapse collapse show" aria-labelledby="headingInfo">
+        <div class="accordion-body">
+                <p>@Localizer["CustomerCategorizationAndClassification"].</p>
+            <!-- Campos gerais do cliente aqui -->
+
+                <fieldset @isDisabled>
+            <div class="form-group">
+                <label asp-for="CategoryID" class="control-label required-label"></label>
+
+                <select asp-for="CategoryID" class="form-control searchable-select" asp-items="Model.CategoryList">
+                    <option value="">@Localizer["Select"]</option>
+                </select>
+
+                <span asp-validation-for="CategoryID" class="text-danger"></span>
+            </div>
+
+
+            <div class="form-group">
+                <label asp-for="ClientProgramID" class="control-label required-label"></label>
+
+                <select asp-for="ClientProgramID" class="form-control searchable-select" asp-items="Model.ClientProgramList">
+                    <option value="">@Localizer["Select"]</option>
+                </select>
+
+                <span asp-validation-for="ClientProgramID" class="text-danger"></span>
+            </div>
+
+                    @if (Model.DeloittePrivateClientIndicator.HasValue == true && Model.DeloittePrivateClientIndicator.Value == true)
+                    {
+
+                        <div class="form-group">
+                            <label asp-for="PrivateClientCategoryID" class="control-label required-label"></label>
+
+                <select asp-for="PrivateClientCategoryID" class="form-control searchable-select" asp-items="Model.PrivateClientCategoryList">
+                    <option value="">@Localizer["Select"]</option>
+                </select>
+
+                <span asp-validation-for="PrivateClientCategoryID" class="text-danger"></span>
+            </div>
+            }
+
+            <div class="form-group">
+                <label asp-for="OrganizationTypeID" class="control-label required-label"></label>
+
+                <select asp-for="OrganizationTypeID" class="form-control searchable-select" asp-items="Model.OrganizationTypeList">
+                    <option value="">@Localizer["Select"]</option>
+                </select>
+
+                <span asp-validation-for="OrganizationTypeID" class="text-danger"></span>
+            </div>
+            </fieldset>
+
+        </div>
+    </div>
+</div>
+@* 
+<!-- Dados comerciais -->
+<div class="accordion-item" data-accordion-index="1">
+    <h2 class="accordion-header" id="headingComercial">
+            <button class="accordion-button collapsed" data-accordion-index="1" type="button">
+            Dados comerciais
+        </button>
+    </h2>
+    <div id="collapseComercial" class="accordion-collapse collapse" aria-labelledby="headingComercial">
+        <div class="accordion-body">
+                <p>Informações comerciais e de classificação do cliente.</p>
+
+
+
+
+
+
+            <div class="form-group">
+                <label asp-for="SellTo" class="control-label"></label>
+                <input asp-for="SellTo" class="form-control" />
+                <span asp-validation-for="SellTo" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="AccessType" class="control-label"></label>
+                <input asp-for="AccessType" class="form-control" />
+                <span asp-validation-for="AccessType" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="AccountType" class="control-label"></label>
+                <input asp-for="AccountType" class="form-control" />
+                <span asp-validation-for="AccountType" class="text-danger"></span>
+            </div>
+
+                    <div class="form-group">
+                        <label asp-for="ParentEntityName" class="control-label required-label"></label>
+                <input asp-for="ParentEntityName" class="form-control" readonly />
+                <span asp-validation-for="ParentEntityName" class="text-danger"></span>
+            </div>
+            
+
+        </div>
+    </div>
+</div>
+ *@
+<!-- Dados de Taxonomia -->
+    <div class="accordion-item" data-accordion-index="1">
+    <h2 class="accordion-header" id="headingTaxonomia">
+            <button class="accordion-button collapsed" data-accordion-index="1" type="button">
+                @Localizer["TaxonomyData"]
+        </button>
+    </h2>
+    <div id="collapseTaxonomia" class="accordion-collapse collapse" aria-labelledby="headingTaxonomia" >
+        <div class="accordion-body">
+            <div class="form-group">
+                <label asp-for="ClassificationDescription" class="control-label"></label>
+                <input asp-for="ClassificationDescription" class="form-control" />
+                <span asp-validation-for="ClassificationDescription" class="text-danger"></span>
+            </div>
+
+            <div class="form-group form-check">
+                <input type="checkbox" name="HasHadOtherNamesInLastThreeYears" id="HasHadOtherNamesInLastThreeYears"
+                        class="form-check-input"
+                        value="true" @(Model.HasHadOtherNamesInLastThreeYears == true ? "checked" : "") />
+                <label for="HasHadOtherNamesInLastThreeYears" class="form-check-label">
+                    @Localizer["HasHadOtherNamesInLastThreeYears"]
+                </label>
+                <span asp-validation-for="HasHadOtherNamesInLastThreeYears" class="text-danger"></span>
+            </div>
+
+            <div class="form-group form-check">
+                <input type="checkbox" name="IsPubliclyListedOrTraded" id="IsPubliclyListedOrTraded"
+                        class="form-check-input"
+                        value="true" @(Model.IsPubliclyListedOrTraded == true ? "checked" : "") />
+                <label for="IsPubliclyListedOrTraded" class="form-check-label">
+                    @Localizer["IsPubliclyListedOrTraded"]
+                </label>
+                <span asp-validation-for="IsPubliclyListedOrTraded" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="LocalLanguageName" class="control-label"></label>
+                <input asp-for="LocalLanguageName" class="form-control" />
+                <span asp-validation-for="LocalLanguageName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="OwnershipPercentage" class="control-label"></label>
+                <input asp-for="OwnershipPercentage" class="form-control percent-input" />
+                <span asp-validation-for="OwnershipPercentage" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ExtendedOwnership" class="control-label"></label>
+                <input asp-for="ExtendedOwnership" class="form-control" />
+                <span asp-validation-for="ExtendedOwnership" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="EntityRole" class="control-label"></label>
+                <input asp-for="EntityRole" class="form-control" />
+                <span asp-validation-for="EntityRole" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="NumberOfEmployees" class="control-label"></label>
+                <input asp-for="NumberOfEmployees" class="form-control" />
+                <span asp-validation-for="NumberOfEmployees" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+    <!-- Background Check (BCK) -->
+    <div class="accordion-item" data-accordion-index="2">
+        <h2 class="accordion-header" id="headingBCK">
+            <button class="accordion-button collapsed" data-accordion-index="2" type="button">
+                Background Check (BCK)
+            </button>
+        </h2>
+        <div id="collapseBCK" class="accordion-collapse collapse" aria-labelledby="headingBCK" >
+            <div class="accordion-body">
+                <p>@Localizer["BusinessContinuityInformationKnowYourCustomer"].</p>
+                
+                <div class="form-group">
+                    <button type="button"
+                            class="btn btn-outline-primary"
+                            data-bs-toggle="modal"
+                            data-bs-target="#modalBCKs">
+                        @Localizer["PreviousBCKs"]
+                    </button>
+                </div>
+
+                <div class="form-group">
+                    <label id="userRequest" class="control-label">@Localizer["ExecutiveArea"]</label>
+                    <div>
+                        <i class="bi bi-person-circle fs-4"
+                           style="color: #C4D600;"
+                           data-bs-toggle="tooltip"
+                           title="@Model.ExecutiveArea"></i>
+                        <label id="executiveArea" class="control-label">
+                            @if (string.IsNullOrEmpty(Model.ExecutiveArea))
+                            {
+                                <span>@Localizer["ExecutiveAreaNotFound"]</span>
+                            }
+                            else
+                            {
+                                <span>@Model.ExecutiveArea</span>
+                            }
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="BCK.Business" class="control-label required-label"></label>
+                    <div>
+                        <select asp-for="BCK.Business" class="form-control searchable-select" asp-items="Model.BCKBusinessTypesList">
+                            <option value="">@Localizer["Select"]</option>
+                        </select>
+                    </div>
+                    <span asp-validation-for="BCK.Business" class="text-danger"></span>
+                </div>
+
+
+                <!-- Campos do BCK aqui -->
+                <div class="form-group">
+                    @Html.HiddenFor(m => m.CurrentBCKID)
+                    <label asp-for="BCK.BCKTypeId" class="control-label required-label"></label>
+
+                    <select asp-for="BCK.BCKTypeId" class="form-control searchable-select" asp-items="Model.BCKTypesList">
+                        <option value="">@Localizer["Select"]</option>
+                    </select>
+
+                    <span asp-validation-for="BCK.BCKTypeId" class="text-danger"></span>
+                </div>
+
+                @if (Model.StatusID == 6)
+                {
+                    <div class="form-group">
+                        <label asp-for="BCK.BCKID_SN" class="control-label"></label>
+                        <span class="text-danger">*</span>
+                        <input asp-for="BCK.BCKID_SN" class="form-control" required="@(Model.StatusID == 6 ? "required" : null)" />
+                        <span asp-validation-for="BCK.BCKID_SN" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="BCK.BCKCreation_SN" class="control-label"></label>
+                        <span class="text-danger">*</span>
+                        <input asp-for="BCK.BCKCreation_SN" class="form-control data" type="text" placeholder="dd/mm/yyyy" autocomplete="off"
+                                            value="@Model.BCK.BCKCreation_SN?.ToString("dd/MM/yyyy")" required="@(Model.StatusID == 6 ? "required" : null)" />
+                        <span asp-validation-for="BCK.BCKCreation_SN" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="BCK.BCKFinalization_SN" class="control-label"></label>
+                        <span class="text-danger">*</span>
+                        <input asp-for="BCK.BCKFinalization_SN" class="form-control data" type="text" placeholder="dd/mm/yyyy" autocomplete="off"
+                               value="@Model.BCK.BCKFinalization_SN?.ToString("dd/MM/yyyy")" required="@(Model.StatusID == 6 ? "required" : null)" />
+                        <span asp-validation-for="BCK.BCKFinalization_SN" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="BCK.LastUpdate" class="control-label"></label>
+                        <span class="text-danger">*</span>
+                        <input asp-for="BCK.LastUpdate" class="form-control data" type="text" placeholder="dd/mm/yyyy" autocomplete="off"
+                               value="@Model.BCK.LastUpdate?.ToString("dd/MM/yyyy")" required="@(Model.StatusID == 6 ? "required" : null)" />
+                        <span asp-validation-for="BCK.LastUpdate" class="text-danger"></span>
+                    </div>
+                }
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalBCKs" tabindex="-1" aria-labelledby="modalBcksLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalBcksLabel"> @Localizer["PreviousBCKs"]</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@Localizer["Close"]"></button>
+            </div>
+
+            <div class="modal-body">
+                @if (Model.BCKs == null || !Model.BCKs.Any())
+                {
+                    <div class="alert alert-onfo mb-0">
+                        Nenhum BCK encontrado para este cliente.
+                    </div>
+                }
+                @if (Model.BCKs != null && Model.BCKs.Any())
+                {
+                    var bckFirst = Model.BCKs?.FirstOrDefault();
+
+                    if (Model.BCKs.Count > 1 ||
+                    (Model.BCKs.Count == 1 && (bckFirst.LastUpdate.HasValue == true && bckFirst.LastUpdate.Value.Date < DateTime.Today)) ||
+                    (Model.BCKs.Count == 1 && bckFirst.Business == "BCK Migrado"))
+                    {
+                        <div class="accordion" id="accordionBcks">
+                            @foreach (var bck in Model.BCKs
+                                                .OrderByDescending(x => x.CreatedDate))
+                            {
+                                var collapsedId = $"collapse_bck_{bck.Id}";
+                                var headingId = $"heading_bck_{bck.Id}";
+
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="@headingId">
+                                        <button class="accordion-button collapsed" 
+                                                type="button"
+                                                data-bs-toogle="collapse"
+                                                data-bs-target="#collapsedId"
+                                                aria-expanded="false"
+                                                aria-controls="@collapsedId">
+                                            <div class ="d-flex flex-wrap gap-3 w-100">
+                                                <span>
+                                                <strong>@Localizer["BCKPersonnelTypeId"]: </strong>@bck.BCKType?.Name</span>
+                                                <span><strong>@Localizer["Business"]: </strong>@bck.Business</span>
+                                                <span><strong>@Localizer["BCKID_SN"]: </strong>@bck.BCKID_SN</span>
+                                                <span><strong>@Localizer["LastUpdate"]: </strong>@(bck.LastUpdate.HasValue? bck.LastUpdate.Value.ToString("dd/MM/yyyy") : "")</span>
+                                                @* <span><strong>@Localizer["BCKCreation_SN"]: </strong>@(bck.BCKCreation_SN.HasValue? bck.BCKCreation_SN.Value.ToString("dd/MM/yyyy") : "")</span> *@
+                                                <span><strong>@Localizer["BCKFinalization_SN"]: </strong>@(bck.BCKFinalization_SN.HasValue? bck.BCKFinalization_SN.Value.ToString("dd/MM/yyyy") : "")</span>
+                                            </div>
+                                        </button>
+                                    </h2>
+
+                                    <div id="@collapsedId"
+                                        class="accordion-collapse collapse"
+                                        aria-labelledby="@headingId"
+                                        data-bs-parent="#accordionBCKs">
+                                        <div class="accordion-body">
+
+                                            <div class="mb-3">
+                                                <div class="row g-2">
+                                                   @*  <div class="col-md-3">
+                                                        <div class="small text-muted">@Localizer["BCKCreation_SN"]"</div>
+                                                        <div>@(bck.BCKCreation_SN?.ToString("dd/MM/yyyy") ?? "-")</div>
+                                                    </div> *@
+                                                    <div class="col-md-3">
+                                                        <div class="small text-muted">@Localizer["BCKFinalization_SN"]"</div>
+                                                        <div>@(bck.BCKFinalization_SN?.ToString("dd/MM/yyyy") ?? "-")</div>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <div class="small text-muted">@Localizer["LastUpdate"]"</div>
+                                                        <div>@(bck.LastUpdate?.ToString("dd/MM/yyyy") ?? "-")</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                    
+                                    <hr />
+
+                                    <h6 class="mb-2">@Localizer["PeopleSurveyed"]</h6>
+
+                                   @*  @if (bck.BCKPersons == null || !bck.BCKPersons.Any())
+                                    {
+                                        <div class="text-muted">Nenhum pesquisado neste BCK</div>
+                                    }
+                                    else
+                                    {
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-hover aling-middle">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>Tipo Doc</th>
+                                                        <th>Número Doc</th>
+                                                        <th>Nome</th>
+                                                        <th>Sobrenome</th>
+                                                        <th>Tipo Pessoa</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                @foreach (var p in bck.BCKPersons)
+                                                {
+                                                    <tr>
+                                                        <td>@p.Description</td>
+                                                        <td>@p.DocumentNumber</td>
+                                                        <td>@p.FirstName</td>
+                                                        <td>@p.LastName</td>
+                                                        <td>@p.PersonnelTypeName</td>
+                                                    </tr>
+                                                }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    }
+                 *@                </div>
+                            </div>
+                        </div>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@Localizer["Close"]</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+   <script>
+       $.validator.methods.date = function (value, element) {
+            if(!value) return true;
+
+            // dd/MM/yyyy
+            var parts = value.split('/');
+            if(parts.length !== 3) return false;
+
+            var day = parseInt(parts[0], 10);
+            var month = parseInt(parts[1], 10);
+            var year = parseInt(parts[2], 10);
+
+            if(isNaN(day) || isNaN(month) || isNaN(year)) return false;
+            if(year < 1900 || year > 2100) return false;
+
+            var date = new Date(year, month - 1, day);
+            return date.getFullYear() === year &&
+                    date.getMonth() === (month -1) &&
+                    date.GetDate() === day;
+       };
+   </script>
+   
+}

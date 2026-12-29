@@ -1,0 +1,522 @@
+﻿@using DataEntry.Presentation.MVC.Enums
+@model DataEntry.Presentation.MVC.ViewModels.OpportunityViewModel
+
+@{
+    ViewData["Title"] = "Opportunity";
+}
+
+<style>
+    /* Deixa o fundo do conteúdo igual ao das abas */
+    .tab-content {
+        background-color: var(--bs-body-bg); /* usa o mesmo tom do Bootstrap padrão */
+    }
+
+    /* Se o --bs-body-bg for cinza, e você quiser branco, substitua pela cor que desejar: */
+    /* background-color: #fff; */
+
+    /* Opcional: reforça as bordas das abas para ficarem uniformes */
+    .nav-tabs .nav-link.active {
+        background-color: var(--bs-body-bg);
+        border-color: #dee2e6 #dee2e6 var(--bs-body-bg);
+    }
+
+    /* Suaviza os cantos do container da aba */
+    .tab-content {
+        border: 1px solid #dee2e6;
+        border-top: none;
+        border-radius: 0 0 .375rem .375rem;
+        padding: 1.5rem;
+    }
+    /* Cor do texto das abas */
+    .nav-tabs .nav-link {
+        color: #86BC25; /* texto verde */
+        border: none; /* opcional: remove borda padrão */
+    }
+
+        /* Aba ativa */
+        .nav-tabs .nav-link.active {
+            background-color: #86BC25; /* fundo verde */
+            color: #ffffff !important; /* texto branco */
+        }
+
+        /* Para evitar que o foco ou hover quebre o estilo */
+        .nav-tabs .nav-link:hover {
+            color: #86BC25;
+            background-color: #e6f0c8; /* opcional: leve efeito ao passar o mouse */
+        }
+        
+
+
+
+</style>
+
+<style>
+    /* ====== Sidebar ====== */
+    .sidebar {
+        position: fixed;
+        top: 0;
+        right: -340px; /* escondida inicialmente */
+        width: 320px;
+        height: 100vh;
+        background: #ffffff;
+        box-shadow: -12px 0 24px rgba(0,0,0,.08);
+        border-left: none; /* sem borda preta */
+        transition: right .28s ease;
+        z-index: 1040;
+        display: flex;
+        flex-direction: column;
+    }
+
+        .sidebar.open {
+            right: 0;
+        }
+
+    .sidebar-header {
+        padding: 12px 16px;
+        font-weight: 600;
+        border-bottom: 1px solid #e5e7eb;
+        background: #f8fafc;
+    }
+
+    .sidebar-body {
+        padding: 12px 16px;
+        overflow-y: auto;
+    }
+
+    /* ====== Handle vertical integrado (em pé) ====== */
+    .pull-handle {
+        position: absolute;
+        left: -60px; /* largura do handle */
+        top: 50%;
+        transform: translateY(-50%);
+        width: 60px;
+        height: 200px; /* altura para caber texto vertical */
+        background: #86BC25; /* cor do tema */
+        color: #fff;
+        border: none; /* sem borda */
+        border-radius: 12px 0 0 12px;
+        box-shadow: 0 8px 20px rgba(0,0,0,.18);
+        cursor: pointer;
+        display: flex;
+        flex-direction: column; /* vertical */
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 10px 6px;
+        text-align: center;
+        transition: background .18s ease;
+    }
+
+        .pull-handle:hover {
+            background: #7aad22;
+        }
+
+    /* Texto vertical (duas linhas possível) */
+    .handle-label {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg); /* texto legível de baixo para cima */
+        font-size: .88rem;
+        
+        line-height: 1.15; /* ajuda a quebrar em 2 linhas */
+        letter-spacing: .02em;
+        color: #fff;
+        text-align: center;
+        /* Se quiser forçar 2 linhas, limite a altura e permita wrap */
+        max-height: 120px;
+        overflow: hidden;
+        white-space: normal; /* permite quebra */
+        word-break: break-word;
+    }
+
+    /* Ícones: só um por vez */
+    .chevron-open, .chevron-close {
+        width: 24px;
+        height: 24px;
+        flex: 0 0 24px;
+    }
+
+    .sidebar:not(.open) .chevron-open {
+        display: block;
+    }
+
+    .sidebar:not(.open) .chevron-close {
+        display: none;
+    }
+
+    .sidebar.open .chevron-open {
+        display: none;
+    }
+
+    .sidebar.open .chevron-close {
+        display: block;
+    }
+
+    /* Overlay */
+    .sidebar-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15,23,42,0.25);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity .2s ease, visibility .2s ease;
+        z-index: 1035;
+    }
+
+        .sidebar-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+    /* ====== Exemplo de conteúdo ====== */
+    .group-title {
+        font-size: .95rem;
+        font-weight: 600;
+        margin: 12px 0 8px;
+    }
+
+    .opp-item {
+        border: 1px solid #eee;
+        border-radius: 10px;
+        padding: 10px;
+        background: #fff;
+        margin-bottom: 8px;
+    }
+
+        .opp-item .title {
+            font-weight: 600;
+            font-size: .95rem;
+            margin-bottom: 4px;
+        }
+
+        .opp-item .meta {
+            color: #64748b;
+            font-size: .85rem;
+        }
+
+
+
+        /* Pai com verde Deloitte */
+        .opp-item.parent {
+            background-color: #f4f9ec; /* fundo bem claro */
+            border-left: 4px solid #86BC25; /* verde Deloitte */
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        /* Filhos com cor verde */
+        .opp-item.child {
+            background-color: #f5f5f5; /* cinza claro */
+            border-left: 4px solid #6b7280; /* cinza médio */
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+</style>
+
+
+<!-- Overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+    <!-- Botão vertical -->
+    <button type="button" class="pull-handle" id="pullHandle" aria-label="Oportunidades relacionadas">
+        <svg class="chevron-open" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M9 18l6-6-6-6" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <svg class="chevron-close" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M15 6l-6 6 6 6" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div class="handle-label">Oportunidades relacionadas</div>
+    </button>
+
+    <!-- Corpo -->
+    <div class="sidebar-body">
+        <div class="group-title">Oportunidade Principal</div>
+        <!-- Pai -->
+        <div class="opp-item parent">
+            <div class="title">Suporte Premium (Pai)</div>
+            <div class="meta">Cliente Pai XPTO · GUID: aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1</div>
+        </div>
+
+        <div class="group-title">Oportunidades relacionadas</div>
+        <!-- Filhos -->
+        <div class="opp-item child">
+            <div class="title">Infra Upgrade FY25</div>
+            <div class="meta">Cliente Filho A · GUID: aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2</div>
+        </div>
+        <div class="opp-item child">
+            <div class="title">Licenças M365 E5</div>
+            <div class="meta">Cliente Filho A · GUID: aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa3</div>
+        </div>
+    </div>
+</aside>
+
+<h4>Detalhes da oportunidade</h4>
+ 
+<div class="row">
+
+
+    <form asp-action="Opportunity" class="container mt-4">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <fieldset disabled>
+        <div class="col-md-6 col-lg-4">
+            <label asp-for="OppDesc" class="form-label"></label>
+            <input asp-for="OppDesc" class="form-control" />
+        </div>
+        <div class="col-md-12">
+            <label asp-for="OppLongDesc" class="form-label"></label>
+            <textarea asp-for="OppLongDesc" class="form-control" rows="3"></textarea>
+        </div>
+        </fieldset>
+        <br/>
+
+        <!-- Nav Tabs -->
+        <ul class="nav nav-tabs" id="opportunityTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="dadosOportunidade-tab" data-bs-toggle="tab" data-bs-target="#dadosOportunidade" type="button" role="tab">Dados da Oportunidade</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="dadosCliente-tab" data-bs-toggle="tab" data-bs-target="#dadosCliente" type="button" role="tab">Dados do Cliente</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="dadosGestao-tab" data-bs-toggle="tab" data-bs-target="#dadosGestao" type="button" role="tab">Dados de Gestão</button>
+            </li>
+        </ul>
+
+        <!-- Conteúdo das Abas -->
+        <div class="tab-content" id="opportunityTabsContent">
+          
+            <!-- Aba 1: Dados da Oportunidade -->
+            <div class="tab-pane fade show active" id="dadosOportunidade" role="tabpanel">
+                <fieldset disabled>
+                    <div class="row g-3">
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="OppID" class="form-label"></label>
+                            <input asp-for="OppID" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="OpportunityIDJupiter" class="form-label"></label>
+                            <input asp-for="OpportunityIDJupiter" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="OpportunityGUID" class="form-label"></label>
+                            <input asp-for="OpportunityGUID" class="form-control" />
+                        </div>
+                     
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="OppStatusDate" class="form-label"></label>
+                            <input asp-for="OppStatusDate" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="OppSourceID" class="form-label"></label>
+                            <input asp-for="OppSourceID" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="OppStatusID" class="form-label"></label>
+                            <input asp-for="OppStatusID" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="OppStatusDesc" class="form-label"></label>
+                            <input asp-for="OppStatusDesc" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="CreatedDate" class="form-label"></label>
+                            <input asp-for="CreatedDate" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="ModifiedDate" class="form-label"></label>
+                            <input asp-for="ModifiedDate" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="PercentageComplete" class="form-label"></label>
+                            <input asp-for="PercentageComplete" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="OppChanceID" class="form-label"></label>
+                            <input asp-for="OppChanceID" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="SLSectorID" class="form-label"></label>
+                            <input asp-for="SLSectorID" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="SLSectorDesc" class="form-label"></label>
+                            <input asp-for="SLSectorDesc" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="CompanyTypeID" class="form-label"></label>
+                            <input asp-for="CompanyTypeID" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="CompanyTypeDesc" class="form-label"></label>
+                            <input asp-for="CompanyTypeDesc" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="Confidential" class="form-label"></label>
+                            <input asp-for="Confidential" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="CurrencyID" class="form-label"></label>
+                            <input asp-for="CurrencyID" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="OppStatusReason" class="form-label"></label>
+                            <input asp-for="OppStatusReason" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="OppDeadlineDate" class="form-label"></label>
+                            <input asp-for="OppDeadlineDate" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="OppStatusDropDownReason" class="form-label"></label>
+                            <input asp-for="OppStatusDropDownReason" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="OppExpectedRisk" class="form-label"></label>
+                            <input asp-for="OppExpectedRisk" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="OppEvaluationType" class="form-label"></label>
+                            <input asp-for="OppEvaluationType" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="OppBIDNumber" class="form-label"></label>
+                            <input asp-for="OppBIDNumber" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="OppModalityID" class="form-label"></label>
+                            <input asp-for="OppModalityID" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="OppModalityTypeID" class="form-label"></label>
+                            <input asp-for="OppModalityTypeID" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="ParentOppID" class="form-label"></label>
+                            <input asp-for="ParentOppID" class="form-control" />
+                        </div>
+
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="MSAIsFrameworkAgreement" class="form-label"></label>
+                            <select asp-for="MSAIsFrameworkAgreement" class="form-select">
+                                <option value="true">Sim</option>
+                                <option value="false">Não</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="MSAType" class="form-label"></label>
+                            <input asp-for="MSAType" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="MSAAmount" class="form-label"></label>
+                            <input asp-for="MSAAmount" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="MSAStartDate" class="form-label"></label>
+                            <input asp-for="MSAStartDate" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="MSACloseDate" class="form-label"></label>
+                            <input asp-for="MSACloseDate" class="form-control" />
+                        </div>
+                    </div>
+                </fieldset>
+            </div>
+
+            <!-- Aba 2: Dados do Cliente -->
+            <div class="tab-pane fade" id="dadosCliente" role="tabpanel">
+                <fieldset disabled>
+                    <div class="row g-3">
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="DocumentTypeId" class="form-label"></label>
+                            <select asp-for="DocumentTypeId" class="form-control"
+                                    asp-items="Html.GetEnumSelectList<DocumentTypeEnum>()">
+                            </select>
+                            <span asp-validation-for="DocumentTypeId" class="text-danger"></span>
+
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="DocumentNumber" class="form-label"></label>
+                            <input asp-for="DocumentNumber" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="OrgID" class="form-label"></label>
+                            <input asp-for="OrgID" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="OrgName" class="form-label"></label>
+                            <input asp-for="OrgName" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="ContactID" class="form-label"></label>
+                            <input asp-for="ContactID" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="ContactName" class="form-label"></label>
+                            <input asp-for="ContactName" class="form-control" />
+                        </div>
+                    </div>
+                </fieldset>
+            </div>
+
+            <!-- Aba 3: Dados de Gestão -->
+            <div class="tab-pane fade" id="dadosGestao" role="tabpanel">
+                <fieldset disabled>
+                    <div class="row g-3">
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="ReferralUserId" class="form-label"></label>
+                            <input asp-for="ReferralUserId" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="ReferralUserName" class="form-label"></label>
+                            <input asp-for="ReferralUserName" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="ReferralUserSurname" class="form-label"></label>
+                            <input asp-for="ReferralUserSurname" class="form-control" />
+                        </div>
+                    </div>
+                </fieldset>
+            </div>
+
+        </div>
+    </form>
+
+
+
+
+
+</div>
+
+<script>
+    (function () {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      const handle  = document.getElementById('pullHandle');
+
+      function openSidebar() {
+        sidebar.classList.add('open');
+        overlay.classList.add('show');
+      }
+      function closeSidebar() {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('show');
+      }
+
+      handle?.addEventListener('click', () => {
+        if (sidebar.classList.contains('open')) closeSidebar();
+        else openSidebar();
+      });
+      overlay?.addEventListener('click', closeSidebar);
+    })();
+</script>
+
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

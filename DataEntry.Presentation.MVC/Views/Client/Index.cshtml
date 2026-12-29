@@ -1,0 +1,1127 @@
+﻿@using DataEntry.Shared
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResources> Localizer
+@using DataEntry.Client.Domain.Enums
+@using DataEntry.Presentation.MVC.Extensions
+@model DataEntry.Presentation.MVC.ViewModels.ClientSearchPageViewModel
+@inject DataEntry.Presentation.MVC.Helpers.LoggedUserHelper LoggedUser
+
+@{
+    ViewData["Title"] = Localizer["ConsultCustomer"];
+    var statusList = ViewBag.ClientStatusList as IEnumerable<SelectListItem>;
+
+    var executivesList = ViewBag.ExecutivesList as IEnumerable<SelectListItem>;
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<form asp-action="Index" method="post" class="mb-3">
+    @if (TempData["ValidationMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ValidationMessage"]
+        </div>
+    }
+
+    <div id="assignUserMessage" class="alert alert-success" style="display: none;"></div>
+
+    <div class="form-group">
+        <label asp-for="Search.OrgRegNumber"></label>
+        <input asp-for="Search.OrgRegNumber" class="form-control" style="width:600px;" />
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Search.DocumentType"></label>
+        <select asp-for="Search.DocumentType" id="documentType" class="form-control searchable-select" style="width:600px;">
+            <option value="">-- Selecione --</option>
+            <option value="CPF">CPF</option>
+            <option value="CNPJ">CNPJ</option>
+            <option value="NIF">NIF</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Search.DocumentNumber"></label>
+        <input asp-for="Search.DocumentNumber"
+               id="documentNumber"
+               class="form-control"
+               style="width:600px;"
+               oninput="onDocumentInput(this)"
+                />
+
+        <span id="documentError" class="text-danger">
+            Documento inválido
+        </span>
+
+
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Search.OrgName"></label>
+        <input asp-for="Search.OrgName" class="form-control" style="width:600px;" />
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Search.EntityName"></label>
+        <input asp-for="Search.EntityName" class="form-control" style="width:600px;" />
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Search.StatusID"></label>
+        <select asp-for="Search.StatusID" class="form-control searchable-select" asp-items="ViewBag.ClientStatusList" style="width:600px;">
+            <option value="">-- Selecione --</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Search.Address"></label>
+        <input asp-for="Search.Address" class="form-control" style="width:600px;" />
+    </div>
+    <br />
+
+
+    <button id="btnConsultarCliente" type="submit" class="btn btn-sm btn-outline-secondary">@Localizer["Consult"]</button>
+
+    <a asp-action="Create" class="btn btn-sm btn-outline-secondary">@Localizer["RegisterClient"]</a>
+
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">@Localizer["Clean"]</a>
+
+</form>
+
+<br />
+
+@{
+    var totalCount = Model?.Results?.Count() ?? 0;
+    var pluralCliente = totalCount == 1 ? @Localizer["LastCustomer"] : @Localizer["LatestClients"];
+    var pluralEncontrado = totalCount == 1 ? @Localizer["Found"] : @Localizer["FoundPlural"];
+}
+
+<h5 style="color:#26890D; margin-bottom:1rem;">
+    @Localizer["ConsultationResults"] (@totalCount @pluralCliente @pluralEncontrado)
+</h5>
+
+@if (totalCount == 0)
+{
+    <div class="alert alert-warning" role="alert">
+        @Localizer["NoCustomerFound"]
+    </div>
+}
+else
+{
+
+    <table class="table table-striped table-bordered datatable">
+        <thead>
+            <tr>
+                <th>@Html.DisplayNameFor(model => model.Results.FirstOrDefault().OrgName)</th>
+                <th>@Html.DisplayNameFor(model => model.Results.FirstOrDefault().EntityName)</th>
+                <th>@Html.DisplayNameFor(model => model.Results.FirstOrDefault().DocumentTypeID)</th>
+                <th>@Html.DisplayNameFor(model => model.Results.FirstOrDefault().DocumentNumber)</th>
+                <th>@Html.DisplayNameFor(model => model.Results.FirstOrDefault().OrgRegNumber)</th>
+                <th>@Html.DisplayNameFor(model => model.Results.FirstOrDefault().StatusID)</th>
+                <th>@Html.DisplayNameFor(model => model.Results.FirstOrDefault().PortalRequestDate)</th>
+                <th>@Html.DisplayNameFor(model => model.Results.FirstOrDefault().PortalModifiedDate)</th>
+                <th>@Html.DisplayNameFor(model => model.Results.FirstOrDefault().Address)</th>
+                <th>@Html.DisplayNameFor(model => model.Results.FirstOrDefault().ExecutiveName)</th>
+                <th>@Html.DisplayNameFor(model => model.Results.FirstOrDefault().ExecutiveArea)</th>
+                
+                <th></th>
+                <th></th>
+     
+                <th></th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Results)
+            {
+                <tr>
+                    <td>@item.OrgName</td>
+                    <td>@item.EntityName</td>
+                    <td>@Enum.GetName(typeof(DocumentTypeEnum), item.DocumentTypeID)</td>
+                    <td>@item.DocumentNumberFormatted</td>
+                    <td>@item.OrgRegNumber</td>
+                    <td>
+                        @statusList.FirstOrDefault(x => x.Value == @item.StatusID.ToString())?.Text
+                    </td>
+                    <td>
+                        @(item.PortalRequestDate.HasValue
+                            ? item.PortalRequestDate.Value.ToString("dd/MM/yyyy")
+                            : "")
+                    </td>
+
+                    <td>
+                        @(item.PortalModifiedDate.HasValue
+                            ? item.PortalModifiedDate.Value.ToString("dd/MM/yyyy")
+                            : "")
+                    </td>
+                    <td>@item.FullAddress</td>
+                    <td>@item.ExecutiveName</td>
+                    <td>@item.ExecutiveArea</td>
+                    <td>
+                        @{
+                            // BOTÃO EDITAR
+
+                            // Executivo só edita quando a conta está Finalizada e não tem usuário responsável pela conta
+                            @if (LoggedUser.ProfileId == (int)UserProfileEnum.Executivo &&
+                                            item.ExecutiveUserID == null &&
+                                            item.StatusID == (int)ClientStatusEnum.Finalizado)
+                            {
+                                <form asp-action="ExecutiveAssignAccount"
+                                      asp-route-id="@item.ClientID"
+                                      method="post"
+                                      onsubmit="event.preventDefault(); confirmExecutiveAssignAccount(this, 'Rascunho');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-success" title="Editar">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                </form>
+                            }
+
+                            // Executivo só edita enquanto estiver como Rascunho
+                            @if (LoggedUser.ProfileId == (int)UserProfileEnum.Executivo && 
+                                item.ExecutiveOwner == true &&
+                                item.StatusID == (int)ClientStatusEnum.Draft)
+                            {
+                                <a href="@Url.Action("Edit", "Client", new { ClientId = item.ClientID })" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil" title="Editar"></i>
+                                </a>
+                            }
+
+                            <!-- Altero o status para Em Análise -->
+                            @if (LoggedUser.ProfileId == (int)UserProfileEnum.CentralCadastro &&
+                                            item.StatusID == (int)ClientStatusEnum.PendingCentralCadastro)
+                            {
+                                <form asp-action="ChangeStatusToAnalysis"
+                                      asp-route-id="@item.ClientID"
+                                      method="post"
+                                      onsubmit="event.preventDefault(); confirmEditBootstrap(this, 'Em Análise');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-success" title="Editar">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                </form>
+                            }
+
+                            // Redireciono direto para a página de edição se for Perfil Central de Cadastro e estiver em Analise
+                            @if (LoggedUser.ProfileId == (int)UserProfileEnum.CentralCadastro && item.RegistrationCenterUserID == LoggedUser.UserId
+                                            && (item.StatusID == (int)ClientStatusEnum.EmAnalise || item.StatusID == (int)ClientStatusEnum.AnaliseDeRisco))
+                            {
+                                <a href="@Url.Action("Edit", "Client", new { ClientId = item.ClientID })" class="btn btn-sm btn-outline-primary"title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            }
+
+                            // Se for Perfil Central de Cadastro e o status for Finalizado eu abro a Modal para digitar o Motivo
+                            @if (LoggedUser.ProfileId == (int)UserProfileEnum.CentralCadastro &&
+                                            item.StatusID == (int)ClientStatusEnum.Finalizado)
+                            {
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-primary"
+                                        title="Editar"
+                                        data-client-id="@item.ClientID"
+                                        onclick="ClientEditReasonRoot.openModal(this)">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                            }
+                        }
+                    </td>
+                    <td>
+                        @{  // BOTÃO VISUALIZAR
+                            bool isExecutivo = LoggedUser.ProfileId == (int)UserProfileEnum.Executivo;
+                            bool isCentralCadastro = LoggedUser.ProfileId == (int)UserProfileEnum.CentralCadastro;
+                            bool isAdministrador = LoggedUser.ProfileId == (int)UserProfileEnum.Administrador;
+
+                            // // Regra principal
+                            bool podeVisualizar =
+                            // // Executivo: só se for o dono (ExecutiveOwner = true)
+                            // (isExecutivo && item.ExecutiveOwner == true)
+                            // ||
+                            // // Executivo: se não tem dono e está como Finalizado
+                            // (isExecutivo && item.ExecutiveUserID == null &&
+                            // item.StatusID == (int)ClientStatusEnum.Finalizado)
+                            // ||
+                            // Central de Cadastro e Administrador:
+                            // só se o status for diferente de Rascunho e Inativo
+                            ((isCentralCadastro || isAdministrador || isExecutivo)
+                            && (item.StatusID != (int)ClientStatusEnum.Draft && item.StatusID != (int)ClientStatusEnum.Descartado));
+
+                            if (podeVisualizar)
+                            {
+                                <button type="button"
+                                        class="btn btn-sm btn-primary"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#detailsModal"
+                                        onclick="resumeRender(@item.ClientID)"
+                                        title="Visualizar">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            }
+                        }
+                    </td>
+    
+                    <td>
+                     @{
+                        // Executivo só Inativa enquanto estiver como Rascunho
+                            @if (LoggedUser.ProfileId == (int)UserProfileEnum.Executivo &&
+                                    item.ExecutiveOwner == true &&
+                                    item.StatusID == (int)ClientStatusEnum.Draft)
+                        {
+                            <form asp-action="Inactivate" asp-route-id="@item.ClientID"
+                                    method="post"
+                                      onsubmit="event.preventDefault(); confirmCancelBootstrap(this);">
+                                    @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Cancelar">
+                                    <i class="bi bi-x-circle"></i>
+                                </button>
+                            </form>
+                        }
+
+                        // Se o Status for "Em Análise" ou "Análise de Risco"
+                            @if (
+                                (LoggedUser.ProfileId == (int)UserProfileEnum.Administrador || LoggedUser.ProfileId == (int)UserProfileEnum.CentralCadastro) &&
+                                            (item.StatusID >= 3 && item.StatusID <= 7) &&
+                                            (item.RegistrationCenterUserID > 0)
+                                )
+                            {
+                                <i class="bi bi-person-circle fs-4"
+                                   style="color: #C4D600;"
+                                   data-bs-toggle="tooltip"
+                                   title="@item.RegistrationCenterUserName"></i>
+                            }
+                    }
+                    </td>
+                    <td>
+                    @{
+                            // Administrador pode atribuir o cadastro para um usuário da Central de Cadastro no Status Pendente (Central de Cadastro)
+                            @if (LoggedUser.ProfileId == (int)UserProfileEnum.Administrador && item.RegistrationCenterUserID == null
+                                //&&  item.StatusID == (int)ClientStatusEnum.PendingCentralCadastro
+                                )
+                            {
+                                <button type="button"
+                                        class="btn btn-sm"
+                                        title="@Localizer["Assign"]"
+                                        data-client-id="@item.ClientID"
+                                        onclick="ClientUserAssignRoot.openModal(this)"
+                                        style="
+                                        border: 1px solid #009A44;
+                                        color: #009A44;
+                                        background-color: transparent;
+                                        transition: all 0.2s ease-in-out;"
+                                        onmouseover="this.style.backgroundColor='#009A44'; this.style.color='white'; this.querySelector('i').style.color='white';"
+                                        onmouseout="this.style.backgroundColor='transparent'; this.style.color='#009A44'; this.querySelector('i').style.color='#009A44';">
+                                    <i class="bi bi-person-plus" style="color: #009A44;"></i>
+                                </button>
+                            }
+
+                            // Administrador pode Reatribuir o cadastro para um usuário da Central de Cadastro no Status Em Análise
+                            @if (LoggedUser.ProfileId == (int)UserProfileEnum.Administrador && item.RegistrationCenterUserID > 0
+                                    // && item.StatusID == (int)ClientStatusEnum.EmAnalise
+                            )
+                            {
+                                <button type="button"
+                                        class="btn btn-sm"
+                                        title="@Localizer["Reassign"]"
+                                        data-client-id="@item.ClientID"
+                                        onclick="ClientUserAssignRoot.openModal(this)"
+                                        style="
+                                        border: 1px solid #0097A9;
+                                        color: #0097A9;
+                                        background-color: transparent;
+                                        transition: all 0.2s ease-in-out;"
+                                        onmouseover="this.style.backgroundColor='#0097A9'; this.style.color='white'; this.querySelector('i').style.color='white';"
+                                        onmouseout="this.style.backgroundColor='transparent'; this.style.color='#0097A9'; this.querySelector('i').style.color='#0097A9';">
+                                    <i class="bi bi-person-fill-gear" style="color: #0097A9;"></i>
+                                </button>
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+
+
+<!-- Modal Motivo -->
+<div class="modal fade" id="reasonModal" tabindex="-1" aria-labelledby="reasonModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="motivoModalLabel">@Localizer["ReasonForEditing"]</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@Localizer["Close"]"></button>
+            </div>
+
+            <div class="modal-body">
+                @Html.Hidden("hiddenClientId","")
+                <div class="mb-3">
+                    <label for="motivo" class="form-label">Motivo</label>
+                    <textarea class="form-control" id="motivo" rows="4" placeholder="@Localizer["DescribeReason"]" required></textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="executivoSolicitante" class="form-label">Usuário Solicitante</label>
+
+                    <select id="executivoSolicitante" class="form-select" required>
+                        <option value="">Selecione...</option>
+                        @if (executivesList != null)
+                        {
+                            foreach (var executivo in executivesList)
+                            {
+                                <option value="@executivo.Value">
+                                    @executivo.Text
+                                </option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@Localizer["Cancel"]</button>
+                <button type="button" class="btn btn-primary" id="btnSaveReason">OK</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!--  Modal de Atribuição de Usuários -->
+<div class="modal fade" id="userAssignModal" tabindex="-1" aria-labelledby="userAssignModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">@Localizer["SelectUserRegistrationCenter"]</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Results Table -->
+                <table class="table table-striped table-bordered datatable" id="userAssignTable">
+                    <thead>
+                        <tr>
+                            <th>@Localizer["UserID"]</th>
+                            <th>@Localizer["UserName"]</th>
+                            <th>@Localizer["UserEmail"]</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Populated via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+
+<!--  Modal Resumo -->
+<div class="modal fade" id="detailsModal" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detailsModalLabel">Resumo do Cliente</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <div id="resumeSection">
+                    <p class="text-center">Selecione um cliente para visualizar o resumo.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+
+<script> const messages = {
+        confirmAssignTitle: '@Localizer["ConfirmAssignTitle"]',
+        confirmAssignHtml: (status) =>
+            `@Html.Raw(Localizer["ConfirmAssignHtml", "__STATUS__"])`
+                .replace("__STATUS__", status),
+        confirmButton: '@Localizer["ConfirmButton"]',
+        cancelButton: '@Localizer["CancelButton"]'
+    };
+</script>
+
+
+<script>
+    var ClientEditReasonRoot = function () {
+        return {
+            init: function () {
+                const btnSave = document.getElementById("btnSaveReason");
+
+                if (btnSave) {
+                    btnSave.addEventListener("click", async function (e) {
+                        e.preventDefault();
+
+                        const clientId = document.getElementById("hiddenClientId").value;
+                        const motivo = document.getElementById("motivo").value.trim();
+                        const executivoId = document.getElementById("executivoSolicitante").value;
+
+                        if (!motivo) {
+                            alert('@Localizer["RequiredEditReason"]');
+                            return;
+                        }
+
+                        if (!executivoId) {
+                            alert("Selecione o Usuário Solicitante.");
+                            return;
+                        }
+
+                        const resConfirm = await confirmAwait(
+                            '@Localizer["ConfirmRevertToDraft"]'
+                        );
+
+                        if (!resConfirm) return;
+
+                        // Desabilita o botão para evitar duplo clique
+                        btnSave.disabled = true;
+                        btnSave.textContent = "Enviando...";
+
+                        // Cria formulário dinâmico (para manter o padrão da MVC)
+                        const form = document.createElement("form");
+                        form.method = "POST";
+                        form.action = "@Url.Action("Reset", "Client")";
+
+                        const inputClientId = document.createElement("input");
+                        inputClientId.type = "hidden";
+                        inputClientId.name = "clientId";
+                        inputClientId.value = clientId;
+
+                        const inputMotivo = document.createElement("input");
+                        inputMotivo.type = "hidden";
+                        inputMotivo.name = "editReason";
+                        inputMotivo.value = motivo;
+
+                        const inputExecutivo = document.createElement("input");
+                        inputExecutivo.type = "hidden";
+                        inputExecutivo.name = "editExecutiveId";
+                        inputExecutivo.value = executivoId;
+
+                        //pega o token da pagina
+                        const token = getAntiForgeryTokenFromCookie();
+                        const hidden = document.createElement("input");
+                        hidden.type = "hidden";
+                        hidden.name = "__RequestVerificationToken";
+                        hidden.value = token;
+                        form.appendChild(hidden);
+                        form.appendChild(inputClientId);
+                        form.appendChild(inputMotivo);
+                        form.appendChild(inputExecutivo);
+                        document.body.appendChild(form);
+
+                        form.submit();
+                    });
+                }
+            },
+
+            openModal: function (button) {
+                const clientId = button.getAttribute("data-client-id");
+                document.getElementById("hiddenClientId").value = clientId;
+                document.getElementById("motivo").value = "";
+                document.getElementById("executivoSolicitante").value = "";
+
+                const modalEl = document.getElementById("reasonModal");
+                const modal = new bootstrap.Modal(modalEl);
+                modal.show();
+            }
+        };
+    }();
+
+    // Inicializa o módulo quando a página carrega
+    document.addEventListener("DOMContentLoaded", function () {
+        ClientEditReasonRoot.init();
+
+            if (typeof hideLoading === "function") {
+                hideLoading();
+            }
+    });
+
+
+</script>
+
+
+<script>
+    var ClientUserAssignRoot = function () {
+        let userAssignRootTable = null;
+
+       
+
+        return {
+            init: function () {
+                setTimeout(() => {
+                    const systemProfileId = 3;
+                    const fullUrl = `/User/GetAllByProfile?systemProfileID=${systemProfileId}`;
+
+                    if (!userAssignRootTable) {
+                        userAssignRootTable = $('#userAssignTable').DataTable({
+                            language: {
+                                url: '/lib/datatables/plug-ins/1.13.6/i18n/pt-BR.json'
+                            },
+                            ajax: {
+                                url: fullUrl,
+                                dataSrc: ''
+                            },
+                            destroy: true,
+                            order: [[1, 'asc']], // ordena pela segunda coluna (Nome)
+                            columns: [
+                                { data: 'userID', visible: false }, // coluna oculta
+                                { data: 'name' },
+                                { data: 'email' },
+                                {
+                                    data: null,
+                                    render: function (data, type, row) {
+                                        return `
+                                            <button class="btn btn-sm btn-outline-secondary"
+                                                    onclick="ClientUserAssignRoot.selectUserAssign('${row.userID}')">
+                                                Atribuir
+                                            </button>`;
+                                    }
+                                }
+                            ]
+                        });
+                    } else {
+                        userAssignRootTable.ajax.url(fullUrl).load();
+                    }
+                }, 500);
+            },
+
+            openModal: function (button) {
+                const modalElement = document.getElementById("userAssignModal");
+                if (!modalElement) {
+                    console.error("Modal 'userAssignModal' não encontrada no DOM.");
+                    return;
+                }
+
+                const modal = new bootstrap.Modal(modalElement);
+                modal.show();
+
+                const clientId = button.getAttribute("data-client-id");
+                document.getElementById("hiddenClientId").value = clientId;
+
+                this.init();
+            },
+
+            selectUserAssign: function (userID) {
+            const clientId = document.getElementById("hiddenClientId").value;
+
+                if (!clientId) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: '@Localizer["WarningTitle"]',
+                        text: '@Localizer["NoClientSelectedToAssign"]'
+
+                    });
+                    return;
+                }
+
+                //console.log(clientId + " - " + userID);
+
+                //pega o token da pagina
+                const token = getAntiForgeryTokenFromCookie();
+
+                $.ajax({
+                    url: '/Client/AssignUserToClient',
+                    type: 'POST',
+                    headers: {
+                        'RequestVerificationToken': token // envia no header
+                    },
+                    data: { 
+                        clientId: clientId, 
+                        userId: userID },
+                    success: function (result) {
+                        if (result.success) {
+                            // Exibe o alert do SweetAlert2
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Sucesso',
+                                text: result.message,
+                                confirmButtonText: 'OK'
+                            }).then(() => {
+                                // Fecha a modal somente após o usuário clicar em OK
+                                const modalElement = document.getElementById("userAssignModal");
+                                const modal = bootstrap.Modal.getInstance(modalElement);
+                                modal.hide();
+
+                                // Atualiza a página ou tabela
+                                //document.forms[0].submit();
+                                $("#btnConsultarCliente").click();
+                            });
+
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Erro',
+                                text: result.message
+                            });
+                        }
+                    },
+                    error: function (xhr) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Erro',
+                            text: 'Erro ao processar a requisição.'
+                        });
+                        console.error(xhr.responseText);
+                    }
+                });
+            }
+
+        };
+    }();
+</script>
+
+<script>
+    function submitDelete(id) {
+        if (confirm("Tem certeza que deseja excluir?")) {
+            const form = document.getElementById("deleteForm");
+            form.querySelector('input[name="id"]').value = id;
+            form.submit();
+            return true;
+        }
+        return false;
+    }
+</script>
+
+
+    <script>
+        async function resumeRender(clientId) {
+            try {
+                // Exibe carregando dentro da modal
+                document.getElementById("resumeSection").innerHTML =
+                    "<p class='text-center'>Carregando...</p>";
+
+                const response = await fetch(`/Client/ResumeRender?clientId=${clientId}&isReadOnly=true`);
+                if (!response.ok) {
+                    throw new Error("Erro ao carregar resumo");
+                }
+
+                const html = await response.text();
+                document.getElementById("resumeSection").innerHTML = html;
+
+            } catch (error) {
+                document.getElementById("resumeSection").innerHTML =
+                    "<p class='text-danger'>Erro: " + error.message + "</p>";
+            }
+        }
+    </script>
+
+    <!-- Inputmask -->
+    <script src="~/lib/inputmask/inputmask.min.js"></script>
+
+  
+        
+    <script>
+        // Função de confirmação para Executivo atribuir cadastro a si mesmo
+        function confirmExecutiveAssignAccount(formElement, statusText) {
+            Swal.fire({
+                title: messages.confirmAssignTitle,
+                html: messages.confirmAssignHtml(statusText),
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#009A44',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: messages.confirmButton,
+                cancelButtonText: messages.cancelButton,
+                customClass: {
+                    title: 'fw-bold text-dark',
+                    popup: 'rounded-4 shadow-lg'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    showLoading();
+                    formElement.submit();
+                }
+            });
+        }
+    </script>
+
+    <script>
+        // Função de confirmação para edição
+        function confirmEditBootstrap(formElement, statusText) {
+            Swal.fire({
+                title: 'Confirmação de Edição',
+                html: `
+                    Tem certeza que deseja <strong>EDITAR</strong> esta Solicitação de Cadastro de Cliente?<br><br>
+                    Se continuar, o status mudará para
+                    <strong style="color:#009A44;">${statusText}</strong>
+                    e ficará atribuído ao seu usuário.
+                `,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#009A44',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Confirmar',
+                cancelButtonText: 'Cancelar',
+                customClass: {
+                    title: 'fw-bold text-dark',
+                    popup: 'rounded-4 shadow-lg'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    showLoading();
+                    formElement.submit();
+                }
+            });
+        }
+    </script>
+
+    <script>
+        function confirmCancelBootstrap(formElement) {
+            Swal.fire({
+                title: 'Confirmação de Cancelamento',
+                html: `
+                    Tem certeza que deseja <strong>CANCELAR</strong> esta Solicitação de Cadastro de Cliente?<br><br>
+                    Esta ação <strong style="color:#DA291C;">não poderá ser desfeita</strong>.
+                `,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Confirmar',
+                cancelButtonText: 'Voltar',
+                customClass: {
+                    confirmButton: 'swal-confirm-cancel btn-spacing',
+                    cancelButton: 'btn btn-secondary btn-spacing',
+                    title: 'fw-bold text-dark',
+                    popup: 'rounded-4 shadow-lg p-4'
+                },
+                buttonsStyling: false // necessário para aplicar classes Bootstrap
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    showLoading();
+                    formElement.submit();
+                }
+            });
+        }
+    </script>
+
+    <script>
+
+        function validarCNPJ(cnpj, permitirCnpjAlfanumerico = false) {
+
+            // 1. Sanitização conforme feature toggle
+            const regex = permitirCnpjAlfanumerico
+                ? /[^a-zA-Z0-9]/g   // permite letras e números
+                : /\D/g;            // apenas números
+
+            cnpj = cnpj.replace(regex, '').toUpperCase();
+
+            // 2. Tamanho obrigatório
+            if (cnpj.length !== 14) return false;
+
+            // 3. Elimina sequências inválidas (111..., AAA...)
+            if (/^([A-Z0-9])\1{13}$/.test(cnpj)) return false;
+
+            // 4. Conversão de caractere → valor numérico
+            const charToValor = (char) => {
+                if (/[0-9]/.test(char)) return parseInt(char);
+
+                if (permitirCnpjAlfanumerico && /[A-Z]/.test(char)) {
+                    return char.charCodeAt(0) - 55; // A=10 ... Z=35
+                }
+
+                return NaN;
+            };
+
+            // 5. Cálculo dos dígitos
+            const calcularDigito = (base, pesos) => {
+                let soma = 0;
+
+                for (let i = 0; i < pesos.length; i++) {
+                    const valor = charToValor(base.charAt(i));
+                    if (isNaN(valor)) return NaN;
+
+                    soma += valor * pesos[i];
+                }
+
+                const resto = soma % 11;
+                return resto < 2 ? 0 : 11 - resto;
+            };
+
+            const peso1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+            const peso2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+
+            // 6. Calcula os dígitos verificadores
+            const digito1 = calcularDigito(cnpj, peso1);
+            const digito2 = calcularDigito(cnpj + digito1, peso2);
+
+            if (isNaN(digito1) || isNaN(digito2)) return false;
+
+            // 7. Validação final
+            return cnpj.endsWith(`${digito1}${digito2}`);
+        }
+
+    </script>
+
+    <script>
+
+        let permitirCnpjAlfanumerico = false;
+
+        // ✅ config
+        async function carregarConfig() {
+            try {
+                const response = await fetch('/Config/Get',
+                {
+                    credentials: 'include'
+                });
+
+                const contentType = response.headers.get("content-type");
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error: ${response.status}`);
+                }
+
+                if (!contentType || !contentType.includes("application/json")) {
+                    const text = await response.text();
+                    console.error("Resposta NÃO é JSON:", text);
+                    throw new Error("Resposta inválida");
+                }
+
+                if (!response.ok) {
+                    throw new Error("Erro ao carregar config");
+                }
+
+                const cfg = await response.json();
+                permitirCnpjAlfanumerico = cfg.permitirCnpjAlfanumerico;
+
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // ✅ formatação única
+        function formatarDocumento(valor, tipo) {
+
+            if (tipo === 'CPF') {
+                valor = valor.replace(/\D/g, '').slice(0, 11);
+
+                return valor
+                    .replace(/^(\d{3})(\d)/, '$1.$2')
+                    .replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3')
+                    .replace(/\.(\d{3})(\d)/, '.$1-$2');
+            }
+
+            if (tipo === 'CNPJ') {
+
+                if (permitirCnpjAlfanumerico) {
+
+                    let v = valor.replace(/[^a-zA-Z0-9]/g, '')
+                                 .toUpperCase()
+                                 .slice(0, 14);
+
+                    let p1 = v.substring(0, 2);
+                    let p2 = v.substring(2, 5);
+                    let p3 = v.substring(5, 8);
+                    let p4 = v.substring(8, 12);
+                    let p5 = v.substring(12, 14);
+
+                    let resultado = p1;
+
+                    if (p2) resultado += '.' + p2;
+                    if (p3) resultado += '.' + p3;
+                    if (p4) resultado += '/' + p4;
+                    if (p5) resultado += '-' + p5;
+
+                    return resultado;
+
+                } else {
+
+                    valor = valor.replace(/\D/g, '').slice(0, 14);
+
+                    return valor
+                        .replace(/^(\d{2})(\d)/, '$1.$2')
+                        .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+                        .replace(/\.(\d{3})(\d)/, '.$1/$2')
+                        .replace(/(\d{4})(\d)/, '$1-$2');
+                }
+            }
+
+            return valor;
+        }
+
+        // ✅ máscara isolada
+        function applyMask(documentType, documentNumber) {
+
+            Inputmask.remove(documentNumber);
+
+            if (documentType.value === "CPF") {
+                Inputmask("999.999.999-99").mask(documentNumber);
+            }
+            else if (documentType.value === "CNPJ") {
+
+                if (!permitirCnpjAlfanumerico) {
+                    Inputmask("99.999.999/9999-99").mask(documentNumber);
+                }
+            }
+        }
+
+
+        function onDocumentInput(input) {
+            const tipo = document.getElementById("documentType").value;
+
+            if (tipo === "CNPJ" && permitirCnpjAlfanumerico) {
+                input.value = formatarDocumento(input.value, tipo);
+            }
+        }
+
+
+        // ✅ init
+        document.addEventListener("DOMContentLoaded", async function () {
+
+            const documentType = document.getElementById("documentType");
+            const documentNumber = document.getElementById("documentNumber");
+
+            await carregarConfig();
+
+            applyMask(documentType, documentNumber);
+
+            documentNumber.addEventListener("input", function () {
+
+                // só formata manual quando for alfanumérico
+                if (documentType.value === "CNPJ" && permitirCnpjAlfanumerico) {
+                    this.value = formatarDocumento(this.value, documentType.value);
+                }
+            });
+
+            documentType.addEventListener("change", function () {
+
+                documentNumber.value = "";
+
+                applyMask(documentType, documentNumber);
+            });
+
+        });
+
+    </script>
+
+    <style>
+        /* Botão vermelho personalizado */
+        .swal-confirm-cancel {
+            background-color: #DA291C !important;
+            color: #fff !important;
+            border: none !important;
+            padding: 0.5rem 1.25rem !important;
+            border-radius: 0.375rem !important;
+            font-weight: 500;
+            transition: background-color 0.2s ease-in-out;
+        }
+
+            .swal-confirm-cancel:hover {
+                background-color: #b91d14 !important;
+            }
+
+        /* Adiciona espaçamento entre os botões */
+        .btn-spacing {
+            margin: 0 0.4rem;
+        }
+
+        /* Centraliza e separa melhor os botões */
+        .swal2-actions {
+            justify-content: center !important;
+            margin-top: 1.5rem !important;
+            gap: 0.5rem !important; /* garante espaçamento mesmo se o margin falhar */
+        }
+
+
+        .is-invalid {
+            border-color: #dc3545;
+        }
+
+    </style>
+
+    <script>
+
+        $(document).ready(function () {
+
+
+        const form = document.querySelector("form");
+            const documentType = document.getElementById("documentType");
+            const documentNumber = document.getElementById("documentNumber");
+            const documentError = document.getElementById("documentError");
+
+            if (!form || !documentType || !documentNumber || !documentError) {
+                console.error("Elementos não encontrados no DOM");
+                return;
+            }
+
+
+        // ✅ esconde erro inicialmente
+            documentError.style.display = "none";
+
+
+        // ✅ limpa erro ao digitar
+           documentNumber.addEventListener("input", function () {
+               documentError.style.display = "none";
+               this.classList.remove("is-invalid");
+           });
+
+
+        if (typeof permitirCnpjAlfanumerico === "undefined") {
+            console.warn("Config ainda não carregada");
+        }
+
+        $("#btnConsultarCliente").on("click", function (e) {
+
+            const tipo = documentType.value;
+            const numero = documentNumber.value;
+
+            if (!numero) return true;
+
+            let valido = true;
+
+            const tamanho = tipo === "CPF"
+                ? numero.replace(/\D/g, '').length
+                : numero.replace(/[^a-zA-Z0-9]/g, '').length;
+
+            if ((tipo === "CPF" && tamanho < 11) ||
+                (tipo === "CNPJ" && tamanho < 14)) {
+
+                e.preventDefault();
+
+                documentError.innerText = "Documento incompleto";
+                documentError.style.display = "block";
+                documentNumber.classList.add("is-invalid");
+
+                return false; // 🔥 IMPORTANTE
+            }
+
+            const numeroLimpo = tipo === "CPF"
+            ? numero.replace(/\D/g, '')
+            : numero.replace(/[^a-zA-Z0-9]/g, '');
+
+            if (tipo === "CPF") {
+                valido = isValidCPF(numeroLimpo);
+            }
+
+
+            if (tipo === "CNPJ") {
+                if(permitirCnpjAlfanumerico){
+                        valido = validarCNPJAlfanumerico(numeroLimpo);
+                }
+                else{
+                        valido = validarCNPJ(numeroLimpo);
+                }
+            }
+
+
+             if (!valido) {
+                    e.preventDefault();
+
+                    documentError.innerText = "Número de documento inválido";
+                    documentError.style.display = "block";
+                    documentNumber.classList.add("is-invalid");
+
+                    return false; // 🔥 IMPORTANTE
+                }
+
+                return true;
+            });
+
+        });
+    </script>
+}
+
+
+

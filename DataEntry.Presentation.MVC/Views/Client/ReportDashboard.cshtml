@@ -1,0 +1,550 @@
+﻿@model ClientDashboardViewModel
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = Model.Title;
+    var jsonOptions = new JsonSerializerOptions { PropertyNamingPolicy = null, WriteIndented = false };
+
+    var monthsJson = JsonSerializer.Serialize(Model.Months, jsonOptions);
+
+    var newRegistrations = Model.NewRegistrations;
+    var profileChanges = Model.ProfileChanges;
+
+    var changesAJson = JsonSerializer.Serialize(Model.ChangesTypeA, jsonOptions);
+    var changesBJson = JsonSerializer.Serialize(Model.ChangesTypeB, jsonOptions);
+
+    var newAJson = JsonSerializer.Serialize(Model.NewTypeA, jsonOptions);
+    var newBJson = JsonSerializer.Serialize(Model.NewTypeB, jsonOptions);
+
+    var statusLabelsJson = JsonSerializer.Serialize(Model.StatusLabels, jsonOptions);
+    var statusCountsJson = JsonSerializer.Serialize(Model.StatusCounts, jsonOptions);
+
+    var rangeFinishedLabelsJson = JsonSerializer.Serialize(Model.RangeFinishedLabels, jsonOptions);
+    var rangeFinishedCountsJson = JsonSerializer.Serialize(Model.RangeFinishedCounts, jsonOptions);
+
+
+    var rangeStatusLabelsJson = JsonSerializer.Serialize(Model.RangeStatusLabels, jsonOptions);
+    var rangeStatusCountsJson = JsonSerializer.Serialize(Model.RangeStatusCounts, jsonOptions);
+}
+
+<style>
+    .container {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 1.25rem;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: .75rem;
+    }
+
+        .header small {
+            color: #64748b;
+        }
+
+    .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    }
+
+        .card .card-body {
+            padding: 1rem;
+            position: relative; /* permite posicionar o botão no canto superior direito sem afetar a estrutura */
+        }
+
+        .card h5 {
+            margin: 0 0 .5rem;
+            font-weight: 600;
+        }
+
+    .chart-wrap {
+        position: relative;
+        height: 320px;
+    }
+
+    /* Botão de download (discreto, acima e à direita do gráfico) */
+    .btn-download {
+        position: absolute;
+        top: .75rem;
+        right: .75rem;
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        padding: .35rem .6rem;
+        font-size: .875rem;
+        line-height: 1;
+        border: 1px solid #e5e7eb;
+        background: #f8fafc;
+        color: #111827;
+        border-radius: 6px;
+        text-decoration: none;
+        transition: background .15s ease, border-color .15s ease;
+        cursor: pointer;
+    }
+
+        .btn-download:hover {
+            background: #f1f5f9;
+            border-color: #d1d5db;
+        }
+
+        .btn-download svg {
+            width: 16px;
+            height: 16px;
+        }
+
+    @@media (max-width: 992px) {
+        .grid, .grid-2 {
+            grid-template-columns: 1fr;
+        }
+
+        .chart-wrap {
+            height: 280px;
+        }
+    }
+</style>
+
+<div class="container">
+    <div class="header">
+        <h2>@Model.Title</h2>
+        <small>Atualizado em: @Model.GeneratedAt.ToString("dd/MM/yyyy HH:mm")</small>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <div class="card-body">
+                <a class="btn-download" href="GenerateReport?Type=NewVsChanges">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <path d="M7 10l5 5 5-5" />
+                        <path d="M12 15V3" />
+                    </svg>
+                    .xlsx
+                </a>
+                <h5>Visão Geral</h5>
+                <div class="chart-wrap"><canvas id="pieNewVsChanges"></canvas></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <a class="btn-download" href="GenerateReport?Type=ChangesByMonth">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <path d="M7 10l5 5 5-5" />
+                        <path d="M12 15V3" />
+                    </svg>
+                    .xlsx
+                </a>
+                <h5>Alteração de cadastro</h5>
+                <div class="chart-wrap"><canvas id="changesByMonth"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="card" style="margin-top:17px;">
+        <div class="card-body">
+            <a class="btn-download" href="GenerateReport?Type=FinishedRange">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <path d="M7 10l5 5 5-5" />
+                    <path d="M12 15V3" />
+                </svg>
+                .xlsx
+            </a>
+            <h5>Visão contas finalizadas</h5>
+            <div class="chart-wrap"><canvas id="finishedRange"></canvas></div>
+        </div>
+    </div>
+
+
+
+    <div class="card" style="margin-top:17px;">
+        <div class="card-body">
+            <a class="btn-download" href="GenerateReport?Type=StatusRange">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <path d="M7 10l5 5 5-5" />
+                    <path d="M12 15V3" />
+                </svg>
+                .xlsx
+            </a>
+            <h5>Média de dias em cada status</h5>
+            <div class="chart-wrap"><canvas id="statusRange"></canvas></div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-body">
+                <a class="btn-download" href="GenerateReport?Type=NewByMonth">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <path d="M7 10l5 5 5-5" />
+                        <path d="M12 15V3" />
+                    </svg>
+                    .xlsx
+                </a>
+                <h5>Novos Cadastros</h5>
+                <div class="chart-wrap"><canvas id="newByMonth"></canvas></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <a class="btn-download" href="GenerateReport?Type=Status">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <path d="M7 10l5 5 5-5" />
+                        <path d="M12 15V3" />
+                    </svg>
+                    .xlsx
+                </a>
+                <h5>Clientes Ativos</h5>
+                <div class="chart-wrap"><canvas id="statusBar"></canvas></div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Chart.js (CDN) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<script>
+    // =================== DADOS DO SERVIDOR ===================
+    const months       = @Html.Raw(monthsJson);
+    const newRegistr   = @newRegistrations;
+    const profChanges  = @profileChanges;
+
+    const changesA     = @Html.Raw(changesAJson);
+    const changesB     = @Html.Raw(changesBJson);
+
+    const newA         = @Html.Raw(newAJson);
+    // const newB       = @Html.Raw(newBJson);
+
+    const statusLabels = @Html.Raw(statusLabelsJson);
+    const statusCounts = @Html.Raw(statusCountsJson);
+
+    const rangeFinishedLabels = @Html.Raw(rangeFinishedLabelsJson);
+    const rangeFinishedCounts = @Html.Raw(rangeFinishedCountsJson);
+
+        const rangeStatusLabels = @Html.Raw(rangeStatusLabelsJson);
+    const rangeStatusCounts = @Html.Raw(rangeStatusCountsJson);
+
+
+
+    // =================== PALETA BASE (sólida, sem degradê) ===================
+    // - Deloitte Green (#86BC24) oficial.  [1](https://brandpalettes.com/deloitte-colors/)
+    // - Azuis de apoio vistos em paletas digitais derivadas (#00A1DE, #002776). [2](https://www.color-hex.com/color-palette/31677)
+    const brand = {
+      green:  '#86BC24', // Deloitte Green
+      blue:   '#00A1DE', // azul de acento
+      navy:   '#002776', // azul marinho
+      // Neutros (apoio)
+      gray900:'#111827',
+      gray800:'#1F2937',
+      gray700:'#374151',
+      gray500:'#6B7280',
+      gray400:'#9CA3AF',
+      gray300:'#D1D5DB'
+    };
+
+    // =================== DEFAULTS GLOBAIS ===================
+    Chart.defaults.color = brand.gray700;         // texto/labels
+    Chart.defaults.borderColor = brand.gray300;   // grid lines
+    Chart.defaults.font.family = "'Inter', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif";
+    Chart.defaults.plugins.legend.labels.usePointStyle = true;
+    Chart.defaults.elements.bar.borderSkipped = 'start';
+    Chart.defaults.elements.bar.borderRadius = 0; // sem cantos arredondados
+
+    // =================== 1) Pie: Novos vs Alterações ===================
+    (() => {
+      const ctx = document.getElementById('pieNewVsChanges').getContext('2d');
+      new Chart(ctx, {
+        type: 'pie',
+        data: {
+          labels: ['Novos Cadastros', 'Alterações de Cadastro'],
+          datasets: [{
+            data: [newRegistr, profChanges],
+            backgroundColor: [brand.green, brand.gray500], // sólido, sem degradê
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+    })();
+
+    // =================== 2) Alterações/mês (Bar + Line) ===================
+    (() => {
+      const ctx = document.getElementById('changesByMonth').getContext('2d');
+      new Chart(ctx, {
+        data: {
+          labels: months,
+          datasets: [
+            {
+              type: 'bar',
+              label: 'Smartnet',
+              data: changesA,
+              backgroundColor: brand.green,
+              borderRadius: 0,
+              order: 2
+            },
+            {
+              type: 'line',
+              label: 'Portal de Clientes',
+              data: changesB,
+              borderColor: brand.blue,
+              backgroundColor: 'transparent',
+              borderWidth: 2,
+              tension: 0.35,
+              pointRadius: 3,
+              pointBackgroundColor: brand.blue,
+              order: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { position: 'top' } },
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0 } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    })();
+
+    // =================== 3) Novos/mês (Bar) ===================
+    (() => {
+      const ctx = document.getElementById('newByMonth').getContext('2d');
+      new Chart(ctx, {
+        data: {
+          labels: months,
+          datasets: [
+            {
+              type: 'bar',
+              label: 'Cadastro Portal de Clientes',
+              data: newA,
+              backgroundColor: brand.green,
+              borderRadius: 0
+            }
+            // , {
+            //   type: 'line',
+            //   label: 'Cadastro Importado',
+            //   data: newB,
+            //   borderColor: brand.gray700,
+            //   backgroundColor: 'transparent',
+            //   borderWidth: 2,
+            //   tension: 0.35,
+            //   pointRadius: 3
+            // }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { position: 'top' } },
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0 } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    })();
+
+    // =================== 4) Status: barras (6 cores harmônicas com a marca) ===================
+    // 1 verde (institucional), 2 azuis relacionados e 3 neutros — sem repetição e sem degradê.
+    (() => {
+      const ctx = document.getElementById('statusBar').getContext('2d');
+
+      const statusColors = [
+        brand.green,       // Verde Deloitte  (#86BC24)  [oficial]
+        brand.blue,        // Azul de acento (#00A1DE)  [paleta derivada]
+        brand.navy,        // Azul marinho   (#002776)  [paleta derivada]
+        brand.gray800,     // Cinza-escuro
+        brand.gray500,     // Cinza-médio
+        brand.gray400      // Cinza-claro
+      ];
+
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: statusLabels,
+          datasets: [{
+            label: 'Quantidade',
+            data: statusCounts,
+            backgroundColor: statusLabels.map((_, i) => statusColors[i % statusColors.length]),
+            borderRadius: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0 } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    })();
+
+
+    (() => {
+      const ctx = document.getElementById('finishedRange').getContext('2d');
+      new Chart(ctx, {
+        data: {
+          labels: rangeFinishedLabels,
+          datasets: [
+            {
+              type: 'bar',
+              label: 'Visão Contas Finalizadas',
+              data: rangeFinishedCounts,
+              backgroundColor: brand.gray400,
+              borderRadius: 0
+            }
+            // , {
+            //   type: 'line',
+            //   label: 'Cadastro Importado',
+            //   data: newB,
+            //   borderColor: brand.gray700,
+            //   backgroundColor: 'transparent',
+            //   borderWidth: 2,
+            //   tension: 0.35,
+            //   pointRadius: 3
+            // }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { position: 'top' } },
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0 } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    })();
+
+
+
+    (() => {
+      const ctx = document.getElementById('statusRange').getContext('2d');
+      new Chart(ctx, {
+        data: {
+          labels: rangeStatusLabels,
+          datasets: [
+            {
+              type: 'bar',
+              label: 'Média de dias no status',
+              data: rangeStatusCounts,
+              backgroundColor: brand.navy,
+              borderRadius: 0
+            }
+            // , {
+            //   type: 'line',
+            //   label: 'Cadastro Importado',
+            //   data: newB,
+            //   borderColor: brand.gray700,
+            //   backgroundColor: 'transparent',
+            //   borderWidth: 2,
+            //   tension: 0.35,
+            //   pointRadius: 3
+            // }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { position: 'top' } },
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0 } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    })();
+</script>
+@* 
+<script>
+    // Utilitário: obtém todos os charts ativos de forma robusta (Map, Array ou Objeto)
+    function getAllCharts() {
+      if (typeof Chart === 'undefined' || !Chart.instances) return [];
+      const inst = Chart.instances;
+      if (inst instanceof Map) return Array.from(inst.values());     // v4 (mais comum)
+      if (Array.isArray(inst)) return inst.filter(Boolean);          // fallback array
+      if (typeof inst === 'object') return Object.values(inst);      // fallback objeto
+      return [];
+    }
+
+    // Mostra todos os tooltips de todos os gráficos
+    function showAllTooltipsForAllCharts() {
+      const charts = getAllCharts();
+
+      charts.forEach((chart) => {
+        if (!chart || chart._destroyed) return;
+
+        const metas = chart.getSortedVisibleDatasetMetas
+          ? chart.getSortedVisibleDatasetMetas()
+          : chart.data.datasets.map((_, di) => chart.getDatasetMeta(di));
+
+        const active = [];
+        metas.forEach((meta) => {
+          // meta.index é o datasetIndex visível/ordenado no v4
+          const datasetIndex = typeof meta.index === 'number' ? meta.index : meta.datasetIndex;
+          meta.data.forEach((_, i) => {
+            active.push({ datasetIndex, index: i });
+          });
+        });
+
+        if (chart.tooltip && chart.tooltip.setActiveElements) {
+          chart.tooltip.setActiveElements(active, { x: 0, y: 0 });
+        }
+        if (chart.update) chart.update();
+        else if (chart.draw) chart.draw();
+      });
+    }
+
+    // Esconde todos os tooltips de todos os gráficos
+    function hideAllTooltipsForAllCharts() {
+      const charts = getAllCharts();
+      charts.forEach((chart) => {
+        if (!chart || chart._destroyed) return;
+        if (chart.tooltip && chart.tooltip.setActiveElements) {
+          chart.tooltip.setActiveElements([], { x: 0, y: 0 });
+        }
+        if (chart.update) chart.update();
+        else if (chart.draw) chart.draw();
+      });
+    }
+
+    // Executa imediatamente (opcional). Comente se quiser controlar via botão.
+    showAllTooltipsForAllCharts();
+</script> *@

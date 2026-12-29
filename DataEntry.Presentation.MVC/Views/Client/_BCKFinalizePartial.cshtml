@@ -1,0 +1,122 @@
+﻿@model DataEntry.Presentation.MVC.ViewModels.BCKFinalizeViewModel
+@inject DataEntry.Presentation.MVC.Helpers.LoggedUserHelper LoggedUser
+@using DataEntry.Shared
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResources> Localizer
+
+@{
+    <!-- Modal Avançar para Finalizado BCK -->
+    <div class="modal fade" id="bckFinalizeModal" tabindex="-1" aria-labelledby="bckFinalizeModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="bckFinalizeModalLabel">
+                        @Localizer["AdvanceToTheEnd"] - @Localizer["FinalizeBCK"]
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" id="CurrentClientID" />
+                    <input type="hidden" id="CurrentBCKID" />
+                    <input type="hidden" id="isMigrated" value="false" />
+
+                    <form id="bckFinalizeForm">
+
+                        <!-- Business -->
+                        <div class="form-group mb-3">
+                            <label class="control-label required-label">
+                                @Localizer["Business"]
+                            </label>
+
+                            <select id="BCK_Business"
+                                    class="form-control searchable-select">
+                                <option value="">
+                                    @Localizer["Select"]
+                                </option>
+                                @foreach (var item in Model.BCKBusinessTypesList)
+                                {
+                                    <option value="@item.Value">@item.Text</option>
+                                } 
+                            </select>
+
+                            <span class="text-danger d-none" id="BCK_Business_Validation"></span>
+                        </div>
+
+                        <!-- BCK Type -->
+                        <div class="form-group mb-3">
+                            <label class="control-label required-label">
+                                @Localizer["BCKType"]
+                            </label>
+
+                            <select id="BCK_BCKTypeId"
+                                    class="form-control searchable-select">
+                                <option value="">
+                                    @Localizer["Select"]
+                                </option>
+                                 @foreach (var item in Model.BCKTypesList)
+                                {
+                                    <option value="@item.Value">@item.Text</option>
+                                }
+                            </select>
+
+                            <span class="text-danger d-none" id="BCK_BCKTypeId_Validation"></span>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="BCK.BCKID_SN" class="control-label"></label>
+                                <span class="text-danger">*</span>
+                                <input asp-for="BCK.BCKID_SN" class="form-control" required />
+                                <span asp-validation-for="BCK.BCKID_SN" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="BCK.BCKCreation_SN" class="control-label"></label>
+                                <span class="text-danger">*</span>
+                                <input asp-for="BCK.BCKCreation_SN" class="form-control date-mask" type="text" placeholder="dd/mm/yyyy" autocomplete="off"
+                                       value="@Model.BCK.BCKCreation_SN?.ToString("dd/MM/yyyy")" required />
+                                <span asp-validation-for="BCK.BCKCreation_SN" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="BCK.BCKFinalization_SN" class="control-label"></label>
+                                <span class="text-danger">*</span>
+                                <input asp-for="BCK.BCKFinalization_SN" class="form-control date-mask" type="text" placeholder="dd/mm/yyyy" autocomplete="off"
+                                       value="@Model.BCK.BCKFinalization_SN?.ToString("dd/MM/yyyy")" required />
+                                <span asp-validation-for="BCK.BCKFinalization_SN" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="BCK.LastUpdate" class="control-label"></label>
+                                <span class="text-danger">*</span>
+                                <input asp-for="BCK.LastUpdate" class="form-control date-mask" type="text" placeholder="dd/mm/yyyy" autocomplete="off"
+                                       value="@Model.BCK.LastUpdate?.ToString("dd/MM/yyyy")" required readonly />
+                                <span asp-validation-for="BCK.LastUpdate" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                    </form>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        @Localizer["Cancel"]
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-success"
+                            onclick="ClientBckFinalize.finalize()">
+                        @Localizer["FinalizeBCK"]
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,100 @@
+﻿@model List<DataEntry.Presentation.MVC.ViewModels.ClientResponsiblePersonnelWithUserViewModel>
+@using DataEntry.Shared
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResources> Localizer
+
+<h5>@Localizer["ResponsibleUsers"]</h5>
+<p>
+    @Localizer["DefineWhoWillBeResponsibleForTheAccount"]
+</p>
+<div class="container mt-4">
+    <button type="button" class="btn btn-sm btn-outline-secondary mb-3" data-bs-toggle="modal" data-bs-target="#responsibleUserModal">
+        @Localizer["AddResponsibleParty"]
+    </button>
+
+    <table class="table table-bordered table-hover" id="tabelaResponsaveis">
+        <thead class="table-light">
+            <tr>
+                <th>@Localizer["Name"]</th>
+                <th>Email</th>
+                <th>Área</th>
+                <th>@Localizer["Function"]</th>
+                <th>Tipo de Responsabilidade</th>
+                <th>@Localizer["Actions"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                var lista = ViewBag.ResponsibilityTypeList as List<SelectListItem>;
+
+                // Conta quantos responsáveis têm ResponsibilityTypeID = 1 (Executivo)
+                var totalResponsaveisTipoExecutivo = Model.Count(w => w.ResponsibilityTypeID == 1);
+
+                foreach (var item in Model.Where(w => w.ResponsibilityTypeID != 14))
+                {
+                    <tr class="responsavel-item">
+                        <td>@item.UserName</td>
+                        <td>@item.UserEmail</td>
+                        <td>@item.UserArea</td>
+                        <td>@item.UserFunction</td>
+                        <td>
+                            @if (item.ResponsibilityTypeID == 2)
+                            {
+                                @Html.Raw(lista.FirstOrDefault(w => w.Value == "2").Text)
+                            }
+                            else
+                            {
+                            <select class="form-select form-select-sm" id="ResponsabilityTypes"
+                                    onchange="ClientCreatePageResponsibleUser.updateResponsibilityType(@item.ClientResponsiblePersonnelID, this.value)">
+                                @{
+                                 
+                                    var selectedId = item.ResponsibilityTypeID.ToString();
+                                        foreach (var type in lista.Where(w => w.Value != "2" && w.Value != "14"))
+                                    {
+                                        var isSelected = type.Value == selectedId ? "selected=\"selected\"" : "";
+                                        @Html.Raw($"<option value=\"{type.Value}\" {isSelected}>{type.Text}</option>")
+                                    }
+                                }
+                            </select>
+                            }
+                        </td>
+                        <td>
+                             @if (item.ResponsibilityTypeID != 2)
+                            {
+                                bool podeRemover = true;
+
+                                // Se for tipo 1 (Executivo) e existir apenas um, não pode remover
+                                if (item.ResponsibilityTypeID == 1 && totalResponsaveisTipoExecutivo <= 1)
+                                {
+                                    podeRemover = false;
+                                }
+
+                                if (podeRemover)
+                                {
+                                    <button class="btn btn-sm btn-outline-secondary"
+                                            onclick="ClientCreatePageResponsibleUser.removeResponsibleUser(@item.ClientResponsiblePersonnelID, event)">
+                                        @Localizer["Remove"]
+                                    </button>
+
+                                }
+                                else
+                                {
+                                    <button class="btn btn-sm btn-outline-secondary" disabled title="Não é possível remover o último responsável desse tipo">
+                                        @Localizer["Remove"]
+                                    </button>
+                                }
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6" class="text-center text-muted">@Localizer["NoResponsibleUserAdded"].</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>

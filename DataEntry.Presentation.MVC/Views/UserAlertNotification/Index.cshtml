@@ -1,0 +1,61 @@
+﻿@model IEnumerable<DataEntry.Presentation.MVC.ViewModels.UserAlertNotificationViewModel>
+
+@{
+    ViewData["Title"] = "Notificações de Alerta";
+}
+
+<h1>Notificações de Alerta</h1>
+
+<!-- Formulário oculto para exclusão -->
+<form id="deleteForm" method="post" asp-controller="UserAlertNotification" asp-action="Delete" style="display:none;">
+    @Html.AntiForgeryToken()
+    @Html.Hidden("id", "")
+</form>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary btn-sm">Criar Novo</a>
+</p>
+
+<table class="table table-striped table-bordered datatable">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.Type)</th>
+            <th>@Html.DisplayNameFor(model => model.Subject)</th>
+            <th>@Html.DisplayNameFor(model => model.Description)</th>
+            <th>@Html.DisplayNameFor(model => model.CreatedDate)</th>
+            <th>@Html.DisplayNameFor(model => model.ReadDate)</th>
+            <th>@Html.DisplayNameFor(model => model.UserSender.Email)</th>
+            <th>@Html.DisplayNameFor(model => model.UserRecipient.Email)</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@Html.DisplayFor(modelItem => item.Type)</td>
+                <td>@Html.DisplayFor(modelItem => item.Subject)</td>
+                <td>@Html.DisplayFor(modelItem => item.Description)</td>
+                <td>@Html.DisplayFor(modelItem => item.CreatedDate)</td>
+                <td>@Html.DisplayFor(modelItem => item.ReadDate)</td>
+                <td>@Html.DisplayFor(modelItem => item.UserSender.Email)</td>
+                <td>@Html.DisplayFor(modelItem => item.UserRecipient.Email)</td>
+                <td>
+                    <a class="btn btn-outline-secondary btn-sm" onclick="return submitDelete(@item.Id)">Excluir</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<script>
+    function submitDelete(id) {
+        if (confirm("Tem certeza que deseja excluir?")) {
+            const form = document.getElementById("deleteForm");
+            form.querySelector('input[name="id"]').value = id;
+            form.submit();
+            return true;
+        }
+        return false;
+    }
+</script>

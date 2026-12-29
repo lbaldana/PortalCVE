@@ -1,0 +1,491 @@
+﻿@model DataEntry.Presentation.MVC.ViewModels.OpportunityViewModel
+
+@{
+    ViewData["Title"] = "Opportunity";
+}
+
+<style>
+    /* Deixa o fundo do conteúdo igual ao das abas */
+    .tab-content {
+        background-color: var(--bs-body-bg); /* usa o mesmo tom do Bootstrap padrão */
+    }
+
+    /* Se o --bs-body-bg for cinza, e você quiser branco, substitua pela cor que desejar: */
+    /* background-color: #fff; */
+
+    /* Opcional: reforça as bordas das abas para ficarem uniformes */
+    .nav-tabs .nav-link.active {
+        background-color: var(--bs-body-bg);
+        border-color: #dee2e6 #dee2e6 var(--bs-body-bg);
+    }
+
+    /* Suaviza os cantos do container da aba */
+    .tab-content {
+        border: 1px solid #dee2e6;
+        border-top: none;
+        border-radius: 0 0 .375rem .375rem;
+        padding: 1.5rem;
+    }
+    /* Cor do texto das abas */
+    .nav-tabs .nav-link {
+        color: #86BC25; /* texto verde */
+        border: none; /* opcional: remove borda padrão */
+    }
+
+        /* Aba ativa */
+        .nav-tabs .nav-link.active {
+            background-color: #86BC25; /* fundo verde */
+            color: #ffffff !important; /* texto branco */
+        }
+
+        /* Para evitar que o foco ou hover quebre o estilo */
+        .nav-tabs .nav-link:hover {
+            color: #86BC25;
+            background-color: #e6f0c8; /* opcional: leve efeito ao passar o mouse */
+        }
+
+</style>
+
+<h1>Opportunity</h1>
+
+<h4>OpportunityViewModel</h4>
+<hr />
+@* <div class="row">
+    
+        <form asp-action="Opportunity" class="container mt-4">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="col-md-6 col-lg-4">
+            <label asp-for="OpportunityName" class="form-label"></label>
+            <input asp-for="OpportunityName" class="form-control" />
+            <span asp-validation-for="OpportunityName" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-12">
+            <label asp-for="OpportunityDescription" class="form-label"></label>
+            <textarea asp-for="OpportunityDescription" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="OpportunityDescription" class="text-danger"></span>
+        </div>
+
+        <br/>
+            <!-- Nav Tabs -->
+            <ul class="nav nav-tabs" id="opportunityTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="dadosOportunidade-tab" data-bs-toggle="tab" data-bs-target="#dadosOportunidade" type="button" role="tab">
+                        Dados da Oportunidade
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="dadosCliente-tab" data-bs-toggle="tab" data-bs-target="#dadosCliente" type="button" role="tab">
+                        Dados do Cliente
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="dadosGestao-tab" data-bs-toggle="tab" data-bs-target="#dadosGestao" type="button" role="tab">
+                        Dados de Gestão
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="escopo-tab" data-bs-toggle="tab" data-bs-target="#escopo" type="button" role="tab">
+                        Escopo da Oportunidade
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Conteúdo das Abas -->
+            <div class="tab-content p-3 border border-top-0 rounded-bottom" id="opportunityTabsContent">
+
+                <!-- 🟦 Aba 1: Dados da Oportunidade -->
+                <div class="tab-pane fade show active" id="dadosOportunidade" role="tabpanel">
+                    <div class="row g-3">
+                      
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="OpportunityId" class="form-label"></label>
+                            <input asp-for="OpportunityId" class="form-control" />
+                            <span asp-validation-for="OpportunityId" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="ParentOpportunityId" class="form-label"></label>
+                            <input asp-for="ParentOpportunityId" class="form-control" />
+                            <span asp-validation-for="ParentOpportunityId" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="BidNumber" class="form-label"></label>
+                            <input asp-for="BidNumber" class="form-control" />
+                            <span asp-validation-for="BidNumber" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="Currency" class="form-label required-label"></label>
+                            <select asp-for="Currency" class="form-select searchable-select" asp-items="Model.CurrencyList">
+                                <option value="">Selecione</option>
+                            </select>
+                            <span asp-validation-for="Currency" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="Modality" class="form-label"></label>
+                            <input asp-for="Modality" class="form-control" />
+                            <span asp-validation-for="Modality" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="Type" class="form-label required-label"></label>
+                            <select asp-for="Type" class="form-select searchable-select" asp-items="Model.TypeList">
+                                <option value="">Selecione</option>
+                            </select>
+                            <span asp-validation-for="Type" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="OpportunityStatus" class="form-label required-label"></label>
+                            <select asp-for="OpportunityStatus" class="form-select searchable-select" asp-items="Model.OpportunityStatusList">
+                                <option value="">Selecione</option>
+                            </select>
+                            <span asp-validation-for="OpportunityStatus" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="CompletionPercentage" class="form-label required-label"></label>
+                            <select asp-for="CompletionPercentage" class="form-select searchable-select" asp-items="Model.CompletionPercentageList">
+                                <option value="">Selecione</option>
+                            </select>
+                            <span asp-validation-for="CompletionPercentage" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="ClosingChance" class="form-label required-label"></label>
+                            <select asp-for="ClosingChance" class="form-select searchable-select" asp-items="Model.ClosingChanceList">
+                                <option value="">Selecione</option>
+                            </select>
+                            <span asp-validation-for="ClosingChance" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="ExpectedClosingDate" class="form-label"></label>
+                            <input asp-for="ExpectedClosingDate" type="date" class="form-control" />
+                            <span asp-validation-for="ExpectedClosingDate" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="EstimatedStartDate" class="form-label"></label>
+                            <input asp-for="EstimatedStartDate" type="date" class="form-control" />
+                            <span asp-validation-for="EstimatedStartDate" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="PlannedCompletionDate" class="form-label"></label>
+                            <input asp-for="PlannedCompletionDate" type="date" class="form-control" />
+                            <span asp-validation-for="PlannedCompletionDate" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 🟩 Aba 2: Dados do Cliente -->
+                <div class="tab-pane fade" id="dadosCliente" role="tabpanel">
+                    <div class="row g-3">
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="ClientData.ParentOrganization" class="form-label"></label>
+                            <input asp-for="ClientData.ParentOrganization" class="form-control" />
+                            <span asp-validation-for="ClientData.ParentOrganization" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="ClientData.MainClientContract" class="form-label"></label>
+                            <input asp-for="ClientData.MainClientContract" class="form-control" />
+                            <span asp-validation-for="ClientData.MainClientContract" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4">
+                            <label asp-for="ClientData.ClientContractRole" class="form-label"></label>
+                            <input asp-for="ClientData.ClientContractRole" class="form-control" />
+                            <span asp-validation-for="ClientData.ClientContractRole" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 🟨 Aba 3: Dados de Gestão -->
+            <!-- 🟨 Aba: Management Data -->
+            <!-- 🟦 Aba: Management Data -->
+            <div class="tab-pane fade" id="dadosGestao" role="tabpanel">
+                <div class="row g-3">
+
+                        <!-- Dono da Oportunidade -->
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="ManagementData.OpportunityOwner" class="form-label required-label"></label>
+                            <select asp-for="ManagementData.OpportunityOwner" class="form-select searchable-select" asp-items="Model.ManagementData.OpportunityOwnerList">
+                                <option value="">Selecione</option>
+                            </select>
+                            <span asp-validation-for="ManagementData.OpportunityOwner" class="text-danger"></span>
+                        </div>
+
+                        <!-- Sócio da Oportunidade -->
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="ManagementData.OpportunityPartner" class="form-label required-label"></label>
+                            <select asp-for="ManagementData.OpportunityPartner" class="form-select searchable-select" asp-items="Model.ManagementData.OpportunityPartnerList">
+                                <option value="">Selecione</option>
+                            </select>
+                            <span asp-validation-for="ManagementData.OpportunityPartner" class="text-danger"></span>
+                        </div>
+
+                        <!-- Diretor da Oportunidade -->
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="ManagementData.OpportunityDirector" class="form-label required-label"></label>
+                            <select asp-for="ManagementData.OpportunityDirector" class="form-select searchable-select" asp-items="Model.ManagementData.OpportunityDirectorList">
+                                <option value="">Selecione</option>
+                            </select>
+                            <span asp-validation-for="ManagementData.OpportunityDirector" class="text-danger"></span>
+                        </div>
+
+                        <!-- Escritório -->
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="ManagementData.Office" class="form-label required-label"></label>
+                            <select asp-for="ManagementData.Office" class="form-select searchable-select" asp-items="Model.ManagementData.OfficeList">
+                                <option value="">Selecione</option>
+                            </select>
+                            <span asp-validation-for="ManagementData.Office" class="text-danger"></span>
+                        </div>
+
+                        <!-- Linha de Negócio -->
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="ManagementData.BusinessLine" class="form-label required-label"></label>
+                            <select asp-for="ManagementData.BusinessLine" class="form-select searchable-select" asp-items="Model.ManagementData.BusinessLineList">
+                                <option value="">Selecione</option>
+                            </select>
+                            <span asp-validation-for="ManagementData.BusinessLine" class="text-danger"></span>
+                        </div>
+
+                        <!-- Departamento -->
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="ManagementData.Department" class="form-label required-label"></label>
+                            <select asp-for="ManagementData.Department" class="form-select searchable-select" asp-items="Model.ManagementData.DepartmentList">
+                                <option value="">Selecione</option>
+                            </select>
+                            <span asp-validation-for="ManagementData.Department" class="text-danger"></span>
+                        </div>
+
+                        <!-- Linha de Serviço -->
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="ManagementData.ServiceLine" class="form-label required-label"></label>
+                            <select asp-for="ManagementData.ServiceLine" class="form-select searchable-select" asp-items="Model.ManagementData.ServiceLineList">
+                                <option value="">Selecione</option>
+                            </select>
+                            <span asp-validation-for="ManagementData.ServiceLine" class="text-danger"></span>
+                        </div>
+
+                        <!-- SGO -->
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="ManagementData.SGO" class="form-label required-label"></label>
+                            <select asp-for="ManagementData.SGO" class="form-select searchable-select" asp-items="Model.ManagementData.SGOList">
+                                <option value="">Selecione</option>
+                            </select>
+                            <span asp-validation-for="ManagementData.SGO" class="text-danger"></span>
+                        </div>
+                    </div>
+
+
+                
+            </div>
+
+
+
+                <!-- 🟧 Aba 4: Escopo da Oportunidade -->
+                <div class="tab-pane fade" id="escopo" role="tabpanel">
+                    <div class="row g-3">
+
+
+
+                        <!-- === LISTAS (3 colunas) === -->
+                        <!-- Opportunity Source -->
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Scope.OpportunitySource" class="form-label required-label">Opportunity Source</label>
+                            <select asp-for="Scope.OpportunitySource" class="form-select searchable-select" asp-items="Model.Scope.OpportunitySourceList">
+                                <option value="">Select</option>
+                            </select>
+                            <span asp-validation-for="Scope.OpportunitySource" class="text-danger"></span>
+                        </div>
+
+                        <!-- Opportunity Identifier -->
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Scope.OpportunityIdentifier" class="form-label required-label">Opportunity Identifier</label>
+                            <select asp-for="Scope.OpportunityIdentifier" class="form-select searchable-select" asp-items="Model.Scope.OpportunityIdentifierList">
+                                <option value="">Select</option>
+                            </select>
+                            <span asp-validation-for="Scope.OpportunityIdentifier" class="text-danger"></span>
+                        </div>
+
+                        <!-- MSA Type -->
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Scope.MsaType" class="form-label required-label">MSA Type</label>
+                            <select asp-for="Scope.MsaType" class="form-select">
+                                <option value="">Select</option>
+                                <option value="Parent">Parent</option>
+                                <option value="Child">Child</option>
+                            </select>
+                            <span asp-validation-for="Scope.MsaType" class="text-danger"></span>
+                        </div>
+
+                        <!-- Expected Amount -->
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Scope.ExpectedAmount" class="form-label required-label">Expected Amount</label>
+                            <select asp-for="Scope.ExpectedAmount" class="form-select searchable-select" asp-items="Model.Scope.ExpectedAmountList">
+                                <option value="">Select</option>
+                            </select>
+                            <span asp-validation-for="Scope.ExpectedAmount" class="text-danger"></span>
+                        </div>
+
+                        <!-- Confidentiality (optional) -->
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Scope.Confidentiality" class="form-label">Confidentiality (Optional)</label>
+                            <select asp-for="Scope.Confidentiality" class="form-select searchable-select" asp-items="Model.Scope.ConfidentialityList">
+                                <option value="">Select</option>
+                            </select>
+                            <span asp-validation-for="Scope.Confidentiality" class="text-danger"></span>
+                        </div>
+
+                        <!-- Start Date -->
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Scope.StartDate" class="form-label required-label">Start Date</label>
+                            <input asp-for="Scope.StartDate" type="date" class="form-control" />
+                            <span asp-validation-for="Scope.StartDate" class="text-danger"></span>
+                        </div>
+
+                        <!-- End Date -->
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Scope.EndDate" class="form-label required-label">End Date</label>
+                            <input asp-for="Scope.EndDate" type="date" class="form-control" />
+                            <span asp-validation-for="Scope.EndDate" class="text-danger"></span>
+                        </div>
+
+                        <!-- Category -->
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Scope.Category" class="form-label required-label">Category</label>
+                            <select asp-for="Scope.Category" class="form-select searchable-select" asp-items="Model.Scope.CategoryList">
+                                <option value="">Select</option>
+                            </select>
+                            <span asp-validation-for="Scope.Category" class="text-danger"></span>
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <div class="row">
+
+                        <!-- === PERGUNTAS (1 por linha, texto em português) === -->
+                        <!-- Framework Agreement -->
+                        <div class="col-12 mb-3">
+                            <label class="form-label required-label">É um Framework Agreement (MSA)?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="Scope.IsFrameworkAgreement" value="true" id="msaYes" />
+                                <label class="form-check-label" for="msaYes">Sim</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="Scope.IsFrameworkAgreement" value="false" id="msaNo" />
+                                <label class="form-check-label" for="msaNo">Não</label>
+                            </div>
+                            <span asp-validation-for="Scope.IsFrameworkAgreement" class="text-danger"></span>
+                        </div>
+
+                        <!-- Innovation Service -->
+                        <div class="col-12 mb-3">
+                            <label class="form-label required-label">
+                                O serviço é classificado como Inovação? (e/ou alavanca ou é alavancado em um Ativo)
+                            </label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="Scope.IsInnovationService" value="true" id="innovationYes" />
+                                <label class="form-check-label" for="innovationYes">Sim</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="Scope.IsInnovationService" value="false" id="innovationNo" />
+                                <label class="form-check-label" for="innovationNo">Não</label>
+                            </div>
+                            <span asp-validation-for="Scope.IsInnovationService" class="text-danger"></span>
+                        </div>
+
+                        <!-- Non-Traditional Business Model -->
+                        <div class="col-12 mb-3">
+                            <label class="form-label required-label">Esta oferta pode ser classificada como um Modelo de Negócio Não Tradicional?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="Scope.IsNonTraditionalBusinessModel" value="true" id="nonTraditionalYes" />
+                                <label class="form-check-label" for="nonTraditionalYes">Sim</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="Scope.IsNonTraditionalBusinessModel" value="false" id="nonTraditionalNo" />
+                                <label class="form-check-label" for="nonTraditionalNo">Não</label>
+                            </div>
+                            <span asp-validation-for="Scope.IsNonTraditionalBusinessModel" class="text-danger"></span>
+                        </div>
+
+                        <!-- Will Develop Innovation -->
+                        <div class="col-12 mb-3">
+                            <label class="form-label required-label">Investiremos ou desenvolveremos inovação no engajamento?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="Scope.WillDevelopInnovation" value="true" id="developYes" />
+                                <label class="form-check-label" for="developYes">Sim</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="Scope.WillDevelopInnovation" value="false" id="developNo" />
+                                <label class="form-check-label" for="developNo">Não</label>
+                            </div>
+                            <span asp-validation-for="Scope.WillDevelopInnovation" class="text-danger"></span>
+                        </div>
+
+                        <!-- Related to Alliances -->
+                        <div class="col-12 mb-3">
+                            <label class="form-label required-label">O projeto está de alguma forma relacionado a alianças/práticas técnicas?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="Scope.IsRelatedToAlliances" value="true" id="alliancesYes" />
+                                <label class="form-check-label" for="alliancesYes">Sim</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="Scope.IsRelatedToAlliances" value="false" id="alliancesNo" />
+                                <label class="form-check-label" for="alliancesNo">Não</label>
+                            </div>
+                            <span asp-validation-for="Scope.IsRelatedToAlliances" class="text-danger"></span>
+                        </div>
+
+                        <!-- Operate (optional) -->
+                        <div class="col-12 mb-3">
+                            <label class="form-label">Operate? (Opcional)</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="Scope.IsOperate" value="true" id="operateYes" />
+                                <label class="form-check-label" for="operateYes">Sim</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="Scope.IsOperate" value="false" id="operateNo" />
+                                <label class="form-check-label" for="operateNo">Não</label>
+                            </div>
+                            <span asp-validation-for="Scope.IsOperate" class="text-danger"></span>
+                        </div>
+
+                    </div>
+
+
+
+
+
+                    
+                </div>
+            </div>
+
+            <!-- Botão de envio -->
+            <div class="mt-4 text-end">
+                <button type="submit" class="btn btn-primary px-4">Salvar</button>
+            </div>
+        </form>
+
+
+
+    
+</div>
+ *@
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,573 @@
+@startuml ClientER
+!define PRIMARY_KEY(x) <b><color:#b8860b><&key></color> x</b>
+!define FOREIGN_KEY(x) <color:#aaaaaa><&key></color> x
+!define COLUMN(x) <color:#efefef><&media-record></color> x
+!define TABLE(x) entity x << (T, white) >>
+
+' Configurações de estilo
+skinparam entity {
+    BackgroundColor lightblue
+    BorderColor black
+    FontSize 10
+}
+
+skinparam class {
+    BackgroundColor lightblue
+    BorderColor black
+    FontSize 10
+}
+
+' ===== ENTIDADE PRINCIPAL: CLIENT =====
+' Tabela central do sistema - Armazena dados básicos do cliente
+entity Client << (C, lightgreen) >> {
+    ' ===== CHAVE PRIMÁRIA =====
+    PRIMARY_KEY(OrgID) : int
+    
+    ' ===== DADOS BÁSICOS DO CLIENTE =====
+    COLUMN(OrgName) : string
+    COLUMN(EntityName) : string
+    COLUMN(TaxID) : string
+    COLUMN(DocumentNumber) : string
+    COLUMN(OrgRegNumber) : string
+    COLUMN(MemberFirmClientId) : int
+    COLUMN(PrimaryIndustry) : string
+    
+    ' ===== ENDEREÇO =====
+    COLUMN(Address) : string
+    COLUMN(City) : string
+    COLUMN(State) : string
+    COLUMN(PostalCode) : string
+    
+    ' ===== STATUS E IDENTIFICADORES =====
+    COLUMN(IsActive) : bool
+    COLUMN(DGMFId) : int
+    COLUMN(LocalID) : string
+    COLUMN(GlobalID) : string
+    
+    ' ===== INFORMAÇÕES BÁSICAS (MOVIDAS DO PORTALDATA) =====
+    COLUMN(AbbreviatedNames) : string
+    COLUMN(EntityRole) : string
+    COLUMN(NumberOfEmployees) : int
+    
+    ' ===== INFORMAÇÕES DE CONTROLE (MOVIDAS DO PORTALDATA) =====
+    COLUMN(IsGlobalController) : bool
+    COLUMN(ControllerDescription) : string
+    
+    ' ===== TAXONOMIA (MOVIDA DO PORTALDATA) =====
+    COLUMN(SwiftClientId) : string
+    COLUMN(ParentEntityID) : int
+    COLUMN(ExtendedOwnership) : string
+    
+    ' ===== CLASSIFICAÇÃO E SETOR (MOVIDAS DO PORTALDATA) =====
+    COLUMN(Sector) : string
+    COLUMN(SubSector) : string
+    COLUMN(GupClientGroup) : string
+    COLUMN(ClassificationDescription) : string
+    COLUMN(AccessType) : string
+    COLUMN(AccountType) : string
+    
+    ' ===== COMERCIAL (MOVIDO DO PORTALDATA) =====
+    COLUMN(SellTo) : string
+    
+    ' ===== DADOS ESPECÍFICOS DO PORTAL (MOVIDOS DO PORTALDATA) =====
+    COLUMN(HasHadOtherNamesInLastThreeYears) : bool
+    COLUMN(OtherNamesLastYears) : string
+    COLUMN(IsPubliclyListedOrTraded) : bool
+    COLUMN(PubliclyListedOrTraded) : string
+    COLUMN(EntityDesignation) : string
+    COLUMN(LocalLanguageName) : string
+    COLUMN(OwnershipPercentage) : decimal
+    
+    ' ===== CHAVES ESTRANGEIRAS - CATEGORIZAÇÃO =====
+    FOREIGN_KEY(ClientProgramID) : int
+    FOREIGN_KEY(PrivateClientCategoryID) : int
+    FOREIGN_KEY(CountryID) : int
+    FOREIGN_KEY(OrganizationTypeID) : int
+    FOREIGN_KEY(CategoryID) : int
+    FOREIGN_KEY(DocumentTypeID) : int
+    
+    ' ===== CHAVES ESTRANGEIRAS - DADOS ESPECÍFICOS =====
+    FOREIGN_KEY(BCKId) : int
+}
+
+' ===== ENTIDADE: INTEGRATION CONTROL =====
+' Controle agnóstico de integração - Modelo vertical flexível
+entity IntegrationControl << (I, lightcoral) >> {
+    PRIMARY_KEY(IntegrationControlID) : int
+    
+    ' ===== IDENTIFICAÇÃO DA ENTIDADE =====
+    FOREIGN_KEY(EntityTypeID) : int ' FK para IntegrationEntityType
+    COLUMN(EntityName) : string ' Nome descritivo (ex: "Votorantin")
+    COLUMN(SourceEntityID) : int ' Chave da entidade pai (Client.OrgID, Opportunity.OpportunityID, etc.)
+    
+    ' ===== SEQUÊNCIA E TIPO DE INTEGRAÇÃO =====
+    COLUMN(IntegrationSequence) : int ' Sequência de integração (1, 2, 3...)
+    FOREIGN_KEY(IntegrationTypeID) : int ' FK para IntegrationType (DRMS, DCCS, DESC, etc.)
+    
+    ' ===== CHAVE EXTERNA E EVENTO =====
+    COLUMN(ExternalKey) : string ' Chave no sistema externo (ex: "5400", "XPTO01")
+    FOREIGN_KEY(IntegrationEventID) : int ' FK para IntegrationEvent (Cadastrar, Atualizar, etc.)
+    
+    ' ===== STATUS DE ENVIO =====
+    FOREIGN_KEY(SendStatusID) : int ' FK para IntegrationStatus
+    COLUMN(SendStatusDate) : DateTime
+    COLUMN(SendStatusMessage) : string
+    
+    ' ===== STATUS DE RETORNO =====
+    FOREIGN_KEY(ReturnStatusID) : int ' FK para IntegrationStatus
+    COLUMN(ReturnStatusDate) : DateTime
+    COLUMN(ReturnStatusMessage) : string
+    
+    ' ===== DADOS ADICIONAIS =====
+    COLUMN(AdditionalData) : string ' Dados extras em formato JSON ou texto
+    
+    ' ===== AUDITORIA =====
+    COLUMN(CreatedDate) : DateTime
+    COLUMN(ModifiedDate) : DateTime
+}
+
+' ===== ENTIDADE: INTEGRATION ENTITY TYPE =====
+' Tipos de entidades que podem ter integração
+entity IntegrationEntityType << (T, lightgray) >> {
+    PRIMARY_KEY(EntityTypeID) : int
+    COLUMN(Name) : string ' "Cliente", "Oportunidade", "Dados Portal", "BCK"
+    COLUMN(Code) : string ' "CLIENT", "OPPORTUNITY", "PORTAL_DATA", "BCK"
+    COLUMN(Description) : string
+    COLUMN(TableName) : string ' Nome da tabela relacionada
+    COLUMN(IsActive) : bool
+    COLUMN(CreatedDate) : DateTime
+    COLUMN(ModifiedDate) : DateTime
+}
+
+' ===== ENTIDADE: INTEGRATION TYPE =====
+' Tipos de integração/sistemas
+entity IntegrationType << (T, lightgray) >> {
+    PRIMARY_KEY(IntegrationTypeID) : int
+    COLUMN(Name) : string ' "DRMS", "DCCS", "DESC", "BCK", "LG", "SAP"
+    COLUMN(Code) : string ' "DRMS", "DCCS", "DESC", "BCK", "LG", "SAP"
+    COLUMN(Description) : string
+    COLUMN(Endpoint) : string ' URL ou endpoint da integração
+    COLUMN(IsActive) : bool
+    COLUMN(CreatedDate) : DateTime
+    COLUMN(ModifiedDate) : DateTime
+}
+
+' ===== ENTIDADE: INTEGRATION EVENT =====
+' Eventos de integração
+entity IntegrationEvent << (T, lightgray) >> {
+    PRIMARY_KEY(IntegrationEventID) : int
+    COLUMN(Name) : string ' "Cadastrar", "Atualizar", "Excluir", "Validar"
+    COLUMN(Code) : string ' "CREATE", "UPDATE", "DELETE", "VALIDATE"
+    COLUMN(Description) : string
+    COLUMN(IsActive) : bool
+    COLUMN(CreatedDate) : DateTime
+    COLUMN(ModifiedDate) : DateTime
+}
+
+' ===== ENTIDADE: INTEGRATION STATUS =====
+' Status possíveis de integração
+entity IntegrationStatus << (T, lightgray) >> {
+    PRIMARY_KEY(StatusID) : int
+    COLUMN(Name) : string ' "Accepted", "Conflict", "Not_Accepted", "Pending", "Under_Review"
+    COLUMN(Code) : string ' "ACCEPTED", "CONFLICT", "NOT_ACCEPTED", "PENDING", "UNDER_REVIEW"
+    COLUMN(Description) : string
+    COLUMN(IsSuccess) : bool ' Indica se é um status de sucesso
+    COLUMN(IsActive) : bool
+    COLUMN(CreatedDate) : DateTime
+    COLUMN(ModifiedDate) : DateTime
+}
+
+
+
+' ===== ENTIDADES DE LOCALIZAÇÃO E ORGANIZAÇÃO =====
+
+' Entidade: OrganizationType
+entity OrganizationType << (O, lightgray) >> {
+    PRIMARY_KEY(Id) : int
+    COLUMN(Name) : string
+    COLUMN(Code) : string
+    COLUMN(Description) : string
+    COLUMN(IsActive) : bool
+    COLUMN(CreatedDate) : DateTime
+    COLUMN(ModifiedDate) : DateTime
+}
+
+' Entidade: Localization
+entity Localization << (L, lightgray) >> {
+    PRIMARY_KEY(Id) : int
+    COLUMN(Name) : string
+    COLUMN(IsoCode) : string
+    COLUMN(RegionCode) : string
+    COLUMN(IsActive) : bool
+    COLUMN(CreatedDate) : DateTime
+    COLUMN(ModifiedDate) : DateTime
+}
+
+
+
+' ===== ENTIDADES DE IDENTITY =====
+
+' Entidade: User
+entity User << (U, lightblue) >> {
+    PRIMARY_KEY(UserID) : int
+    COLUMN(UserSmartnetId) : string
+    COLUMN(UserJupiterId) : string
+    COLUMN(Email) : string
+    COLUMN(Name) : string
+    COLUMN(DocumentNumber) : string
+    FOREIGN_KEY(AreaID) : int
+    FOREIGN_KEY(DocumentTypeID) : int
+    COLUMN(Function) : string
+    COLUMN(CreatedAt) : DateTime
+    COLUMN(LastLoginAt) : DateTime
+    COLUMN(IsActive) : bool
+}
+
+' Entidade: Area
+entity Area << (A, lightblue) >> {
+    PRIMARY_KEY(AreaID) : int
+    COLUMN(Name) : string
+    COLUMN(Code) : string
+    COLUMN(Description) : string
+    COLUMN(IsActive) : bool
+    COLUMN(CreatedDate) : DateTime
+    COLUMN(ModifiedDate) : DateTime
+}
+
+' ===== ENTIDADES LEGACY (MANTIDAS PARA COMPATIBILIDADE) =====
+
+
+' Entidade: ContactsTypes
+entity ContactsTypes << (C, lightgray) >> {
+    PRIMARY_KEY(ContactsTypeID) : int
+    COLUMN(Name) : string
+    COLUMN(Code) : string
+    COLUMN(Description) : string
+    COLUMN(IsActive) : bool
+    COLUMN(CreatedDate) : DateTime
+    COLUMN(ModifiedDate) : DateTime
+}
+
+' ===== ENTIDADES DE CATEGORIZAÇÃO =====
+
+' Entidade: Category
+entity Category << (C, lightgray) >> {
+    PRIMARY_KEY(CategoryID) : int
+    COLUMN(Name) : string
+    COLUMN(Code) : string
+    COLUMN(Description) : string
+    COLUMN(IsActive) : bool
+    COLUMN(CreatedDate) : DateTime
+    COLUMN(ModifiedDate) : DateTime
+}
+
+' Entidade: ClientProgram
+entity ClientProgram << (C, lightgray) >> {
+    PRIMARY_KEY(ClientProgramID) : int
+    COLUMN(Name) : string
+    COLUMN(Code) : string
+    COLUMN(Description) : string
+    COLUMN(IsActive) : bool
+    COLUMN(CreatedDate) : DateTime
+    COLUMN(ModifiedDate) : DateTime
+}
+
+' Entidade: PrivateClientCategory
+entity PrivateClientCategory << (C, lightgray) >> {
+    PRIMARY_KEY(PrivateClientCategoryID) : int
+    COLUMN(Name) : string
+    COLUMN(Code) : string
+    COLUMN(Description) : string
+    COLUMN(IsActive) : bool
+    COLUMN(CreatedDate) : DateTime
+    COLUMN(ModifiedDate) : DateTime
+}
+
+' ===== ENTIDADE: PERSON =====
+' Entidade central para dados pessoais - Modelo agnóstico
+entity Person << (P, lightyellow) >> {
+    PRIMARY_KEY(PersonID) : int
+    
+    ' ===== INFORMAÇÕES PESSOAIS =====
+    COLUMN(FirstName) : string
+    COLUMN(MiddleName) : string
+    COLUMN(LastName) : string
+    COLUMN(DocumentNumber) : string
+    FOREIGN_KEY(DocumentTypeID) : int
+    
+    ' ===== STATUS =====
+    COLUMN(IsActive) : bool
+    
+    ' ===== AUDITORIA =====
+    COLUMN(CreatedDate) : DateTime
+    COLUMN(ModifiedDate) : DateTime
+}
+
+' ===== ENTIDADE: BCK =====
+' Background Check - Informações de continuidade do negócio
+entity BCK << (B, lightyellow) >> {
+    PRIMARY_KEY(BCKId) : int
+    
+    ' ===== INFORMAÇÕES DO NEGÓCIO =====
+    COLUMN(Business) : string ' Descrição do negócio
+    FOREIGN_KEY(BusinessID) : int ' FK para BCKTypes (Auditoria/Não Auditoria)
+    
+    ' ===== AUDITORIA =====
+    COLUMN(CreatedDate) : DateTime
+    COLUMN(ModifiedDate) : DateTime
+}
+
+' ===== ENTIDADE: BCK PERSON =====
+' Executivos do cliente que precisam de BCK
+entity BCKPerson << (B, lightcoral) >> {
+    PRIMARY_KEY(BCKPersonID) : int
+    
+    ' ===== IDENTIFICAÇÃO DA PESSOA E CLIENTE =====
+    FOREIGN_KEY(PersonID) : int ' FK para Person (dados pessoais únicos)
+    FOREIGN_KEY(ClientID) : int ' FK para Client (qual empresa)
+    FOREIGN_KEY(BCKPersonnelTypeId) : int ' FK para BCKPersonnelTypes (CEO, CFO, etc.)
+    FOREIGN_KEY(BCKId) : int ' FK para BCK (qual BCK foi realizado)
+    
+    ' ===== INFORMAÇÕES ESPECÍFICAS =====
+    COLUMN(Description) : string ' Descrição do que essa pessoa representa no cliente
+    
+    ' ===== STATUS =====
+    COLUMN(IsActive) : bool
+    
+    ' ===== AUDITORIA =====
+    COLUMN(CreatedDate) : DateTime
+    COLUMN(ModifiedDate) : DateTime
+}
+
+' ===== ENTIDADES DE TIPOS BCK =====
+
+' Entidade: BCKTypes
+entity BCKTypes << (T, lightgray) >> {
+    PRIMARY_KEY(BCKTypeId) : int
+    COLUMN(Name) : string
+    COLUMN(Code) : string
+    COLUMN(Description) : string
+    COLUMN(IsActive) : bool
+    COLUMN(CreatedDate) : DateTime
+    COLUMN(ModifiedDate) : DateTime
+}
+
+
+
+' ===== ENTIDADE: PERSON CONTACTS =====
+' Contatos específicos da pessoa
+entity PersonContacts << (C, lightyellow) >> {
+    PRIMARY_KEY(PersonContactID) : int
+    FOREIGN_KEY(PersonID) : int
+    FOREIGN_KEY(ContactsTypeID) : int
+    
+    ' ===== INFORMAÇÕES DE CONTATO =====
+    COLUMN(ContactValue) : string
+    COLUMN(Description) : string
+    
+    ' ===== STATUS =====
+    COLUMN(IsActive) : bool
+    
+    ' ===== AUDITORIA =====
+    COLUMN(CreatedDate) : DateTime
+    COLUMN(ModifiedDate) : DateTime
+}
+
+' Entidade: BCKPersonnelTypes
+' Valores possíveis para Name: "Presidente do Conselho de Administração", "Conselheiro do Conselho de Administração", "Presidente do Conselho Fiscal", "Administrador do Conselho Fiscal", "Presidente do Comitê de Auditoria", "Conselheiro do Comitê de Auditoria"
+' Valores possíveis para Code: "PRES_CONS_ADM", "CONS_CONS_ADM", "PRES_CONS_FISCAL", "ADM_CONS_FISCAL", "PRES_COM_AUD", "CONS_COM_AUD"
+entity BCKPersonnelTypes << (T, lightgray) >> {
+    PRIMARY_KEY(BCKPersonnelTypeId) : int
+    COLUMN(Name) : string
+    COLUMN(Code) : string
+    COLUMN(Description) : string
+    COLUMN(IsActive) : bool
+    COLUMN(CreatedDate) : DateTime
+    COLUMN(ModifiedDate) : DateTime
+}
+
+' ===== ENTIDADE: DOCUMENTS TYPE =====
+' Tipos de documentos de identificação (Contexto Identity)
+entity DocumentsType << (T, lightblue) >> {
+    PRIMARY_KEY(DocumentTypeID) : int
+    COLUMN(Name) : string ' "CPF", "CNPJ", "NIF"
+    COLUMN(Code) : string ' "CPF", "CNPJ", "NIF"
+    COLUMN(Description) : string
+    COLUMN(IsActive) : bool
+    COLUMN(CreatedDate) : DateTime
+    COLUMN(ModifiedDate) : DateTime
+}
+
+' ===== ENTIDADE: RESPONSIBILITY TYPE =====
+' Tipos de responsabilidade do pessoal interno da Deloitte
+entity ResponsibilityType << (T, lightgray) >> {
+    PRIMARY_KEY(ResponsibilityTypeID) : int
+    COLUMN(Name) : string
+    COLUMN(Code) : string
+    COLUMN(Description) : string
+    COLUMN(IsActive) : bool
+    COLUMN(CreatedDate) : DateTime
+    COLUMN(ModifiedDate) : DateTime
+}
+
+' ===== ENTIDADE: CLIENT RESPONSIBLE PERSONNEL =====
+' Pessoal interno da Deloitte responsável pelo cliente - Aprovadores internos
+entity ClientResponsiblePersonnel << (K, lightcyan) >> {
+    PRIMARY_KEY(ClientResponsiblePersonnelID) : int
+    FOREIGN_KEY(ClientID) : int
+    FOREIGN_KEY(UserID) : int
+    FOREIGN_KEY(ResponsibilityTypeID) : int
+    
+    ' ===== STATUS =====
+    COLUMN(IsActive) : bool
+    
+    ' ===== AUDITORIA =====
+    COLUMN(CreatedDate) : DateTime
+    COLUMN(ModifiedDate) : DateTime
+}
+
+' ===== ENTIDADE: CLIENT RESPONSIBLE PERSONNEL CONTACTS =====
+' Contatos específicos do pessoal responsável pelo cliente
+entity ClientResponsiblePersonnelContacts << (C, lightcyan) >> {
+    PRIMARY_KEY(ClientResponsiblePersonnelContactID) : int
+    FOREIGN_KEY(ClientResponsiblePersonnelID) : int
+    FOREIGN_KEY(ContactsTypeID) : int
+    
+    ' ===== INFORMAÇÕES DE CONTATO =====
+    COLUMN(ContactValue) : string
+    COLUMN(Description) : string
+    
+    ' ===== STATUS =====
+    COLUMN(IsActive) : bool
+    
+    ' ===== AUDITORIA =====
+    COLUMN(CreatedDate) : DateTime
+    COLUMN(ModifiedDate) : DateTime
+}
+
+' ===== ENTIDADE: OPPORTUNITY =====
+' Oportunidades de negócio do cliente
+entity Opportunity << (O, lightyellow) >> {
+    PRIMARY_KEY(OpportunityID) : int
+    FOREIGN_KEY(ClientID) : int
+    
+    ' ===== INFORMAÇÕES BÁSICAS =====
+    COLUMN(OpportunityName) : string
+    COLUMN(Description) : string
+    COLUMN(Value) : decimal
+    COLUMN(Currency) : string
+    
+    ' ===== DATAS =====
+    COLUMN(StartDate) : DateTime
+    COLUMN(EndDate) : DateTime
+    COLUMN(ExpectedCloseDate) : DateTime
+    
+    ' ===== STATUS =====
+    COLUMN(Status) : string
+    COLUMN(Probability) : decimal
+    
+    ' ===== AUDITORIA =====
+    COLUMN(CreatedDate) : DateTime
+    COLUMN(ModifiedDate) : DateTime
+}
+
+
+
+' ===== RELACIONAMENTOS PRINCIPAIS =====
+
+' ===== CLIENT - ENTIDADE CENTRAL =====
+' Client é a tabela principal que centraliza todos os dados do cliente
+Client }o--|| Category : "N:1"
+Client }o--|| ClientProgram : "N:1"
+Client }o--|| PrivateClientCategory : "N:1"
+Client }o--|| Localization : "N:1"
+Client }o--|| OrganizationType : "N:1"
+Client }o--|| DocumentsType : "N:1 (Cross-context)"
+
+Client ||--o{ Opportunity : "1:N"
+Client }o--|| BCK : "N:1"
+
+' ===== RELACIONAMENTOS DE INTEGRAÇÃO =====
+' IntegrationControl se relaciona com todas as entidades de forma agnóstica
+IntegrationControl }o--|| IntegrationEntityType : "N:1"
+IntegrationControl }o--|| IntegrationType : "N:1"
+IntegrationControl }o--|| IntegrationEvent : "N:1"
+IntegrationControl }o--|| IntegrationStatus : "N:1 (ReturnStatus)"
+IntegrationControl }o--|| IntegrationStatus : "N:1 (SendStatus)"
+
+' ===== RELACIONAMENTOS DE IDENTITY =====
+' Usuários internos da Deloitte organizados por área
+User }o--|| Area : "N:1"
+User }o--|| DocumentsType : "N:1"
+
+' ===== RELACIONAMENTOS BCK =====
+' BCK (Background Check) com modelo agnóstico
+Person }o--|| DocumentsType : "N:1 (Cross-context)"
+Person ||--o{ BCKPerson : "1:N"
+Person ||--o{ PersonContacts : "1:N"
+BCKPerson }o--|| BCKPersonnelTypes : "N:1"
+BCKPerson }o--|| BCK : "N:1"
+BCK }o--|| BCKTypes : "N:1"
+
+' ===== RELACIONAMENTOS CLIENT RESPONSIBLE PERSONNEL =====
+' Pessoal responsável pelo cliente com usuários
+ClientResponsiblePersonnel }o--|| User : "N:1"
+ClientResponsiblePersonnel }o--|| ResponsibilityType : "N:1"
+ClientResponsiblePersonnel ||--o{ ClientResponsiblePersonnelContacts : "1:N"
+
+' ===== RELACIONAMENTOS DE CONTATOS =====
+' Contatos específicos do pessoal
+ClientResponsiblePersonnelContacts }o--|| ContactsTypes : "N:1"
+PersonContacts }o--|| ContactsTypes : "N:1"
+
+
+
+' ===== NOTAS EXPLICATIVAS =====
+
+note top of Client : **ENTIDADE PRINCIPAL**\nTabela Client.Client centraliza:\n• Dados básicos do cliente\n• Informações de negócio (setor, classificação)\n• Dados comerciais e de controle\n• Dados específicos do portal DRMS\n• Relacionamentos com todas as entidades
+
+note right of Person : **PESSOAS EXTERNAS**\nEntidade central de dados pessoais:\n• Dados pessoais reutilizáveis\n• Uma pessoa pode ter múltiplos cargos\n• Contatos centralizados
+
+note right of BCK : **BACKGROUND CHECK**\nInformações de continuidade do negócio:\n• Descrição do negócio\n• Tipo (Auditoria/Não Auditoria)\n• Referenciado por BCKPerson
+
+note top of IntegrationControl : **CONTROLE AGNÓSTICO DE INTEGRAÇÃO**\nModelo vertical flexível:\n• Controla status de qualquer entidade\n• Sequência de integração configurável\n• Múltiplos sistemas (DRMS, DCCS, DESC, etc.)\n• Eventos específicos (Cadastrar, Atualizar)\n• Status de envio e retorno separados\n• Dados adicionais em formato flexível
+
+note right of IntegrationEntityType : **TIPOS DE ENTIDADE**\nEntidades que podem ter integração:\n• Cliente\n• Oportunidade\n• Dados Portal\n• BCK\n• Qualquer nova entidade futura
+
+note right of IntegrationType : **TIPOS DE INTEGRAÇÃO**\nSistemas de integração:\n• DRMS\n• DCCS\n• DESC\n• BCK\n• LG\n• SAP (ENGAGEMENT)\n• Novos sistemas facilmente adicionados
+
+note right of IntegrationEvent : **EVENTOS DE INTEGRAÇÃO**\nAções específicas:\n• Cadastrar\n• Atualizar\n• Excluir\n• Validar\n• Outros eventos customizados
+
+note right of IntegrationStatus : **STATUS DE INTEGRAÇÃO**\nStatus possíveis:\n• Accepted\n• Conflict\n• Not_Accepted\n• Pending\n• Under_Review\n• Configurável por sistema
+
+note bottom of User : **USUÁRIOS INTERNOS**\nSistema de Identity:\n• Usuários Smartnet/Jupiter\n• Organização por área\n• Função/cargo como campo string\n• Referenciados no ClientResponsiblePersonnel\n• Assumem papéis (LCSP, Partner, etc.)
+
+
+
+note bottom of ClientResponsiblePersonnel : **APROVADORES INTERNOS DA DELOITTE**\nPessoal interno responsável pelo cliente:\n• Referência direta aos User\n• Tipo de responsabilidade via ResponsibilityType\n• Múltiplas responsabilidades por cliente\n• Função/cargo vem do User\n• Dados pessoais vêm do User\n• Contatos específicos por cliente
+
+note bottom of BCKPerson : **EXECUTIVOS EXTERNOS DO CLIENTE**\nExecutivos externos que precisam de BCK:\n• CEO, CFO, CIO, COO\n• Sócio, Administrador, Presidente\n• Conselheiro do Conselho\n• Dados pessoais reutilizáveis\n• Status controlado por IntegrationControl
+
+note bottom of OrganizationType : **TIPOS DE ORGANIZAÇÃO**\nCategorização legal:\n• LTDA, SA, MEI, EI\n• COOP, ASSOC, FUND\n• Outros tipos\n• Controle ativo/inativo
+
+note bottom of ClientResponsiblePersonnelContacts : **CONTATOS DO PESSOAL RESPONSÁVEL**\nContatos específicos:\n• Referência à tabela Contacts\n• Por usuário e cliente\n• Tipos padronizados\n• Status ativo/inativo
+
+note bottom of PersonContacts : **CONTATOS DE PESSOAS**\nContatos específicos:\n• Referência à tabela Contacts\n• Por pessoa\n• Tipos padronizados\n• Status ativo/inativo
+
+note bottom of Opportunity : **OPORTUNIDADES**\nOportunidades de negócio:\n• Valor, probabilidade\n• Datas de início/fim
+
+note bottom of ContactsTypes : **TIPOS DE CONTATO**\nTipos padronizados:\n• Website\n• Telefone\n• WhatsApp\n• Email\n• LinkedIn\n• Controle ativo/inativo
+
+note bottom of DocumentsType : **TIPOS DE DOCUMENTO (IDENTITY)**\nTipos de identificação:\n• CPF (Brasil)\n• CNPJ (Brasil)\n• NIF (Cadastro Internacional)\n• Usado por User, Person e ClientInfo
+
+
+
+note bottom of BCKPersonnelTypes : **TIPOS DE PESSOAL BCK**\nExecutivos que precisam de Background Check:\n• Presidente do Conselho de Administração\n• Conselheiro do Conselho de Administração\n• Presidente do Conselho Fiscal\n• Administrador do Conselho Fiscal\n• Presidente do Comitê de Auditoria\n• Conselheiro do Comitê de Auditoria
+
+note bottom of ResponsibilityType : **TIPOS DE RESPONSABILIDADE**\nPapéis internos da Deloitte:\n• Executive, LCSP, Client Leader\n• Client Risk, Company Ownership 1,2,3\n• First Check, Partner, Reviewing Partner\n• Risk G or M - BRL, Risk M - BL, Risk M - CRO\n• Flexível para adicionar novos tipos
+
+note bottom of Localization : **LOCALIZAÇÃO**\nPaíses e regiões:\n• América do Sul\n• América do Norte\n• Europa, Ásia\n• Códigos ISO
+
+note top of Client : **SEPARAÇÃO CONCEITUAL NA INTERFACE**\nNa tela do cliente:\n• **Aba "Executivos"**: BCKPerson (pessoas externas do cliente)\n• **Aba "Aprovadores"**: ClientResponsiblePersonnel (pessoas internas da Deloitte)\n• Ambos alimentados pela mesma entidade User (pessoas internas)\n• Distinção visual para facilitar o uso
+
+@enduml 

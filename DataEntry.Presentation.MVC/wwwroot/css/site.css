@@ -1,0 +1,775 @@
+﻿/* Fonte Deloitte */
+@import url('/fonts/montserrat/montserrat.css');
+
+body, button, input, select, textarea {
+    font-family: 'Montserrat', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Tamanho da fonte */
+html {
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+/* Foco verde Deloitte nos inputs e botões */
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem rgba(134, 188, 37, 0.5); /* verde com transparência */
+}
+
+/* Layout base */
+html {
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    margin-bottom: 60px;
+    background-color: #F2F2F2; /* fundo cinza claro Deloitte */
+    color: #333333;
+}
+/* básico de navbar (tema Deloitte) */
+.navbar-custom {
+    background-color: #000 !important;
+    color: #fff;
+    flex-wrap: nowrap; /* evita quebra de linha em telas maiores */
+}
+
+    /* Link e dropdown no navbar */
+    .navbar-custom .nav-link,
+    .navbar-custom .navbar-brand,
+    .navbar-custom .dropdown-toggle {
+        color: #fff !important;
+    }
+
+        .navbar-custom .nav-link:hover,
+        .navbar-custom .dropdown-item:hover {
+            color: #86BC25 !important;
+        }
+
+    /* Toggler icon cor clara */
+    .navbar-custom .navbar-toggler-icon {
+        filter: invert(1) brightness(1.5); /* inverte para branco se estiver escuro, ajustar se necessário */
+    }
+
+/* Notificações badge etc */
+.notification-badge {
+    position: absolute;
+    top: -0.4rem;
+    right: -0.5rem;
+    font-size: 0.65rem;
+    padding: 0.25em 0.45em;
+    background-color: #86BC25 !important;
+    color: white;
+}
+
+/* Responsividade para telas pequenas */
+@media (max-width: 575.98px) {
+
+    .navbar-custom {
+        flex-wrap: wrap; /* permite que logo/nome + toggle fiquem em linhas separadas se necessário */
+    }
+
+    .navbar-nav.me-auto {
+        /* Menus principais empilham */
+        width: 100%;
+    }
+
+    .navbar-nav.ms-auto {
+        /* Itens da direita empilham ou ficam abaixo também */
+        width: 100%;
+        margin-top: 0.5rem;
+    }
+
+    /* Garantir que collapse ocupe largura total */
+    .collapse.navbar-collapse {
+        width: 100%;
+    }
+
+    /* Ajustes de margem/padding para não cortar */
+    .navbar-nav .nav-item {
+        width: 100%;
+    }
+
+    .navbar-nav .nav-link {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+}
+
+
+/* Badges */
+.badge.bg-danger {
+    background-color: #86BC25 !important; /* verde Deloitte */
+    color: white !important;
+}
+
+.badge.rounded-pill {
+    border-radius: 9999px !important;
+}
+
+/* Container seleção de idioma */
+#languageSelector {
+    position: absolute;
+    right: 1rem;
+    bottom: 0.3rem;
+    z-index: 1050;
+}
+
+    #languageSelector form {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    #languageSelector button {
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        padding: 0;
+    }
+
+    #languageSelector img {
+        width: 24px;
+        height: 16px;
+        object-fit: cover;
+        border: 1px solid transparent;
+        border-radius: 3px;
+        transition: border-color 0.3s;
+    }
+
+    #languageSelector button.selected img {
+        border-color: #86BC25; /* verde Deloitte */
+    }
+
+/* Notification badge */
+.notification-badge {
+    position: absolute;
+    top: -0.4rem !important;
+    right: -0.5rem !important;
+    font-size: 0.65rem;
+    padding: 0.25em 0.45em;
+    line-height: 1;
+    z-index: 10;
+}
+
+/* Logos */
+.logo-deloitte {
+    width: 182px;
+    height: 34px;
+    display: inline-block;
+    background-image: url(../img/BR-logo-sprite.png);
+    background-position: -4px -1px;
+    background-repeat: no-repeat;
+    margin-left: 10px;
+    padding-right: 200px;
+    zoom: 50%;
+}
+
+.logo-deloitte-minus {
+    width: 60px;
+    height: 60px;
+    margin-left: -14px;
+    display: inline-block;
+    background-image: url(../img/BR-logo-sprite-minus.png);
+    background-repeat: no-repeat;
+}
+
+/* Select customizado */
+.custom-select-wrapper {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+}
+
+.custom-select-input {
+    width: 100%;
+    padding: 0.375rem 0.75rem;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #212529;
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    box-shadow: inset 0 0 0 transparent;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+    .custom-select-input:focus {
+        color: #212529;
+        background-color: #fff;
+        border-color: #86BC25; /* verde Deloitte */
+        outline: 0;
+        box-shadow: 0 0 0 0.25rem rgba(134, 188, 37, 0.25); /* sombra verde */
+    }
+
+.custom-select-options {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: 12rem;
+    overflow-y: auto;
+    border: 1px solid #ced4da;
+    border-top: none;
+    border-radius: 0 0 0.375rem 0.375rem;
+    background-color: #fff;
+    z-index: 1050;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    display: none;
+}
+
+    .custom-select-options div {
+        padding: 0.375rem 0.75rem;
+        cursor: pointer;
+    }
+
+        .custom-select-options div:hover {
+            background-color: #e9ecef;
+        }
+
+
+
+/* ======= Deloitte Theme Bootstrap Overrides ======= */
+
+/* Fonte Deloitte */
+body, button, input, select, textarea {
+    font-family: 'Montserrat', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Backgrounds */
+body {
+    background-color: #F2F2F2;
+    color: #333333;
+}
+
+/* Primary buttons */
+.btn-primary {
+    background-color: #86BC25;
+    border-color: #86BC25;
+    color: #fff;
+}
+
+    .btn-primary:hover,
+    .btn-primary:focus {
+        background-color: #74a51f;
+        border-color: #6b981c;
+    }
+
+/* Botão outline-secondary padrão */
+.btn-outline-secondary {
+    color: #6c757d; /* cor padrão cinza do bootstrap */
+    border-color: #6c757d;
+    background-color: transparent;
+    transition: all 0.3s ease;
+}
+
+    /* Hover / Focus / Active */
+    .btn-outline-secondary:hover,
+    .btn-outline-secondary:focus,
+    .btn-outline-secondary:active,
+    .btn-outline-secondary.active {
+        color: #fff; /* texto branco */
+        background-color: #86BC25; /* verde Deloitte */
+        border-color: #86BC25;
+        box-shadow: none;
+    }
+
+/* Navbar */
+.navbar {
+    background-color: #000000 !important;
+}
+
+.navbar-brand,
+.navbar-nav .nav-link {
+    color: #FFFFFF !important;
+}
+
+    .navbar-nav .nav-link:hover {
+        color: #86BC25 !important;
+    }
+
+/* Accordion */
+
+.accordion-button {
+    background-color: #ffffff;
+    color: #333333;
+    border: 1px solid #dcdcdc;
+}
+
+    .accordion-button:not(.collapsed) {
+        background-color: #86BC25;
+        color: #fff;
+        border-color: #74a51f;
+        box-shadow: none;
+    }
+
+    .accordion-button:hover {
+        background-color: #74a51f;
+        color: #fff;
+    }
+
+/* Accordion body */
+.accordion-body {
+    background-color: #F9F9F9;
+    color: #333333;
+}
+
+/* Headings */
+h1, h2, h3, h4, h5, h6 {
+    color: #000000;
+}
+
+/* Cards */
+.card {
+    border: 1px solid #dcdcdc;
+    background-color: #ffffff;
+}
+
+/* Links */
+a {
+    color: #86BC25;
+}
+
+    a:hover {
+        color: #6b981c;
+    }
+
+/* ======= SweetAlert2 Custom Theme ======= */
+
+.swal2-popup {
+    font-size: 1rem;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #333333;
+    font-family: 'Montserrat', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.swal2-title {
+    color: #000000;
+    font-weight: 600;
+}
+
+.swal2-confirm {
+    background-color: #86BC25 !important;
+    color: #fff !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0.5rem 1.5rem;
+}
+
+    .swal2-confirm:hover {
+        background-color: #74a51f !important;
+    }
+
+/* Optional: Cancel button style if using Swal.fire with showCancelButton */
+.swal2-cancel {
+    background-color: #6c757d !important;
+    color: #fff !important;
+}
+
+/* Animation (optional) */
+.swal2-show {
+    animation: swal-fadein 0.3s ease-out;
+}
+
+@keyframes swal-fadein {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+
+/* Espaçamento vertical entre campos de formulário */
+.form-group,
+.form-floating,
+.form-check {
+    margin-bottom: 0.5rem; /* espaçamento padrão de 16px */
+}
+
+/* Se estiver usando labels */
+label {
+    display: inline-block;
+    margin-bottom: 0.25rem; /* espaçamento entre label e campo */
+}
+
+/* Inputs, selects, textareas */
+input.form-control,
+select.form-control,
+textarea.form-control,
+.custom-select-input {
+    margin-bottom: 0.25rem; /* espaçamento extra se precisar */
+}
+
+/* Se quiser um espaçamento maior entre grupos de campos */
+.form-row + .form-row,
+.form-group + .form-group {
+    margin-top: 0.5rem;
+}
+
+
+
+
+/* Placeholder com estilo Deloitte */
+.placeholder-field {
+    background-color: #f9f9f9;
+    border: 1px dashed #86BC25; /* verde Deloitte */
+}
+
+.placeholder-label::after {
+    content: " (smartnet todo)";
+    color: #999;
+    font-size: 0.9em;
+}
+
+/* Wizard steps */
+.wizard-steps {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 0.25rem;
+    list-style: none;
+    padding-left: 0;
+}
+
+    .wizard-steps li {
+        flex: 1;
+        text-align: center;
+        padding: 0.5rem 0;
+        border-bottom: 3px solid #dee2e6;
+        position: relative;
+        color: #6c757d; /* cinza bootstrap */
+        font-weight: 500;
+        cursor: pointer;
+        transition: color 0.3s, border-color 0.3s;
+        font-family: 'Montserrat', sans-serif;
+    }
+
+        .wizard-steps li.active {
+            color: #86BC25; /* verde Deloitte */
+            border-color: #86BC25;
+            font-weight: 600;
+            cursor: default;
+        }
+
+        .wizard-steps li.completed {
+            color: #4CAF50; /* verde mais forte, pode deixar #26890D ou Deloitte */
+            border-color: #4CAF50;
+        }
+
+            .wizard-steps li.completed::after {
+                content: "✔";
+                color: #86BC25;
+                position: absolute;
+                right: 3px;
+                top: 50%;
+                transform: translateY(-50%);
+                font-size: 1.1rem;
+            }
+
+
+/* Step content */
+.step-content {
+    display: none;
+    border: 1px solid #dee2e6;
+    border-radius: 0.25rem;
+    padding: 1.5rem;
+    background: #f8f9fa;
+    font-family: 'Montserrat', sans-serif;
+}
+
+    .step-content.active {
+        display: block;
+    }
+
+/* Status bar container */
+.statusbar-container {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    margin: 40px 0;
+    padding: 0;
+    width: 100%;
+}
+
+    /* Linha base da status bar */
+    .statusbar-container::before {
+        content: '';
+        position: absolute;
+        top: 9px;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background-color: #ccc;
+        z-index: 0;
+    }
+
+/* Cada statusbar */
+.statusbar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    position: relative;
+    z-index: 1;
+}
+
+    .statusbar .circle {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 3px solid #ccc;
+        background-color: #ccc;
+        transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    /* Label do status */
+    .statusbar .label {
+        margin-top: 8px;
+        font-size: 14px;
+        text-align: center;
+        color: #444;
+        font-family: 'Montserrat', sans-serif;
+    }
+
+    /* Status completed: verde Deloitte */
+    .statusbar.completed .circle {
+        background-color: #86BC25; /* verde Deloitte */
+        border-color: #86BC25;
+    }
+
+    /* Status atual */
+    .statusbar.current .circle {
+        width: 20px;
+        height: 20px;
+        border: 3px solid #999;
+        background-color: white;
+        border-radius: 50%;
+        position: relative;
+        z-index: 2;
+    }
+
+        /* Animação pulse para status atual */
+        .statusbar.current .circle::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100%;
+            height: 100%;
+            border: 3px solid #999;
+            border-radius: 50%;
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 0.6;
+            animation: pulse 1.8s ease-out infinite;
+            z-index: 1;
+        }
+
+    /* Status pendente - usar um tom Deloitte vermelho (exemplo) */
+    .statusbar.pending .circle {
+    }
+
+    /* Label do status atual fica oculta */
+    .statusbar.current .label {
+        
+    }
+
+    .statusbar.completed .label {
+        visibility: hidden;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        position: relative;
+    }
+
+    /* Mostra a label ao passar o mouse */
+    .statusbar.completed:hover .label {
+        visibility: visible;
+        opacity: 1;
+    }
+
+        .statusbar.completed:hover .label::after {
+            content: " ✓"; /* não é emoji! */
+            margin-left: 4px;
+            color: green;
+            font-weight: bold;
+        }
+
+
+/* Animação pulse */
+@keyframes pulse {
+    0% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0.6;
+    }
+
+    70% {
+        transform: translate(-50%, -50%) scale(1.8);
+        opacity: 0;
+    }
+
+    100% {
+        transform: translate(-50%, -50%) scale(1.8);
+        opacity: 0;
+    }
+}
+
+
+input[type="checkbox"]:checked {
+    accent-color: #86BC25;
+}
+
+
+/* Cor do ícone animado do SweetAlert2 verde Deloitte */
+.swal2-icon.swal2-success {
+    border-color: #86BC25 !important;
+    color: #86BC25 !important;
+}
+
+    /* Para o círculo animado dentro do ícone */
+    .swal2-icon.swal2-success::before,
+    .swal2-icon.swal2-success::after {
+        border-color: #86BC25 !important;
+    }
+
+
+
+/* Esconde o checkbox original */
+input[type="checkbox"] {
+    position: relative;
+    width: 20px;
+    height: 20px;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    border: 2px solid #86BC25;
+    border-radius: 4px;
+    outline: none;
+    cursor: pointer;
+    transition: background-color 0.3s, border-color 0.3s;
+}
+
+    /* Estilo do checkbox marcado */
+    input[type="checkbox"]:checked {
+        background-color: #86BC25;
+        border-color: #86BC25;
+    }
+
+
+
+
+
+/* Dropdown notificações */
+.notification-item {
+    white-space: normal; /* para quebrar texto */
+}
+
+.notification-subject {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#notificationsList {
+    max-height: 400px; /* para não crescer demais */
+    overflow-y: auto;
+    min-width: 280px;
+}
+
+/* Hover deixa mais claro que é clicável */
+.notification-item:hover {
+    background-color: rgba(134, 188, 37, 0.1); /* verde Deloitte leve */
+}
+
+
+.swal-custom-font {
+    font-size: 14px !important; /* ou menor, como 12px */
+}
+
+
+
+
+/*.accordion-button {
+    pointer-events: none;
+}*/
+
+.required-label::after {
+    content: " *";
+    color: red;
+    margin-left: 4px;
+}
+
+
+
+
+
+.back-global {
+    position: fixed;
+    top: 50%;
+    left: -87px; /* Escondido parcialmente */
+    transform: translateY(-50%);
+    background-color: #86BC25; /* Verde correto */
+    color: white;
+    padding: 10px;
+    text-decoration: none;
+    font-weight: bold;
+    border-radius: 0 5px 5px 0;
+    box-shadow: 2px 2px 6px rgba(0,0,0,0.3);
+    transition: left 0.3s ease;
+    z-index: 1000;
+    width: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+}
+
+    .back-global:hover {
+        color:white;
+        left: 0; /* Mostra o botão completo */
+    }
+
+    .back-global .texto {
+        margin-left: 10px;
+        white-space: nowrap;
+    }
+
+    .back-global .seta {
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .back-global.hidden {
+        display: none;
+    }
+
+
+
+
+.profile-badge {
+    font-size: 0.6rem;
+    padding: 2px 6px;
+    border-radius: 10px;
+    z-index: 10;
+    white-space: nowrap;
+}
+
+.bottom-nudge {
+    top: 1.2rem; /* mantém o badge abaixo do e-mail */
+}
+
+.user-info-block {
+    transform: translateY(-4px); /* levanta todo o bloco (email + badge) */
+}
+
+
+
+

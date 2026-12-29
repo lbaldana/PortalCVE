@@ -1,0 +1,116 @@
+﻿@model OpportunityDESCQuestionaryViewModel
+@using DataEntry.Shared
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResources> Localizer
+
+<div class="modal fade" id="descQuestionaryModal" tabindex="-1" aria-labelledby="descQuestionaryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="descQuestionaryModalLabel">DESC/SRM</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+
+            <form id="descQuestionaryForm" asp-action="SaveSRMid" asp-controller="OpportunityDashboard" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="modal-body">
+
+
+                    <div class="row g-3">
+
+                        @Html.Hidden("modalHiddenRowId")
+                        <div class="mb-3">
+                            <label class="form-label">É requerido a aprovação via SRM para essa oportunidade?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" id="HasSrmApprovalYes"
+                                       name="HasSrmApproval" value="true"
+                                       @(Model.HasSrmApproval == true ? "checked" : "") />
+                                <label class="form-check-label" for="HasSrmApprovalYes">Sim</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" id="HasSrmApprovalNo"
+                                       name="HasSrmApproval" value="false"
+                                       @(Model.HasSrmApproval == false ? "checked" : "") />
+                                <label class="form-check-label" for="HasSrmApprovalNo">Não</label>
+                            </div>
+                            <span asp-validation-for="HasSrmApproval" class="text-danger"></span>
+                        </div>
+
+                        <!-- If YES: SRM ID field -->
+                        <div id="srmIdSection" class="mb-3" style="display:none;">
+                            <label asp-for="SrmId" class="control-label required-label"></label>
+                            <div class="input-group">
+                                <input asp-for="SrmId" class="form-control srmid" />
+                               
+                            </div>
+                            <span asp-validation-for="SrmId" class="text-danger"></span>
+                            <div id="srmValidationMsg" class="form-text"></div>
+                            <small class="required-label"> @Localizer["RequiredField"]</small>
+
+                            <br />
+                            <br />
+                            Caso ainda não tenha o SRM clique no link abaixo para realizar a criação:
+                            <a href="https://deloitte.lightning.force.com/lightning/n/SRM_Home" target="_blank">https://deloitte.lightning.force.com/lightning/n/SRM_Home</a>
+                        </div>
+
+                        <!-- If NO: offer start SRM -->
+                        <div id="startSrmSection" class="mb-3" style="display:none;">
+                            
+                               
+                                <label class="form-label" for="WantsToStartSrm">
+                                Ao selecionar a opção “Não”, você confirma não é necessária a aprovação do RP/LCSP via SRM para essa oportunidade.
+                            </label>
+                           
+
+                            </div>
+
+
+                        <script>
+                            // Toggle sections based on SRM approval selection
+                            function toggleSrmSections() {
+                                const hasSrmYes = document.getElementById('HasSrmApprovalYes').checked;
+                                const srmIdSection = document.getElementById('srmIdSection');
+                                const startSrmSection = document.getElementById('startSrmSection');
+
+                                if (hasSrmYes) {
+                                    $('#SrmId').val('');
+                                    srmIdSection.style.display = '';
+                                    startSrmSection.style.display = 'none';
+                                } else if (document.getElementById('HasSrmApprovalNo').checked) {
+                                    $('#SrmId').val('NO');
+                                    srmIdSection.style.display = 'none';
+                                    startSrmSection.style.display = '';
+                                } else {
+                                    srmIdSection.style.display = 'none';
+                                    startSrmSection.style.display = 'none';
+                                }
+                            }
+
+                            document.getElementById('HasSrmApprovalYes').addEventListener('change', toggleSrmSections);
+                            document.getElementById('HasSrmApprovalNo').addEventListener('change', toggleSrmSections);
+                            document.addEventListener('DOMContentLoaded', toggleSrmSections);
+
+                          
+                        </script>
+
+                  
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    
+
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Fechar</button>
+                    <button type="submit" class="btn btn-outline-secondary" data-bs-dismiss="modal">Salvar</button>
+                    
+                </div>
+
+               
+
+            </form>
+
+        </div>
+    </div>
+</div>

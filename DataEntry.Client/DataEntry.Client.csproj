@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="16.3.0" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.14.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DataEntry.Audit\DataEntry.Audit.csproj" />
+    <ProjectReference Include="..\DataEntry.Identity\DataEntry.Identity.csproj" />
+    <ProjectReference Include="..\DataEntry.Integration\DataEntry.Integration.csproj" />
+    <ProjectReference Include="..\DataEntry.Shared\DataEntry.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

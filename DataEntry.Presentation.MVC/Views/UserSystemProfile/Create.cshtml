@@ -1,0 +1,172 @@
+﻿@model DataEntry.Presentation.MVC.ViewModels.UserSystemProfileViewModel
+@using DataEntry.Shared
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResources> Localizer
+@{
+    ViewData["Title"] = "Criar Associação Usuário x Perfis";
+}
+
+<h1>Criar Associação Usuário x Perfis</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="form-group">
+                <label for="userSearch">Usuário</label>
+                <div class="input-group">
+                    <input type="text" id="userSearch" class="form-control" placeholder="Digite o email" autocomplete="off" />
+                    <div class="input-group-append">
+                        <button type="button" id="btnChangeUser" class="btn btn-outline-secondary" style="display:none;">Alterar Usuário</button>
+                    </div>
+                </div>
+                @Html.Hidden("UserId", "")
+                <span asp-validation-for="UserId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label>Perfis</label>
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>@Localizer["Select"]</th>
+                            <th>Nome do Perfil</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var perfil in ViewBag.SystemProfiles as List<DataEntry.Presentation.MVC.ViewModels.SystemProfileViewModel>)
+                        {
+                            <tr>
+                                <td>
+                                    <input type="checkbox" name="SystemProfileIds" value="@perfil.Id" class="profile-checkbox form-check-input" />
+                                </td>
+                                <td>@perfil.Name</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Voltar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/jquery-ui/1.13.2/jquery-ui.min.js"></script>
+    <link href="~/css/jquery-ui/1.13.2/themes/base/jquery-ui.css" rel="stylesheet" />
+    <script>
+        $(function () {
+            // Autocomplete usuário
+                   let lastResults = [];
+        let itemSelected = false;
+
+        $("#userSearch").autocomplete({
+            source: function (request, response) {
+                $.ajax({
+                    url: '@Url.Action("SearchUsers", "UserSystemProfile")',
+                    type: 'GET',
+                    dataType: 'json',
+                    data: { term: request.term },
+                    success: function (data) {
+                        lastResults = data || []; // store latest search results
+                        response($.map(data, function (item) {
+                            return {
+                                label: item.email,
+                                value: item.email,
+                                id: item.id
+                            };
+                        }));
+                    }
+                });
+            },
+            select: function (event, ui) {
+                itemSelected = true;
+
+                $("#UserId").val(ui.item.id);
+                $("#userSearch").val(ui.item.value);
+                $("#userSearch").prop("readonly", true);
+                $("#btnChangeUser").show();
+
+                loadUserProfiles(ui.item.id);
+
+                return false; // prevent autocomplete from overriding value
+            },
+            change: function (event, ui) {
+                // If the user did not explicitly select an item
+                if (!ui.item && !itemSelected) {
+                    // If there is exactly one result, auto-select it
+                    if (lastResults.length === 1) {
+                        const single = lastResults[0];
+
+                        $("#UserId").val(single.id);
+                        $("#userSearch").val(single.email);
+                        $("#userSearch").prop("readonly", true);
+                        $("#btnChangeUser").show();
+
+                        loadUserProfiles(single.id);
+                    }
+                }
+
+                // Reset the selection flag
+                itemSelected = false;
+            },
+            minLength: 2
+        });
+
+        // Optional: handle Enter key to auto-select the single result
+        $("#userSearch").on("keydown", function (e) {
+            if (e.key === "Enter" && lastResults.length === 1 && !itemSelected) {
+                const single = lastResults[0];
+
+                $("#UserId").val(single.id);
+                $("#userSearch").val(single.email);
+                $("#userSearch").prop("readonly", true);
+                $("#btnChangeUser").show();
+
+                loadUserProfiles(single.id);
+
+                e.preventDefault(); // prevent form submission
+            }
+        });
+
+            // Botão para alterar usuário
+            $("#btnChangeUser").click(function () {
+                $("#UserId").val('');
+                $("#userSearch").prop("readonly", false).val('').focus();
+                $("#btnChangeUser").hide();
+
+                // Desmarcar todos os perfis
+                $(".profile-checkbox").prop("checked", false);
+            });
+
+            // Função para buscar perfis do usuário e marcar checkboxes
+            function loadUserProfiles(userId) {
+                $.ajax({
+                    url: '@Url.Action("GetUserProfiles", "UserSystemProfile")',
+                    type: 'GET',
+                    dataType: 'json',
+                    data: { userId: userId },
+                    success: function (data) {
+                        // Desmarcar todos antes
+                        $(".profile-checkbox").prop("checked", false);
+
+                        // data espera array de IDs dos perfis
+                        if (Array.isArray(data)) {
+                            data.forEach(function (profileId) {
+                                $('.profile-checkbox[value="' + profileId + '"]').prop("checked", true);
+                            });
+                        }
+                    },
+                    error: function () {
+                        alert("Erro ao carregar perfis do usuário.");
+                    }
+                });
+            }
+        });
+    </script>
+}

@@ -1,0 +1,17 @@
+@model DataEntry.Presentation.MVC.ViewModels.OpportunityItemVm
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h5 class="card-title">@Model.Title</h5>
+    <div class="text-muted mb-2">@Model.AccountName</div>
+    <div>
+      <strong>Valor:</strong> @Model.Amount.ToString("C")<br />
+      <strong>Probabilidade:</strong> @Model.ProbabilityPercent%<br />
+      <strong>Stage:</strong> @Model.Stage<br />
+      <strong>Status:</strong> @Model.Status<br />
+      @if (Model.CloseDate.HasValue)
+      {
+        <text><strong>Fecha:</strong> @Model.CloseDate.Value.ToString("dd/MM/yyyy")</text>
+      }
+    </div>
+  </div>
+</div>

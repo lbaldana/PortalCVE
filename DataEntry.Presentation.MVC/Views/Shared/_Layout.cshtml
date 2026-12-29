@@ -1,0 +1,424 @@
+﻿@using System.Globalization
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResources> Localizer
+@using DataEntry.Presentation.MVC.Extensions
+@using DataEntry.Shared
+@inject DataEntry.Presentation.MVC.Helpers.LoggedUserHelper LoggedUser
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Portal CVE</title>
+    <link href="~/lib/bootstrap-icons-1.13.1/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/DataEntry.Presentation.MVC.styles.css" asp-append-version="true" />
+    <!-- DataTables + Bootstrap 5 CSS -->
+    <link href="~/lib/datatables/1.13.6/css/datatables.bootstrap5.min.css" rel="stylesheet" />
+
+    <!-- Fonte Montserrat -->
+    <link href="~/fonts/montserrat/montserrat.css" rel="stylesheet" />
+
+    <!-- Select2 -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+</head>
+<body>
+    <div id="loadingOverlay" class="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-none flex-column justify-content-center align-items-center" style="z-index: 1055;">
+        <div class="spinner-border text-light" role="status" style="width: 3rem; height: 3rem;">
+            <span class="visually-hidden">Carregando...</span>
+        </div>
+        <div class="text-light mt-2">Carregando...</div>
+    </div>
+
+
+
+    <!-- Modal de Notificação -->
+    <div class="modal fade" id="notificationModal" tabindex="-1" aria-labelledby="notificationModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="notificationModalLabel">Título da Notificação</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="notificationContent">Conteúdo da notificação</p>
+                    
+                </div>
+                <div class="modal-footer d-flex justify-content-between align-items-center">
+                    <small class="text-muted" id="notificationDate">Data</small>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-custom">
+            <div class="container-fluid">
+
+                <!-- Logo + Nome do lado esquerdo -->
+                <div class="d-flex align-items-center">
+                    <span class="logo-deloitte">&nbsp;</span>
+                    <div class="wordmark ms-2">
+                        <a href="/" class="text-white text-decoration-none">
+                            <span>Portal CVE</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Botão toggler aparece sempre que necessário (pequeno) -->
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                        aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Menu colapsável + itens da direita juntos aqui -->
+                <div class="collapse navbar-collapse" id="mainNavbar" style="margin-left:33px;">
+                    <!-- Itens do menu central / esquerdo -->
+                    <ul class="navbar-nav me-auto mb-2 mb-sm-0">
+                        @{
+                            // Sua lógica de permissões aqui
+                            var json = Context.Session.GetString("MenuPermission");
+                            var permissions = !string.IsNullOrEmpty(json)
+                            ? Newtonsoft.Json.JsonConvert.DeserializeObject<List<PermissionViewModel>>(json)
+                            : new List<PermissionViewModel>();
+
+                            var menuItems = permissions
+                            .Where(p => decimal.TryParse(p.Key, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out _))
+                            .OrderBy(p => decimal.Parse(p.Key, System.Globalization.CultureInfo.InvariantCulture))
+                            .ToList();
+
+                            // Formulário de solicitações como item de topo "Hub - Solicitação", logo depois de Oportunidades (24/11); Relatórios só para o Administrador (MenuPortal)
+                            var solicitacaoMenu = DataEntry.Presentation.MVC.Helpers.MenuPortal.ItemSolicitacao(menuItems);
+                            var itensDoFormulario = menuItems.Where(DataEntry.Presentation.MVC.Helpers.MenuPortal.EhSolicitacao).ToList();
+                            menuItems = menuItems.Where(p => !DataEntry.Presentation.MVC.Helpers.MenuPortal.EhSolicitacao(p)).ToList();
+
+                            var parents = menuItems
+                            .Where(p =>
+                            decimal.TryParse(p.Key, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var key)
+                            && key % 1 == 0
+                            )
+                            .Where(p => !DataEntry.Presentation.MVC.Helpers.MenuPortal.OcultaRelatorios(p, LoggedUser.ProfileId))
+                            .ToList();
+
+                            if (DataEntry.Presentation.MVC.Helpers.MenuPortal.NaTelaDeInicio(ViewContext.RouteData.Values["controller"]?.ToString()))
+                            {
+                                parents = new List<PermissionViewModel>();
+                                solicitacaoMenu = null;
+                            }
+
+                            var antesDaSolicitacao = solicitacaoMenu == null ? null : DataEntry.Presentation.MVC.Helpers.MenuPortal.MenuAntesDaSolicitacao(parents);
+                        }
+
+                        @foreach (var parent in parents)
+                        {
+                            var parentKey = decimal.Parse(parent.Key, System.Globalization.CultureInfo.InvariantCulture);
+
+                            var children = menuItems
+                            .Where(p =>
+                            decimal.TryParse(p.Key, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var childKey) &&
+                            childKey % 1 != 0 &&
+                            Math.Floor(childKey) == parentKey
+                            )
+                            .ToList();
+
+                            if (children.Any())
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle text-white" href="#" id="dropdown-@parent.Key" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                       @(Localizer[parent.Description.Replace(" ", "_")].ResourceNotFound ? parent.Description : Localizer[parent.Description.Replace(" ", "_")])
+                                    </a>
+                                    <ul class="dropdown-menu" aria-labelledby="dropdown-@parent.Key">
+                                        @foreach (var child in children)
+                                        {
+                                            <li><a class="dropdown-item" href="@child.Url">@(Localizer[child.Description.Replace(" ", "_")].ResourceNotFound ? child.Description : Localizer[child.Description.Replace(" ", "_")])</a></li>
+                                        }
+                                    </ul>
+                                </li>
+                            }
+                            else if (!DataEntry.Presentation.MVC.Helpers.MenuPortal.FicaVazio(parent, itensDoFormulario))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-white" href="@parent.Url">@(Localizer[parent.Description.Replace(" ", "_")].ResourceNotFound ? parent.Description : Localizer[parent.Description.Replace(" ", "_")])
+</a>
+                                </li>
+                            }
+                            if (antesDaSolicitacao != null && ReferenceEquals(parent, antesDaSolicitacao))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-white" href="@solicitacaoMenu!.Url">@DataEntry.Presentation.MVC.Helpers.MenuPortal.RotuloSolicitacao</a>
+                                </li>
+                            }
+                        }
+                        @if (solicitacaoMenu != null && antesDaSolicitacao == null)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-white" href="@solicitacaoMenu.Url">@DataEntry.Presentation.MVC.Helpers.MenuPortal.RotuloSolicitacao</a>
+                            </li>
+                        }
+                    </ul>
+
+                    <!-- Itens da direita: notificações + usuário -->
+                    <ul class="navbar-nav ms-auto mb-2 mb-sm-0 d-flex align-items-center">
+                        @if (User?.Identity?.IsAuthenticated == true) {
+                        <!-- Notificações -->
+                        <li class="nav-item dropdown me-3 position-relative">
+                            <a class="nav-link dropdown-toggle text-white" href="#" id="notificationDropdown" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-bell"></i>
+                                <span id="notificationBadge" class="badge rounded-pill bg-danger notification-badge">0</span>
+                            </a>
+                            <ul id="notificationsList" class="dropdown-menu dropdown-menu-end" aria-labelledby="notificationDropdown">
+                                <!-- conteúdo notificações -->
+                            </ul>
+                        </li>
+
+                        <!-- Usuário -->
+                        <li class="nav-item dropdown">
+                          <a class="nav-link dropdown-toggle text-white d-flex align-items-center position-relative" href="#" id="userDropdown"
+   data-bs-toggle="dropdown" aria-expanded="false">
+    <i class="bi bi-person-circle me-1"></i>
+
+    <div class="position-relative d-inline-block user-info-block">
+        <span>@User.GetUserIdentifier()</span>
+
+        @if (!string.IsNullOrEmpty(LoggedUser.ProfileName))
+        {
+            <span class="badge position-absolute bottom-nudge end-0 text-white profile-badge">
+                @LoggedUser.ProfileName
+            </span>
+        }
+    </div>
+</a>
+
+
+
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                <li><h6 class="dropdown-header">@User.GetUserIdentifier()</h6></li>
+                                <li>
+                                    <a class="dropdown-item" href="/Account/ChooseProfile">
+                                        @(string.IsNullOrEmpty(LoggedUser.ProfileName) ? Localizer["ChooseProfile"] : LoggedUser.ProfileName)
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="/Home/Privacy">
+                                        @Localizer["PrivacyPolicy"]
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="post" action="/Account/Logout">
+                                        <button type="submit" class="dropdown-item">@Localizer["Exit"]</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                        }
+                    </ul>
+
+                </div> <!-- /.collapse navbar-collapse -->
+
+            </div> <!-- /.container-fluid -->
+        </nav>
+        <div id="languageSelector"> 
+            <form method="post"
+                  asp-controller="Home"
+                  asp-action="SetLanguage"
+                  asp-route-returnUrl="@Context.Request.Path.Value"
+                  id="formLanguage">
+                @Html.AntiForgeryToken()
+
+                <button type="submit" name="culture" value="pt-BR"
+                        class="@(System.Threading.Thread.CurrentThread.CurrentCulture.Name == "pt-BR" ? "selected" : "")"
+                        title="Português (Brasil)">
+                    <img src="/img/flags/w20/br.png" alt="Português (Brasil)" />
+                </button>
+
+                <button type="submit" name="culture" value="en-US"
+                        class="@(System.Threading.Thread.CurrentThread.CurrentCulture.Name == "en-US" ? "selected" : "")"
+                        title="English (USA)">
+                    <img src="/img/flags/w20/us.png" alt="English (USA)" />
+                </button>
+
+                <button type="submit" name="culture" value="es-ES"
+                        class="@(System.Threading.Thread.CurrentThread.CurrentCulture.Name == "es-ES" ? "selected" : "")"
+                        title="Español (España)">
+                    <img src="/img/flags/w20/es.png" alt="Español (España)" />
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <br />
+
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @{
+                var alertTypes = new Dictionary<string, string> {
+                        { "SuccessMessage", "success" },
+                        { "ErrorMessage", "danger" },
+                        { "WarningMessage", "warning" },
+                        { "InfoMessage", "info" }
+                        };
+            }
+
+            @foreach (var alertType in alertTypes)
+            {
+                if (TempData[alertType.Key] != null)
+                {
+                    <div class="alert alert-@alertType.Value alert-dismissible fade show" role="alert">
+                        @TempData[alertType.Key]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+            }
+
+            @await Component.InvokeAsync("Breadcrumb")
+
+
+            @RenderBody()
+        </main>
+    </div>
+
+     <!-- Botão de voltar -->
+    <a href="javascript:history.back()" class="back-global hidden" id="btnGlobalBack" title="Voltar">
+        <span class="texto">@Localizer["Back"]</span>
+        <span class="seta">&#8592;</span>
+    </a>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/jquery.mask/1.14.16/jquery.mask.min.js"></script>
+    <!-- DataTables + Bootstrap 5 JS -->
+    <script src="~/lib/datatables/1.13.6/js/jquery.datatables.min.js"></script>
+    <script src="~/lib/datatables/1.13.6/js/datatables.bootstrap5.min.js"></script>
+<script src="~/lib/sweetalert/sweetalert2@11.js"></script>
+
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        $(document).ready(function () {
+            $('.datatable').DataTable({
+                language: {
+                    url: '/lib/datatables/plug-ins/1.13.6/i18n/pt-BR.json'
+                }
+            });
+        });
+    
+
+
+        function updateNotificationBadgeFromDOM() {
+            // Seleciona todos os elementos que têm o texto "Não lido"
+            const unreadBadges = document.querySelectorAll('#notificationsList .badge');
+
+            let count = 0;
+            unreadBadges.forEach(badge => {
+                if (badge.textContent.trim().toLowerCase() === 'não lido') {
+                    count++;
+                }
+            });
+
+            const badge = document.getElementById('notificationBadge');
+
+            if (count > 0) {
+                badge.textContent = count;
+                badge.style.display = 'inline';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+
+        async function loadNotifications() {
+            try {
+                const response = await fetch('/UserAlertNotification/GetNotifications', {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest' // importante para o backend identificar AJAX
+                    }
+                });
+
+                // Se status for 401, tenta interpretar JSON para redirecionar
+                if (response.status === 401) {
+                    try {
+                        const data = await response.json();
+                        if (data.redirect) {
+                            window.location.href = data.redirect;
+                            return; // para o fluxo aqui
+                        }
+                    } catch (e) {
+                        console.error('Erro ao interpretar resposta JSON:', e);
+                    }
+                }
+
+                // Se for 200 OK ou outro status, processa normalmente
+                const html = await response.text();
+                document.getElementById('notificationsList').innerHTML = html;
+
+                updateNotificationBadgeFromDOM();
+
+            } catch (error) {
+                console.error('Erro ao carregar notificações:', error);
+                // Opcional: mostrar mensagem ao usuário
+            }
+        }
+
+
+            document.addEventListener('DOMContentLoaded', function () {
+            const container = document.getElementById('notificationsList');
+
+            if(container != null)
+            {
+                // Chama ao carregar a página e a cada 30s
+                loadNotifications();
+                setInterval(loadNotifications, 30000);
+
+                container.addEventListener('click', async function (event) {
+                const item = event.target.closest('.notification-item');
+                if (item) {
+                    // Preenche o modal
+                    document.getElementById('notificationModalLabel').textContent = item.getAttribute('data-title');
+                    document.getElementById('notificationContent').textContent = item.getAttribute('data-content');
+                    document.getElementById('notificationDate').textContent = item.getAttribute('data-date');
+                    // Marca como lida via fetch
+                    const id = item.getAttribute('data-id');
+                    
+                    if (id) {
+                        try {
+                            
+                                await fetch('/UserAlertNotification/MarkAsRead', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(parseInt(id))
+                            });
+
+                            // Atualiza lista e badge após marcar como lida
+                            await loadNotifications();
+                        } catch (error) {
+                            console.error("Erro ao marcar como lida:", error);
+                        }
+                    }
+                }
+
+            });
+
+            }
+        });
+
+    
+    </script>
+
+  <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Verifica se o usuário veio de outra página
+            if (document.referrer && document.referrer !== location.href) {
+                document.getElementById("btnGlobalBack").classList.remove("hidden");
+            }
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

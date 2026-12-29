@@ -1,0 +1,39 @@
+﻿@using DataEntry.Shared
+@model InicioViewModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResources> Localizer
+
+@{
+    ViewData["Title"] = Localizer["StartPageBreadcrumb"];
+}
+
+<link rel="stylesheet" href="~/css/inicio.css" asp-append-version="true" />
+
+<div class="inicio">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item active" aria-current="page">@Localizer["StartPageBreadcrumb"]</li>
+        </ol>
+    </nav>
+
+    <h1 class="inicio-titulo">@Localizer["StartPageTitle"]</h1>
+    <p class="inicio-subtitulo">@Localizer["StartPageSubtitle"]</p>
+
+    <div class="inicio-grade">
+        @foreach (var modulo in Model.Modulos)
+        {
+            <div class="inicio-cartao">
+                <span class="inicio-icone" aria-hidden="true"><i class="bi @(string.IsNullOrWhiteSpace(modulo.Icone) ? "bi-grid" : modulo.Icone)"></i></span>
+                <h2 class="inicio-cartao-titulo">@SemHifenNoInicioDaLinha(Localizer[modulo.Titulo])</h2>
+                <p class="inicio-cartao-texto">@Localizer[modulo.Descricao]</p>
+                <a class="btn btn-primary inicio-botao stretched-link" href="@modulo.Url">
+                    <span>@SemHifenNoInicioDaLinha(Localizer[modulo.Botao])</span><i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+@functions {
+    // "Hub - Solicitações": a linha não começa com o hífen
+    private static string SemHifenNoInicioDaLinha(string texto) => texto.Replace(" - ", "\u00A0- ");
+}

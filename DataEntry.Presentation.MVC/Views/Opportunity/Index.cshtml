@@ -1,0 +1,122 @@
+﻿@using DataEntry.Presentation.MVC.Enums
+@using DataEntry.Shared
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResources> Localizer
+@model OpportunitySearch
+
+@{
+    ViewData["Title"] = Localizer["Consultar_Oportunidades"];
+}
+
+
+<style>
+
+    table.dataTable {
+        table-layout: fixed;
+        width: 100% !important;
+    }
+
+        table.dataTable td {
+            white-space: normal;
+            word-wrap: break-word;
+        }
+
+</style>
+
+<div class="container py-4">
+    <h2 class="mb-3">@ViewData["Title"]</h2>
+    <form asp-action="Index" method="post" class="mb-3">
+        <!-- Campo CNPJ ou Razão Social -->
+        <div class="row">
+
+
+            <div class="form-group">
+                <label asp-for="DocumentType"></label>
+                <select asp-for="DocumentType" class="form-control searchable-select" style="width:600px;">
+                    <option value="">-- Selecione --</option>
+                    <option value="CPF">CPF</option>
+                    <option value="CNPJ">CNPJ</option>
+                    <option value="NIF">NIF</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="DocumentNumber"></label>
+                <input asp-for="DocumentNumber" class="form-control" style="width:600px;" />
+            </div>
+
+      
+
+            <div class="form-group">
+                <label asp-for="EntityName"></label>
+                <input asp-for="EntityName" class="form-control" style="width:600px;" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="OpportunityId"></label>
+                <input asp-for="OpportunityId" class="form-control" style="width:600px;" />
+            </div>
+
+
+            <div class="form-group">
+                <label asp-for="Engagement"></label>
+                <input asp-for="Engagement" class="form-control" style="width:600px;" />
+            </div>
+
+            
+
+        </div>
+       
+
+        <!-- Botões -->
+        <div class="col-12 d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-outline-secondary">
+                Consultar
+            </button>
+ 
+        </div>
+    </form>
+
+    <hr class="my-4" />
+
+    <!-- Tabela fixa de resultados -->
+    <h5 class="mb-3">Resultados</h5>
+
+<table class="table table-striped table-bordered datatable">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.OpportunityList.FirstOrDefault().OpportunityIDJupiter)</th>
+            <th>@Html.DisplayNameFor(model => model.OpportunityList.FirstOrDefault().OrgName)</th>
+            <th>@Html.DisplayNameFor(model => model.OpportunityList.FirstOrDefault().DocumentNumber)</th>
+            <th>@Html.DisplayNameFor(model => model.OpportunityList.FirstOrDefault().Group)</th>
+            <th>@Html.DisplayNameFor(model => model.OpportunityList.FirstOrDefault().BusinessUnit)</th>
+            <th>@Html.DisplayNameFor(model => model.OpportunityList.FirstOrDefault().OppDesc)</th>
+            <th>@Html.DisplayNameFor(model => model.OpportunityList.FirstOrDefault().Partner)</th>
+            <th>@Html.DisplayNameFor(model => model.OpportunityList.FirstOrDefault().Manager)</th>
+            <th>@Html.DisplayNameFor(model => model.OpportunityList.FirstOrDefault().OppStatusDesc)</th>
+            <th>@Html.DisplayNameFor(model => model.OpportunityList.FirstOrDefault().Link)</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.OpportunityList != null)
+        {
+        foreach (var item in Model.OpportunityList)
+        {
+            <tr>
+                <td>@Html.DisplayFor(modelItem => item.OpportunityIDJupiter)</td>
+                <td>@Html.DisplayFor(modelItem => item.OrgName)</td>
+                <td>@Html.DisplayFor(modelItem => item.DocumentNumber)</td>
+                <td>@Html.DisplayFor(modelItem => item.Group)</td>
+                <td>@Html.DisplayFor(modelItem => item.OppDesc)</td>
+                <td>@Html.DisplayFor(modelItem => item.BusinessUnit)</td>
+                <td>@Html.DisplayFor(modelItem => item.Partner)</td>
+                <td>@Html.DisplayFor(modelItem => item.Manager)</td>
+                        <td>@Html.DisplayFor(modelItem => item.OppStatusDesc)</td>
+                <td>
+                            <a href="https://deloitte.my.salesforce.com/" class="btn btn-outline-secondary btn-sm" target="_blank">Detalhes ...</a>
+                </td>
+            </tr>
+        }
+        }
+    </tbody>
+</table>
+

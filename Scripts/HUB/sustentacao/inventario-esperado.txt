@@ -1,0 +1,667 @@
+﻿# Inventário esperado do formulário depois do pacote completo (ordem única do Scripts/HUB/README.md), num banco sem nada do formulário.
+# Gerado pelo 07_inventario_ambiente_hub.sql no banco de teste; usado pelo comparar_inventario.ps1 (-Antes inventario-esperado.txt).
+#i00 Ambiente | Servidor |  | DESKTOP-SGOKLH0\LOCALDB#F3A108CF |
+#i00 Ambiente | Banco |  | HUB_CEN_VAZIO |
+#i00 Ambiente | Nível de compatibilidade |  | 120 |
+#i00 Ambiente | Versão |  | Microsoft SQL Server 2019 (RTM-CU27-GDR) (KB5040948) - 15.0.4382.1 (X64)  	Jul  1 2024 20:03:23  	Copyright (C) 2019 Mic |
+#i00 Ambiente | Executado em |  | 2026-11-15 23:09:02 |
+##01 Resumo por script | 01 | tabelas base do HUB | 6 de 6 | OK
+##01 Resumo por script | 02 | função HUB.fn_GetOpportunitiesByUserAccess | 1 de 1 | OK
+##01 Resumo por script | 03 | buscas da tabela de acesso cobertas por índice (UserEmail, ServiceProjectName, UserName) | 3 de 3 | OK
+##01 Resumo por script | 04 | lista Business | 4 de 4 | OK
+##01 Resumo por script | 04 | lista TipoDocumento | 3 de 3 | OK
+##01 Resumo por script | 05 | Service Lines L3, L4 e L5 com linhas | 3 de 3 | OK
+##01 Resumo por script | 06 | URLs da tela (frontend) e menu /FormularioSolicitacao | 16 de 16 | OK
+##01 Resumo por script | MUD-03 | lista ClientServiceLevel1 (Taxonomia FY27) | 4 de 4 | OK
+##01 Resumo por script | MUD-03 | lista ClientServiceLevel2 (Taxonomia FY27) | 16 de 16 | OK
+##01 Resumo por script | MUD-03 | lista ClientServiceLevel3 (Taxonomia FY27) | 45 de 45 | OK
+##01 Resumo por script | MUD-03 | lista ClientServiceLevel4 (Taxonomia FY27) | 118 de 118 | OK
+##01 Resumo por script | MUD-03 | lista LocalClientServiceLevel (Taxonomia FY27) | 710 de 710 | OK
+##01 Resumo por script | MUD-101 | tabela HUBOpportunityTeamMember | 1 de 1 | OK
+##01 Resumo por script | MUD-102 | coluna ValidacaoDrmsHub | 1 de 1 | OK
+##01 Resumo por script | MUD-105 | coluna StatusAtendimento | 1 de 1 | OK
+##01 Resumo por script | MUD-106 | colunas do analista responsável | 2 de 2 | OK
+##01 Resumo por script | MUD-108 | função de acesso com Team Member | 1 de 1 | OK
+##01 Resumo por script | MUD-109 | coluna StatusTextoBck | 1 de 1 | OK
+##01 Resumo por script | MUD-110 | colunas da Reavaliação do DRMS | 2 de 2 | OK
+##01 Resumo por script | MUD-111 | lista do Vínculo do DRMS com Vinculado (ou MUD-120) | 1 de 1 | OK
+##01 Resumo por script | MUD-112 | ClienteId, Pesquisa QSA e anexo não aplicável | 3 de 3 | OK
+##01 Resumo por script | MUD-113 | Gerente Suplente com e-mail incluído no Team Member | 0 de 0 | OK
+##01 Resumo por script | MUD-114 | colunas da rodada 12/11 (status texto, Independência e DRMS) | 8 de 8 | OK
+##01 Resumo por script | MUD-115 | lista Tags (opções) | 22 de 22 | OK
+##01 Resumo por script | MUD-119 | lista IMO_SGO (opções) | 7 de 7 | OK
+##01 Resumo por script | MUD-120 | lista da Validação do HUB (Aprovado e Reprovado) | 2 de 2 | OK
+##01 Resumo por script | MUD-121 | colunas de Basic Information conforme a Source of Opportunity | 4 de 4 | OK
+##01 Resumo por script | MUD-123 | coluna DccsExistente | 1 de 1 | OK
+##01 Resumo por script | MUD-123 | lista DccsExistente (Sim e Não) | 2 de 2 | OK
+##01 Resumo por script | MUD-124 | colunas de Pricing e Orals do Get to Green | 13 de 13 | OK
+##01 Resumo por script | MUD-125 | função de acesso com o Responsável Hub | 1 de 1 | OK
+##01 Resumo por script | MUD-126 | lista IMO_SGO com None e sem one | 1 de 1 | OK
+##01 Resumo por script | MUD-127 | tipo de anexo Calculadora de risco | 1 de 1 | OK
+##01 Resumo por script | MUD-128 | coluna GupInformada | 1 de 1 | OK
+##01 Resumo por script | MUD-129 | colunas da confirmação do KYC-BCK e do Case continuance | 3 de 3 | OK
+##01 Resumo por script | MUD-130 | opção Pendente Engagement Team na lista StatusAtendimento | 1 de 1 | OK
+##01 Resumo por script | MUD-24 | colunas UtilizarDrmsExistente e NumeroCaseDrms | 2 de 2 | OK
+##01 Resumo por script | MUD-24 | lista UtilizarDrmsExistente | 2 de 2 | OK
+##01 Resumo por script | MUD-32 | colunas Aba e Responsavel nos tipos de anexo | 2 de 2 | OK
+##01 Resumo por script | MUD-32 | tipos de anexo cadastrados | 5 de 5 | OK
+##01 Resumo por script | MUD-45 | tabelas HUBOpportunityAnexo e HUBOpportunityAnexoCategoria | 2 de 2 | OK
+##01 Resumo por script | MUD-45 | URLs /FormularioSolicitacaoAnexos | 5 de 5 | OK
+##01 Resumo por script | MUD-55 | colunas *Json na split | 4 de 4 | OK
+##01 Resumo por script | MUD-55 | restrições CK_HUBOpportunitySplit_*Json | 4 de 4 | OK
+##01 Resumo por script | MUD-73 | URL /FormularioSolicitacaoCliente/Consultar | 1 de 1 | OK
+##01 Resumo por script | MUD-75 | colunas ClientesAdicionaisJson e PesquisasAdicionaisJson | 2 de 2 | OK
+##01 Resumo por script | MUD-75 | restrições CK_HUBOpportunities_*AdicionaisJson | 2 de 2 | OK
+##01 Resumo por script | MUD-84 | tipos de anexo ativos (só BCK e QSA) | 2 de 2 | OK
+##01 Resumo por script | MUD-85 | coluna StatusBck | 1 de 1 | OK
+##01 Resumo por script | MUD-85 | lista StatusBck | 6 de 6 | OK
+##01 Resumo por script | MUD-87 | colunas de status das abas e ID da integração | 9 de 9 | OK
+##01 Resumo por script | MUD-87 | lista StatusDccs | 7 de 7 | OK
+##01 Resumo por script | MUD-87 | lista StatusDesc | 6 de 6 | OK
+##01 Resumo por script | MUD-87 | lista StatusDrms | 12 de 12 | OK
+##01 Resumo por script | MUD-87 | lista StatusEngagement | 6 de 6 | OK
+##01 Resumo por script | MUD-87 | lista StatusPaf | 6 de 6 | OK
+##01 Resumo por script | MUD-87 | lista StatusPmr | 6 de 6 | OK
+##01 Resumo por script | MUD-87 | lista StatusProposta | 5 de 5 | OK
+##01 Resumo por script | MUD-87 | lista StatusSrm | 6 de 6 | OK
+##01 Resumo por script | MUD-88 | colunas de auditoria dos responsáveis do HUB | 4 de 4 | OK
+##01 Resumo por script | MUD-89 | colunas de Basic Information | 3 de 3 | OK
+##01 Resumo por script | MUD-89 | restrição CK_HUBOpportunities_BillingArrangementJson | 1 de 1 | OK
+##01 Resumo por script | MUD-90 | colunas do Framework Agreement | 4 de 4 | OK
+##01 Resumo por script | MUD-91 | colunas de Recurring (anos e valores) e Competidor | 3 de 3 | OK
+##01 Resumo por script | MUD-91 | restrição CK_HUBOpportunities_RecurringValoresJson | 1 de 1 | OK
+##01 Resumo por script | MUD-92 | coluna AccessType na split | 1 de 1 | OK
+##01 Resumo por script | MUD-93 | tabela HUBOpportunityAnexoConteudo (conteúdo dos anexos) | 1 de 1 | OK
+##01 Resumo por script | MUD-95 | colunas da aba Independência | 4 de 4 | OK
+##01 Resumo por script | MUD-96 | coluna AnalistaDrms | 1 de 1 | OK
+##01 Resumo por script | MUD-97 | colunas da aba Orçamento | 3 de 3 | OK
+##01 Resumo por script | MUD-98 | colunas dos dados da solicitação | 5 de 5 | OK
+##01 Resumo por script | MUD-98 | lista TipoRequisicao | 6 de 6 | OK
+##01 Resumo por script | MUD-99 | tabela HUBOpportunityComentario | 1 de 1 | OK
+#i01 Resumo por script | 04 | total de linhas em HUB.ERSOpcoesEscolha | 3678 | INFO
+##02 Objetos | HUB.ERSOpcoesEscolha |  | USER_TABLE |
+##02 Objetos | HUB.fn_GetOpportunitiesByUserAccess |  | SQL_INLINE_TABLE_VALUED_FUNCTION |
+##02 Objetos | HUB.HUBOpportunities |  | USER_TABLE |
+##02 Objetos | HUB.HUBOpportunityAnexo |  | USER_TABLE |
+##02 Objetos | HUB.HUBOpportunityAnexoCategoria |  | USER_TABLE |
+##02 Objetos | HUB.HUBOpportunityAnexoConteudo |  | USER_TABLE |
+##02 Objetos | HUB.HUBOpportunityAnexoNaoAplicavel |  | USER_TABLE |
+##02 Objetos | HUB.HUBOpportunityComentario |  | USER_TABLE |
+##02 Objetos | HUB.HUBOpportunityPesquisaQsa |  | USER_TABLE |
+##02 Objetos | HUB.HUBOpportunitySplit |  | USER_TABLE |
+##02 Objetos | HUB.HUBOpportunityTeamMember |  | USER_TABLE |
+##02 Objetos | HUB.ServiceLineL3 |  | USER_TABLE |
+##02 Objetos | HUB.ServiceLineL4 |  | USER_TABLE |
+##02 Objetos | HUB.ServiceLineL5 |  | USER_TABLE |
+##02b Objetos usados fora do HUB | Opportunity.OpportunitySecurityAccess |  | USER_TABLE | OK
+##02b Objetos usados fora do HUB | Identity.[User] |  | USER_TABLE | OK
+##02b Objetos usados fora do HUB | Identity.SystemProfile |  | USER_TABLE | OK
+##02b Objetos usados fora do HUB | Identity.UserSystemProfile |  | USER_TABLE | OK
+##02b Objetos usados fora do HUB | Identity.Permission |  | USER_TABLE | OK
+##02b Objetos usados fora do HUB | Identity.SystemProfilePermission |  | USER_TABLE | OK
+#i02c Fora do HUB alterados (40 dias) | Opportunity.OpportunitySecurityAccess |  | USER_TABLE |
+#i02c Fora do HUB alterados (40 dias) | Identity.User |  | USER_TABLE |
+#i02c Fora do HUB alterados (40 dias) | Identity.UserSystemProfile |  | USER_TABLE |
+#i02c Fora do HUB alterados (40 dias) | Identity.SystemProfilePermission |  | USER_TABLE |
+#i02c Fora do HUB alterados (40 dias) | Identity.Permission |  | USER_TABLE |
+#i02c Fora do HUB alterados (40 dias) | Identity.SystemProfile |  | USER_TABLE |
+##03 Colunas | HUB.ERSOpcoesEscolha | Campo | nvarchar(200) NOT NULL |
+##03 Colunas | HUB.ERSOpcoesEscolha | ColunaTabela | nvarchar(200) NULL |
+##03 Colunas | HUB.ERSOpcoesEscolha | Id | bigint NOT NULL IDENTITY |
+##03 Colunas | HUB.ERSOpcoesEscolha | Lista | nvarchar(100) NOT NULL |
+##03 Colunas | HUB.ERSOpcoesEscolha | NomeInterno | nvarchar(200) NOT NULL |
+##03 Colunas | HUB.ERSOpcoesEscolha | Obrigatorio | bit NOT NULL DEFAULT ((0)) |
+##03 Colunas | HUB.ERSOpcoesEscolha | Opcao | nvarchar(400) NOT NULL |
+##03 Colunas | HUB.ERSOpcoesEscolha | OpcaoPai | nvarchar(400) NULL |
+##03 Colunas | HUB.ERSOpcoesEscolha | Ordem | int NOT NULL |
+##03 Colunas | HUB.ERSOpcoesEscolha | PermitePreenchimento | bit NOT NULL DEFAULT ((0)) |
+##03 Colunas | HUB.ERSOpcoesEscolha | TipoCampo | nvarchar(30) NOT NULL |
+##03 Colunas | HUB.ERSOpcoesEscolha | ValorPadrao | nvarchar(400) NULL |
+##03 Colunas | HUB.HUBOpportunities | AberturaNovoEngagement | nvarchar(10) NULL |
+##03 Colunas | HUB.HUBOpportunities | AcaoASerTomada | nvarchar(500) NULL |
+##03 Colunas | HUB.HUBOpportunities | AlliancePartner | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | AlternativeDeliveryModels | nvarchar(500) NULL |
+##03 Colunas | HUB.HUBOpportunities | AnalistaAtendimentoEmail | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | AnalistaAtendimentoNome | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | AnalistaDCCs | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | AnalistaDrms | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | AnalistaResponsavel | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | AreaDetalhamentoDespesas | nvarchar(2000) NULL |
+##03 Colunas | HUB.HUBOpportunities | BillingArrangement | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | BillingArrangementJson | nvarchar(max) NULL |
+##03 Colunas | HUB.HUBOpportunities | BrandQ1 | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | BrandQ2 | nvarchar(10) NULL |
+##03 Colunas | HUB.HUBOpportunities | BrandQ3 | nvarchar(10) NULL |
+##03 Colunas | HUB.HUBOpportunities | BrandQ4 | nvarchar(10) NULL |
+##03 Colunas | HUB.HUBOpportunities | BrandQ5 | nvarchar(100) NULL |
+##03 Colunas | HUB.HUBOpportunities | BrandQ6 | nvarchar(1000) NULL |
+##03 Colunas | HUB.HUBOpportunities | BrandQ7 | nvarchar(1000) NULL |
+##03 Colunas | HUB.HUBOpportunities | Business | nvarchar(10) NULL |
+##03 Colunas | HUB.HUBOpportunities | CaseContinuanceDrms | bit NULL |
+##03 Colunas | HUB.HUBOpportunities | CidadedeEmissaodoFaturamento | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | CidadeEmissaoFaturamento | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | Cliente | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | ClienteConstaDesc | bit NULL |
+##03 Colunas | HUB.HUBOpportunities | ClienteId | int NULL |
+##03 Colunas | HUB.HUBOpportunities | ClientesAdicionaisJson | nvarchar(max) NULL |
+##03 Colunas | HUB.HUBOpportunities | ComentarioEncerramento | nvarchar(2000) NULL |
+##03 Colunas | HUB.HUBOpportunities | ComentarioValidacaoDrms | nvarchar(500) NULL |
+##03 Colunas | HUB.HUBOpportunities | Competidor | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | CondicoesIndependencia | nvarchar(1500) NULL |
+##03 Colunas | HUB.HUBOpportunities | ConfirmacaoEnvolvidosBck | nvarchar(10) NULL |
+##03 Colunas | HUB.HUBOpportunities | ContractingCurrency | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | CreatedDate | datetime2(3) NOT NULL DEFAULT (sysutcdatetime()) |
+##03 Colunas | HUB.HUBOpportunities | CriadoPorEmail | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | DataAceite | datetime2(3) NULL |
+##03 Colunas | HUB.HUBOpportunities | DataEnvioDraft | datetime2(3) NULL |
+##03 Colunas | HUB.HUBOpportunities | DataEnvioFinal | datetime2(3) NULL |
+##03 Colunas | HUB.HUBOpportunities | DataEnvioSRM | datetime2(3) NULL |
+##03 Colunas | HUB.HUBOpportunities | DataFim | datetime2(3) NULL |
+##03 Colunas | HUB.HUBOpportunities | DataFimDCCs | datetime2(3) NULL |
+##03 Colunas | HUB.HUBOpportunities | DataFimDRMs | datetime2(3) NULL |
+##03 Colunas | HUB.HUBOpportunities | DataInicio | datetime2(3) NULL |
+##03 Colunas | HUB.HUBOpportunities | DataInicioDCCs | datetime2(3) NULL |
+##03 Colunas | HUB.HUBOpportunities | DataInicioDRMs | datetime2(3) NULL |
+##03 Colunas | HUB.HUBOpportunities | DataPesquisa | datetime2(3) NULL |
+##03 Colunas | HUB.HUBOpportunities | DataSubmissao | datetime2(3) NULL |
+##03 Colunas | HUB.HUBOpportunities | DccsExistente | nvarchar(3) NULL |
+##03 Colunas | HUB.HUBOpportunities | Deloitte_Para_Faturamento | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | DeloitteLegalEntity | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | DeloitteparaoFaturamento | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | DescricaoOportunidade | nvarchar(2000) NULL |
+##03 Colunas | HUB.HUBOpportunities | DescricaoOportunidadeIngles | nvarchar(2000) NULL |
+##03 Colunas | HUB.HUBOpportunities | DescricaoOportunidadePt | nvarchar(2000) NULL |
+##03 Colunas | HUB.HUBOpportunities | DespesasFaturamento | bit NULL |
+##03 Colunas | HUB.HUBOpportunities | DespesasTransferenciaHonorarios | bit NULL |
+##03 Colunas | HUB.HUBOpportunities | Diretor | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | Documento | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | EligibleForRenewal | nvarchar(10) NULL |
+##03 Colunas | HUB.HUBOpportunities | EmailContato | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | EngagementCriado | bit NULL |
+##03 Colunas | HUB.HUBOpportunities | EngagementIndustry | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | EngagementOrigem | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | EngagementSector | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | EnglishAccountName | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | ExclusaoLogica | bit NOT NULL DEFAULT ((0)) |
+##03 Colunas | HUB.HUBOpportunities | ExpectedAmountBRL | decimal(18,2) NULL |
+##03 Colunas | HUB.HUBOpportunities | ExpectedCloseDate | date NULL |
+##03 Colunas | HUB.HUBOpportunities | ExpectedFrameworkAmount | decimal(18,2) NULL |
+##03 Colunas | HUB.HUBOpportunities | ExpectedHours | int NULL |
+##03 Colunas | HUB.HUBOpportunities | ExpectedStartDate | datetime2(3) NULL |
+##03 Colunas | HUB.HUBOpportunities | FinalidadedoContato | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | FrameworkEndDate | date NULL |
+##03 Colunas | HUB.HUBOpportunities | FrameworkParentOpportunity | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | FrameworkStartDate | date NULL |
+##03 Colunas | HUB.HUBOpportunities | G2GOverallRating | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | GerenteOptouSolicitar | bit NULL |
+##03 Colunas | HUB.HUBOpportunities | GerenteOwner | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | GerenteSuplente | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | GrossMargin | decimal(5,2) NULL |
+##03 Colunas | HUB.HUBOpportunities | GUP | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | GupInformada | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | HaveraInteracaoEntidadeLocal | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | HonorariosContingentes | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | Id | bigint NOT NULL IDENTITY |
+##03 Colunas | HUB.HUBOpportunities | IdSrm | nvarchar(100) NULL |
+##03 Colunas | HUB.HUBOpportunities | ImoSgo | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | InvestorDevelopInnovationEngagement | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | IsChildFrameworkAgreement | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | IsParentFrameworkAgreement | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | JupiterOpportunityId | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | LinkDccs | nvarchar(1000) NULL |
+##03 Colunas | HUB.HUBOpportunities | LinkdoCLM | nvarchar(1000) NULL |
+##03 Colunas | HUB.HUBOpportunities | LinkSrm | nvarchar(1000) NULL |
+##03 Colunas | HUB.HUBOpportunities | LocalClientServiceLevel | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | ModificadoPorEmail | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | ModifiedDate | datetime2(3) NULL |
+##03 Colunas | HUB.HUBOpportunities | MotivoEncerramento | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | NivelSuporte | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | NomeLcsp | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | NumEnvioPAF | bigint NULL |
+##03 Colunas | HUB.HUBOpportunities | NumeroApjnet | bigint NULL |
+##03 Colunas | HUB.HUBOpportunities | NumeroCaseDrms | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | NumeroDCCs | bigint NULL |
+##03 Colunas | HUB.HUBOpportunities | NumeroDMRs | bigint NULL |
+##03 Colunas | HUB.HUBOpportunities | NumeroDrmsAnterior | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | NumeroEngagementAditivo | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | NumeroEngagementCriado | nvarchar(100) NULL |
+##03 Colunas | HUB.HUBOpportunities | NumeroEngagementOrigem | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | NumeroEngagementPai | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | OfferClassifiedAsNonTraditionalBM | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | OfficeLocation | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | Operate | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | OperateType | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | OportunidadeJaCriada | nvarchar(10) NULL |
+##03 Colunas | HUB.HUBOpportunities | OportunidadePredecessora | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | OpportunityCloseDate | datetime2(3) NULL |
+##03 Colunas | HUB.HUBOpportunities | OpportunityGroupName | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | OpportunityLeaderEmail | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | OpportunityLeaderNome | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | OpportunityStartDate | date NULL |
+##03 Colunas | HUB.HUBOpportunities | OpportunityStatus | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | OpportunityType | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | Oralliance | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | OralsAnticipated | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | OralsQ1 | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | OralsQ2 | nvarchar(10) NULL |
+##03 Colunas | HUB.HUBOpportunities | OralsQ3 | nvarchar(10) NULL |
+##03 Colunas | HUB.HUBOpportunities | OralsQ4 | nvarchar(10) NULL |
+##03 Colunas | HUB.HUBOpportunities | OralsQ5 | nvarchar(1000) NULL |
+##03 Colunas | HUB.HUBOpportunities | OralsQ6 | nvarchar(1000) NULL |
+##03 Colunas | HUB.HUBOpportunities | OrigemOportunidade | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | OutrasEmpresasEnvolvidas | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | OutrasServiceLines | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | PDD | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | PercentualOperate | decimal(5,2) NULL |
+##03 Colunas | HUB.HUBOpportunities | PercentualSalesManager | decimal(5,2) NULL |
+##03 Colunas | HUB.HUBOpportunities | PercentualSalesPartner | decimal(5,2) NULL |
+##03 Colunas | HUB.HUBOpportunities | PesquisasAdicionaisJson | nvarchar(max) NULL |
+##03 Colunas | HUB.HUBOpportunities | PessoaNoCliente | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | PON | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | PosicaoEmpresa | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | PricingQ1 | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | PricingQ2 | nvarchar(10) NULL |
+##03 Colunas | HUB.HUBOpportunities | PricingQ3 | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | PricingQ4 | nvarchar(10) NULL |
+##03 Colunas | HUB.HUBOpportunities | PricingQ5 | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | PricingQ6 | nvarchar(1000) NULL |
+##03 Colunas | HUB.HUBOpportunities | PricingQ7 | nvarchar(1000) NULL |
+##03 Colunas | HUB.HUBOpportunities | PrimaryGeography | nvarchar(100) NULL |
+##03 Colunas | HUB.HUBOpportunities | PrimaryReferralSource | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | PrimaryReferralSourceContact | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | Probability | int NULL |
+##03 Colunas | HUB.HUBOpportunities | ProjectedCloseDate | datetime2(3) NULL |
+##03 Colunas | HUB.HUBOpportunities | Recurring | nvarchar(10) NULL |
+##03 Colunas | HUB.HUBOpportunities | RecurringAnos | int NULL |
+##03 Colunas | HUB.HUBOpportunities | RecurringValoresJson | nvarchar(max) NULL |
+##03 Colunas | HUB.HUBOpportunities | ReembolsoDespesas | nvarchar(100) NULL |
+##03 Colunas | HUB.HUBOpportunities | ReferralSourceCategory | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | RelationshipsQ1 | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | RelationshipsQ2 | nvarchar(10) NULL |
+##03 Colunas | HUB.HUBOpportunities | RelationshipsQ3 | nvarchar(10) NULL |
+##03 Colunas | HUB.HUBOpportunities | RelationshipsQ4 | nvarchar(10) NULL |
+##03 Colunas | HUB.HUBOpportunities | RelationshipsQ5 | nvarchar(1000) NULL |
+##03 Colunas | HUB.HUBOpportunities | RelationshipsQ6 | nvarchar(1000) NULL |
+##03 Colunas | HUB.HUBOpportunities | ReservadoTextoBCK | nvarchar(max) NULL |
+##03 Colunas | HUB.HUBOpportunities | ReservadoTextoDESCSRM | nvarchar(max) NULL |
+##03 Colunas | HUB.HUBOpportunities | ReservadoTextoDRMs | nvarchar(max) NULL |
+##03 Colunas | HUB.HUBOpportunities | ReservadoTextoOrcamento | nvarchar(max) NULL |
+##03 Colunas | HUB.HUBOpportunities | ReservaTextoDCCs | nvarchar(max) NULL |
+##03 Colunas | HUB.HUBOpportunities | ResponsavelCelula | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | ResponsavelCelulaAlteradoEm | datetime2(7) NULL |
+##03 Colunas | HUB.HUBOpportunities | ResponsavelCelulaAlteradoPor | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | ResponsavelCSC | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | ResponsavelCSCAlteradoEm | datetime2(7) NULL |
+##03 Colunas | HUB.HUBOpportunities | ResponsavelCSCAlteradoPor | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | RfpProcess | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | RiscoCliente | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | Riscofinal | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | RiscoTrabalho | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | SalesManager | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | SalesPartner | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | ServiceClassifiedAsInnovation | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | ServiceLineL3 | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | ServiceLineL4 | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | ServiceLinesAdicionais | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | Socio | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | SolicitacaoBCK | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | SolutionQ1 | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | SolutionQ2 | nvarchar(10) NULL |
+##03 Colunas | HUB.HUBOpportunities | SolutionQ3 | nvarchar(10) NULL |
+##03 Colunas | HUB.HUBOpportunities | SolutionQ4 | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | SolutionQ5 | nvarchar(1000) NULL |
+##03 Colunas | HUB.HUBOpportunities | SolutionQ6 | nvarchar(1000) NULL |
+##03 Colunas | HUB.HUBOpportunities | Stage | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | StatusAtendimento | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | StatusBck | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | StatusCriacaoOportunidade | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | StatusDccs | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | StatusDesc | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | StatusDrms | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | StatusEngagement | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | StatusPaf | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | StatusPmr | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | StatusProposta | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | StatusSolicitacao | int NOT NULL DEFAULT ((1)) |
+##03 Colunas | HUB.HUBOpportunities | StatusSrm | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | StatusTextoBck | nvarchar(500) NULL |
+##03 Colunas | HUB.HUBOpportunities | StatusTextoIndependencia | nvarchar(500) NULL |
+##03 Colunas | HUB.HUBOpportunities | StatusTextoOrcamento | nvarchar(500) NULL |
+##03 Colunas | HUB.HUBOpportunities | StatusTextoRisco | nvarchar(500) NULL |
+##03 Colunas | HUB.HUBOpportunities | StrategicGrowthOffering | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | TagAssignments | nvarchar(500) NULL |
+##03 Colunas | HUB.HUBOpportunities | TeamQ1 | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunities | TeamQ2 | nvarchar(10) NULL |
+##03 Colunas | HUB.HUBOpportunities | TeamQ3 | nvarchar(10) NULL |
+##03 Colunas | HUB.HUBOpportunities | TeamQ4 | nvarchar(10) NULL |
+##03 Colunas | HUB.HUBOpportunities | TeamQ5 | nvarchar(1000) NULL |
+##03 Colunas | HUB.HUBOpportunities | TeamQ6 | nvarchar(1000) NULL |
+##03 Colunas | HUB.HUBOpportunities | TelefoneContato | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | TipoDocumento | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | TipoEngagement | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | TipoRequisicao | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | TipoTarget | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | TituloOportunidade | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | UtilizacaoTerceiros | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | UtilizarDrmsExistente | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunities | ValidacaoDrmsHub | nvarchar(20) NULL |
+##03 Colunas | HUB.HUBOpportunities | ValorAnualRecorrente | decimal(18,2) NULL |
+##03 Colunas | HUB.HUBOpportunityAnexo | CategoriaId | int NULL |
+##03 Colunas | HUB.HUBOpportunityAnexo | ContentType | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunityAnexo | CreatedDate | datetime2(3) NOT NULL DEFAULT (sysutcdatetime()) |
+##03 Colunas | HUB.HUBOpportunityAnexo | CriadoPorEmail | nvarchar(255) NOT NULL |
+##03 Colunas | HUB.HUBOpportunityAnexo | ExclusaoLogica | bit NOT NULL DEFAULT ((0)) |
+##03 Colunas | HUB.HUBOpportunityAnexo | HashSha256 | varbinary(32) NULL |
+##03 Colunas | HUB.HUBOpportunityAnexo | HUBOpportunityId | bigint NOT NULL |
+##03 Colunas | HUB.HUBOpportunityAnexo | Id | bigint NOT NULL IDENTITY |
+##03 Colunas | HUB.HUBOpportunityAnexo | IdArquivoExterno | nvarchar(400) NULL |
+##03 Colunas | HUB.HUBOpportunityAnexo | MensagemErro | nvarchar(1000) NULL |
+##03 Colunas | HUB.HUBOpportunityAnexo | ModificadoPorEmail | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunityAnexo | ModifiedDate | datetime2(3) NULL |
+##03 Colunas | HUB.HUBOpportunityAnexo | NomeArquivoOriginal | nvarchar(255) NOT NULL |
+##03 Colunas | HUB.HUBOpportunityAnexo | Provedor | nvarchar(30) NOT NULL |
+##03 Colunas | HUB.HUBOpportunityAnexo | Situacao | tinyint NOT NULL DEFAULT ((1)) |
+##03 Colunas | HUB.HUBOpportunityAnexo | TamanhoBytes | bigint NULL |
+##03 Colunas | HUB.HUBOpportunityAnexo | UrlArquivo | nvarchar(2000) NULL |
+##03 Colunas | HUB.HUBOpportunityAnexoCategoria | Aba | nvarchar(30) NULL |
+##03 Colunas | HUB.HUBOpportunityAnexoCategoria | Ativa | bit NOT NULL DEFAULT ((1)) |
+##03 Colunas | HUB.HUBOpportunityAnexoCategoria | Codigo | nvarchar(50) NOT NULL |
+##03 Colunas | HUB.HUBOpportunityAnexoCategoria | CreatedDate | datetime2(3) NOT NULL DEFAULT (sysutcdatetime()) |
+##03 Colunas | HUB.HUBOpportunityAnexoCategoria | Id | int NOT NULL IDENTITY |
+##03 Colunas | HUB.HUBOpportunityAnexoCategoria | ModifiedDate | datetime2(3) NULL |
+##03 Colunas | HUB.HUBOpportunityAnexoCategoria | Nome | nvarchar(200) NOT NULL |
+##03 Colunas | HUB.HUBOpportunityAnexoCategoria | Obrigatoria | bit NOT NULL DEFAULT ((0)) |
+##03 Colunas | HUB.HUBOpportunityAnexoCategoria | Ordem | int NOT NULL DEFAULT ((0)) |
+##03 Colunas | HUB.HUBOpportunityAnexoCategoria | Responsavel | nvarchar(100) NULL |
+##03 Colunas | HUB.HUBOpportunityAnexoCategoria | Teste | bit NOT NULL DEFAULT ((0)) |
+##03 Colunas | HUB.HUBOpportunityAnexoConteudo | AnexoId | bigint NOT NULL |
+##03 Colunas | HUB.HUBOpportunityAnexoConteudo | Conteudo | varbinary(max) NOT NULL |
+##03 Colunas | HUB.HUBOpportunityAnexoConteudo | CreatedDate | datetime2(3) NOT NULL DEFAULT (sysutcdatetime()) |
+##03 Colunas | HUB.HUBOpportunityAnexoNaoAplicavel | CategoriaId | int NOT NULL |
+##03 Colunas | HUB.HUBOpportunityAnexoNaoAplicavel | DataMarcacao | datetime2(7) NOT NULL DEFAULT (sysutcdatetime()) |
+##03 Colunas | HUB.HUBOpportunityAnexoNaoAplicavel | HUBOpportunityId | bigint NOT NULL |
+##03 Colunas | HUB.HUBOpportunityAnexoNaoAplicavel | MarcadoPorEmail | nvarchar(256) NOT NULL |
+##03 Colunas | HUB.HUBOpportunityComentario | Comentario | nvarchar(max) NOT NULL |
+##03 Colunas | HUB.HUBOpportunityComentario | CriadoPorEmail | nvarchar(256) NOT NULL |
+##03 Colunas | HUB.HUBOpportunityComentario | CriadoPorNome | nvarchar(256) NULL |
+##03 Colunas | HUB.HUBOpportunityComentario | DataCriacao | datetime2(7) NOT NULL DEFAULT (sysdatetime()) |
+##03 Colunas | HUB.HUBOpportunityComentario | HUBOpportunityId | bigint NOT NULL |
+##03 Colunas | HUB.HUBOpportunityComentario | Id | bigint NOT NULL IDENTITY |
+##03 Colunas | HUB.HUBOpportunityPesquisaQsa | Cpf | varchar(11) NOT NULL |
+##03 Colunas | HUB.HUBOpportunityPesquisaQsa | CriadoPorEmail | nvarchar(256) NOT NULL |
+##03 Colunas | HUB.HUBOpportunityPesquisaQsa | DataCriacao | datetime2(7) NOT NULL DEFAULT (sysutcdatetime()) |
+##03 Colunas | HUB.HUBOpportunityPesquisaQsa | Funcao | nvarchar(255) NOT NULL |
+##03 Colunas | HUB.HUBOpportunityPesquisaQsa | HUBOpportunityId | bigint NOT NULL |
+##03 Colunas | HUB.HUBOpportunityPesquisaQsa | Id | bigint NOT NULL IDENTITY |
+##03 Colunas | HUB.HUBOpportunityPesquisaQsa | NomeCompleto | nvarchar(255) NOT NULL |
+##03 Colunas | HUB.HUBOpportunityPesquisaQsa | Ordem | int NOT NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | AccessType | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | AdviseAmount | decimal(18,2) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | AdvisePercent | decimal(5,2) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | AreAssetsInvolved | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | AssetJson | nvarchar(max) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | ClientServiceLevel1 | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | ClientServiceLevel2 | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | ClientServiceLevel3 | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | ClientServiceLevel4 | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | ContingentAmount | decimal(18,2) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | ContractingEntity | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | CreatedDate | datetime2(3) NOT NULL DEFAULT (sysutcdatetime()) |
+##03 Colunas | HUB.HUBOpportunitySplit | CrossBusinessOfferingJson | nvarchar(max) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | ExternalSubcontractorJson | nvarchar(max) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | GlobalRegionalDeliveryCenter | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | GrowthPlatformsJson | nvarchar(max) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | HUBOpportunityId | bigint NOT NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | Id | bigint NOT NULL IDENTITY |
+##03 Colunas | HUB.HUBOpportunitySplit | ImplementAmount | decimal(18,2) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | ImplementPercent | decimal(5,2) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | IncludesGrowthPlatforms | nvarchar(50) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | LocalBusiness | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | LocalClientServiceLevel | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | LocalClientServiceLevel5 | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | LocalClientServiceLevel6 | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | MemberFirm | nvarchar(100) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | ModifiedDate | datetime2(3) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | NonRecurringAmount | decimal(18,2) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | OfficeLocation | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | OperateAmount | decimal(18,2) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | OperatePercent | decimal(5,2) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | Ordem | int NOT NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | RecurringAmount | decimal(18,2) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | RecurringAmountPerYear | decimal(18,2) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | SplitAmount | decimal(18,2) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | SplitAmountUsd | decimal(18,2) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | SplitGeography | nvarchar(100) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | SplitLeaderEmail | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | SplitLeaderNome | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | SplitManagerEmail | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | SplitManagerNome | nvarchar(255) NULL |
+##03 Colunas | HUB.HUBOpportunitySplit | SplitPercentage | decimal(5,2) NULL |
+##03 Colunas | HUB.HUBOpportunityTeamMember | AcessoOportunidade | nvarchar(20) NULL |
+##03 Colunas | HUB.HUBOpportunityTeamMember | Ativo | bit NOT NULL DEFAULT ((1)) |
+##03 Colunas | HUB.HUBOpportunityTeamMember | CriadoPorEmail | nvarchar(256) NOT NULL |
+##03 Colunas | HUB.HUBOpportunityTeamMember | DataCriacao | datetime2(7) NOT NULL DEFAULT (sysdatetime()) |
+##03 Colunas | HUB.HUBOpportunityTeamMember | HUBOpportunityId | bigint NOT NULL |
+##03 Colunas | HUB.HUBOpportunityTeamMember | Id | bigint NOT NULL IDENTITY |
+##03 Colunas | HUB.HUBOpportunityTeamMember | PapelOportunidade | nvarchar(100) NULL |
+##03 Colunas | HUB.HUBOpportunityTeamMember | PapelSalesCredit | nvarchar(100) NULL |
+##03 Colunas | HUB.HUBOpportunityTeamMember | ParticipacaoPercentual | decimal(5,2) NULL |
+##03 Colunas | HUB.HUBOpportunityTeamMember | SalesCreditPercentual | decimal(5,2) NULL |
+##03 Colunas | HUB.HUBOpportunityTeamMember | TeamAdmin | bit NOT NULL DEFAULT ((0)) |
+##03 Colunas | HUB.HUBOpportunityTeamMember | UsuarioEmail | nvarchar(256) NOT NULL |
+##03 Colunas | HUB.HUBOpportunityTeamMember | UsuarioNome | nvarchar(256) NULL |
+##03 Colunas | HUB.ServiceLineL3 | Id | bigint NOT NULL IDENTITY |
+##03 Colunas | HUB.ServiceLineL3 | ServiceLineL3 | nvarchar(255) NULL |
+##03 Colunas | HUB.ServiceLineL3 | SharePointId | int NOT NULL |
+##03 Colunas | HUB.ServiceLineL4 | Id | bigint NOT NULL IDENTITY |
+##03 Colunas | HUB.ServiceLineL4 | ServiceLineL3 | nvarchar(255) NULL |
+##03 Colunas | HUB.ServiceLineL4 | ServiceLineL4 | nvarchar(255) NULL |
+##03 Colunas | HUB.ServiceLineL4 | SharePointId | int NOT NULL |
+##03 Colunas | HUB.ServiceLineL5 | Id | bigint NOT NULL IDENTITY |
+##03 Colunas | HUB.ServiceLineL5 | ServiceLineL4 | nvarchar(255) NULL |
+##03 Colunas | HUB.ServiceLineL5 | ServiceLineL5 | nvarchar(255) NULL |
+##03 Colunas | HUB.ServiceLineL5 | SharePointId | int NOT NULL |
+##04 Restricoes | HUB.HUBOpportunityAnexoConteudo | PRIMARY KEY | PRIMARY_KEY_CONSTRAINT (AnexoId) |
+##04 Restricoes | HUB.HUBOpportunityComentario | PRIMARY KEY | PRIMARY_KEY_CONSTRAINT (Id) |
+##04 Restricoes | HUB.HUBOpportunities | PRIMARY KEY | PRIMARY_KEY_CONSTRAINT (Id) |
+##04 Restricoes | HUB.HUBOpportunityTeamMember | PRIMARY KEY | PRIMARY_KEY_CONSTRAINT (Id) |
+##04 Restricoes | HUB.HUBOpportunitySplit | PRIMARY KEY | PRIMARY_KEY_CONSTRAINT (Id) |
+##04 Restricoes | HUB.ERSOpcoesEscolha | PRIMARY KEY | PRIMARY_KEY_CONSTRAINT (Id) |
+##04 Restricoes | HUB.ServiceLineL3 | PRIMARY KEY | PRIMARY_KEY_CONSTRAINT (Id) |
+##04 Restricoes | HUB.ServiceLineL4 | PRIMARY KEY | PRIMARY_KEY_CONSTRAINT (Id) |
+##04 Restricoes | HUB.ServiceLineL5 | PRIMARY KEY | PRIMARY_KEY_CONSTRAINT (Id) |
+##04 Restricoes | HUB.HUBOpportunityPesquisaQsa | PRIMARY KEY | PRIMARY_KEY_CONSTRAINT (Id) |
+##04 Restricoes | HUB.HUBOpportunityAnexoNaoAplicavel | PRIMARY KEY | PRIMARY_KEY_CONSTRAINT (HUBOpportunityId,CategoriaId) |
+##04 Restricoes | HUB.HUBOpportunityAnexoCategoria | PRIMARY KEY | PRIMARY_KEY_CONSTRAINT (Id) |
+##04 Restricoes | HUB.HUBOpportunityAnexo | PRIMARY KEY | PRIMARY_KEY_CONSTRAINT (Id) |
+##04 Restricoes | HUB.HUBOpportunityAnexoCategoria | UQ_HUBOpportunityAnexoCategoria_Codigo | UNIQUE_CONSTRAINT (Codigo) |
+##04 Restricoes | HUB.HUBOpportunityAnexoConteudo | FK_HUBOpportunityAnexoConteudo_Anexo | FOREIGN KEY -> HUB.HUBOpportunityAnexo CASCADE |
+##04 Restricoes | HUB.HUBOpportunityComentario | FK_HUBOpportunityComentario_HUBOpportunities | FOREIGN KEY -> HUB.HUBOpportunities NO_ACTION |
+##04 Restricoes | HUB.HUBOpportunityTeamMember | FK_HUBOpportunityTeamMember_HUBOpportunities | FOREIGN KEY -> HUB.HUBOpportunities CASCADE |
+##04 Restricoes | HUB.HUBOpportunitySplit | FK_HUBOpportunitySplit_HUBOpportunities | FOREIGN KEY -> HUB.HUBOpportunities CASCADE |
+##04 Restricoes | HUB.HUBOpportunityPesquisaQsa | FK_HUBOpportunityPesquisaQsa_HUBOpportunities | FOREIGN KEY -> HUB.HUBOpportunities CASCADE |
+##04 Restricoes | HUB.HUBOpportunityAnexoNaoAplicavel | FK_HUBOpportunityAnexoNaoAplicavel_HUBOpportunities | FOREIGN KEY -> HUB.HUBOpportunities CASCADE |
+##04 Restricoes | HUB.HUBOpportunityAnexoNaoAplicavel | FK_HUBOpportunityAnexoNaoAplicavel_Categoria | FOREIGN KEY -> HUB.HUBOpportunityAnexoCategoria NO_ACTION |
+##04 Restricoes | HUB.HUBOpportunityAnexo | FK_HUBOpportunityAnexo_HUBOpportunities | FOREIGN KEY -> HUB.HUBOpportunities NO_ACTION |
+##04 Restricoes | HUB.HUBOpportunityAnexo | FK_HUBOpportunityAnexo_Categoria | FOREIGN KEY -> HUB.HUBOpportunityAnexoCategoria NO_ACTION |
+##04 Restricoes | HUB.HUBOpportunityAnexo | CK_HUBOpportunityAnexo_Removido | CHECK ([Situacao]<>(4) OR [ExclusaoLogica]=(1)) |
+##04 Restricoes | HUB.HUBOpportunityAnexoCategoria | CK_HUBOpportunityAnexoCategoria_Aba | CHECK ([Aba] IS NULL OR ([Aba]=N'ORCAMENTO' OR [Aba]=N'RISCO' OR [Aba]=N'INDEPENDENCIA' OR [Aba]=N'KYC')) |
+##04 Restricoes | HUB.HUBOpportunities | CK_HUBOpportunities_BillingArrangementJson | CHECK ([BillingArrangementJson] IS NULL OR left([BillingArrangementJson],(1))=N'[' AND right([BillingArrangementJson],(1))=N']') |
+##04 Restricoes | HUB.HUBOpportunities | CK_HUBOpportunities_ClientesAdicionaisJson | CHECK ([ClientesAdicionaisJson] IS NULL OR left([ClientesAdicionaisJson],(1))=N'[' AND right([ClientesAdicionaisJson],(1))=N']') |
+##04 Restricoes | HUB.HUBOpportunities | CK_HUBOpportunities_RecurringValoresJson | CHECK ([RecurringValoresJson] IS NULL OR left([RecurringValoresJson],(1))=N'[' AND right([RecurringValoresJson],(1))=N']') |
+##04 Restricoes | HUB.HUBOpportunities | CK_HUBOpportunities_PesquisasAdicionaisJson | CHECK ([PesquisasAdicionaisJson] IS NULL OR left([PesquisasAdicionaisJson],(1))=N'[' AND right([PesquisasAdicionaisJson],(1))=N']') |
+##04 Restricoes | HUB.HUBOpportunitySplit | CK_HUBOpportunitySplit_CrossBusinessOfferingJson | CHECK ([CrossBusinessOfferingJson] IS NULL OR left([CrossBusinessOfferingJson],(1))=N'[' AND right([CrossBusinessOfferingJson],(1))=N']') |
+##04 Restricoes | HUB.HUBOpportunitySplit | CK_HUBOpportunitySplit_ExternalSubcontractorJson | CHECK ([ExternalSubcontractorJson] IS NULL OR left([ExternalSubcontractorJson],(1))=N'[' AND right([ExternalSubcontractorJson],(1))=N']') |
+##04 Restricoes | HUB.HUBOpportunitySplit | CK_HUBOpportunitySplit_GrowthPlatformsJson | CHECK ([GrowthPlatformsJson] IS NULL OR left([GrowthPlatformsJson],(1))=N'[' AND right([GrowthPlatformsJson],(1))=N']') |
+##04 Restricoes | HUB.HUBOpportunitySplit | CK_HUBOpportunitySplit_AssetJson | CHECK ([AssetJson] IS NULL OR left([AssetJson],(1))=N'[' AND right([AssetJson],(1))=N']') |
+##04 Restricoes | HUB.HUBOpportunityAnexo | CK_HUBOpportunityAnexo_Situacao | CHECK ([Situacao]>=(1) AND [Situacao]<=(4)) |
+##04 Restricoes | HUB.HUBOpportunityAnexo | CK_HUBOpportunityAnexo_Provedor | CHECK (len([Provedor])>(0)) |
+##04 Restricoes | HUB.HUBOpportunityAnexo | CK_HUBOpportunityAnexo_TamanhoBytes | CHECK ([TamanhoBytes] IS NULL OR [TamanhoBytes]>=(0)) |
+##04 Restricoes | HUB.HUBOpportunityAnexo | CK_HUBOpportunityAnexo_Disponivel | CHECK ([Situacao]<>(2) OR [IdArquivoExterno] IS NOT NULL OR [UrlArquivo] IS NOT NULL) |
+##05 Indices | HUB.ERSOpcoesEscolha | IX_ERSOpcoesEscolha_NomeInterno | NONCLUSTERED | NomeInterno,Opcao (inc),Ordem (inc) |
+##05 Indices | HUB.HUBOpportunities | IX_HUBOpportunities_AnalistaAtendimentoEmail | NONCLUSTERED | AnalistaAtendimentoEmail |
+##05 Indices | HUB.HUBOpportunities | IX_HUBOpportunities_CriadoPorEmail | NONCLUSTERED | CriadoPorEmail,ExclusaoLogica (inc),StatusSolicitacao (inc) |
+##05 Indices | HUB.HUBOpportunities | IX_HUBOpportunities_Listagem | NONCLUSTERED | ExclusaoLogica,CriadoPorEmail,StatusSolicitacao,CreatedDate (inc),ModifiedDate (inc) |
+##05 Indices | HUB.HUBOpportunityAnexo | IX_HUBOpportunityAnexo_Opportunity | NONCLUSTERED | HUBOpportunityId,ExclusaoLogica,CategoriaId (inc),CreatedDate (inc),CriadoPorEmail (inc),NomeArquivoOriginal (inc),Provedor (inc),Situacao (inc),TamanhoBytes (inc) |
+##05 Indices | HUB.HUBOpportunityAnexo | IX_HUBOpportunityAnexo_Pendentes | NONCLUSTERED | Situacao,CreatedDate | WHERE ([Situacao] IN ((1), (3))) |
+##05 Indices | HUB.HUBOpportunityAnexo | UX_HUBOpportunityAnexo_IdArquivoExterno | NONCLUSTERED UNIQUE | IdArquivoExterno | WHERE ([IdArquivoExterno] IS NOT NULL) |
+##05 Indices | HUB.HUBOpportunityComentario | IX_HUBOpportunityComentario_Solicitacao_Data | NONCLUSTERED | HUBOpportunityId,DataCriacao |
+##05 Indices | HUB.HUBOpportunityPesquisaQsa | IX_HUBOpportunityPesquisaQsa_HUBOpportunityId | NONCLUSTERED | HUBOpportunityId |
+##05 Indices | HUB.HUBOpportunitySplit | IX_HUBOpportunitySplit_Opportunity | NONCLUSTERED | HUBOpportunityId,Ordem |
+##05 Indices | HUB.HUBOpportunityTeamMember | IX_HUBOpportunityTeamMember_Solicitacao | NONCLUSTERED | HUBOpportunityId |
+##05 Indices | HUB.ServiceLineL4 | IX_ServiceLineL4_ServiceLineL3 | NONCLUSTERED | ServiceLineL3 |
+##05 Indices | HUB.ServiceLineL5 | IX_ServiceLineL5_ServiceLineL4 | NONCLUSTERED | ServiceLineL4 |
+#i05b Indices da tabela de acesso | Opportunity.OpportunitySecurityAccess | PK__Opportun__3214EC0733A6A523 | Id |
+#i05b Indices da tabela de acesso | Opportunity.OpportunitySecurityAccess | IX_OpportunitySecurityAccess | UserEmail |
+#i05b Indices da tabela de acesso | Opportunity.OpportunitySecurityAccess | IX_OpportunitySecurityAccess_1 | UserID_SmartNet |
+#i05b Indices da tabela de acesso | Opportunity.OpportunitySecurityAccess | IX_OpportunitySecurityAccess_2 | UserName |
+#i05b Indices da tabela de acesso | Opportunity.OpportunitySecurityAccess | IX_OpportunitySecurityAccess_3 | OppId |
+#i05b Indices da tabela de acesso | Opportunity.OpportunitySecurityAccess | IX_OpportunitySecurityAccess_UserEmail_Projeto | UserEmail |
+#i05b Indices da tabela de acesso | Opportunity.OpportunitySecurityAccess | IX_OpportunitySecurityAccess_Projeto_UserEmail | ServiceProjectName |
+##06 Modulos do HUB | HUB.fn_GetOpportunitiesByUserAccess |  | SQL_INLINE_TABLE_VALUED_FUNCTION |
+##07 Listas | AberturaNovoEngagement |  | 2 linhas, 2 distintas |
+##07 Listas | AnalistaResponsavelBck |  | 1 linhas, 1 distintas |
+##07 Listas | Bid_Type__c |  | 3 linhas, 3 distintas |
+##07 Listas | Business |  | 4 linhas, 4 distintas |
+##07 Listas | CidadedeEmissaodoFaturamento |  | 14 linhas, 14 distintas |
+##07 Listas | ClientServiceLevel1 |  | 4 linhas, 4 distintas |
+##07 Listas | ClientServiceLevel2 |  | 16 linhas, 16 distintas |
+##07 Listas | ClientServiceLevel3 |  | 45 linhas, 45 distintas |
+##07 Listas | ClientServiceLevel4 |  | 118 linhas, 118 distintas |
+##07 Listas | CurrencyIsoCode |  | 156 linhas, 156 distintas |
+##07 Listas | DccsExistente |  | 2 linhas, 2 distintas |
+##07 Listas | DeloitteparaoFaturamento |  | 8 linhas, 8 distintas |
+##07 Listas | ForecastCategory |  | 6 linhas, 6 distintas |
+##07 Listas | ForecastCategoryName |  | 5 linhas, 5 distintas |
+##07 Listas | G2G_Incumbent |  | 3 linhas, 3 distintas |
+##07 Listas | G2G_Status |  | 4 linhas, 4 distintas |
+##07 Listas | G2G_YesNoNA |  | 3 linhas, 3 distintas |
+##07 Listas | gCRM_Access_Type__c |  | 4 linhas, 4 distintas |
+##07 Listas | gCRM_Additional_Closed_Reasons__c |  | 28 linhas, 28 distintas |
+##07 Listas | gCRM_Are_Assets_Involved__c |  | 2 linhas, 2 distintas |
+##07 Listas | gCRM_Are_Orals_Anticipated__c |  | 2 linhas, 2 distintas |
+##07 Listas | gCRM_Are_There_Opportunity_Alliances__c |  | 2 linhas, 2 distintas |
+##07 Listas | gCRM_Attributable_To_TPP_Pref_Provider__c |  | 2 linhas, 2 distintas |
+##07 Listas | gCRM_Billing_Arrangement__c |  | 9 linhas, 9 distintas |
+##07 Listas | gCRM_Brand_Rating__c |  | 3 linhas, 3 distintas |
+##07 Listas | gCRM_Client_Service_L1__c |  | 5 linhas, 5 distintas |
+##07 Listas | gCRM_Country__c |  | 252 linhas, 252 distintas |
+##07 Listas | gCRM_Data_Admin_Group__c |  | 60 linhas, 60 distintas |
+##07 Listas | gCRM_Engagement_Industry__c |  | 7 linhas, 7 distintas |
+##07 Listas | gCRM_Engagement_Sector__c |  | 21 linhas, 21 distintas |
+##07 Listas | gCRM_Function_Level_1__c |  | 5 linhas, 5 distintas |
+##07 Listas | gCRM_Function_Level_2__c |  | 25 linhas, 25 distintas |
+##07 Listas | gCRM_Function_Level_3__c |  | 66 linhas, 66 distintas |
+##07 Listas | gCRM_Industry__c |  | 7 linhas, 7 distintas |
+##07 Listas | gCRM_Is_FastTrack_Opportunity__c |  | 2 linhas, 2 distintas |
+##07 Listas | gCRM_Is_this_a_Child_Framework_Agreement__c |  | 2 linhas, 2 distintas |
+##07 Listas | gCRM_Is_this_a_Parent_Framework_Agreemen__c |  | 2 linhas, 2 distintas |
+##07 Listas | gCRM_Office_Location__c |  | 1679 linhas, 1679 distintas |
+##07 Listas | gCRM_Orals_Rating__c |  | 3 linhas, 3 distintas |
+##07 Listas | gCRM_Pricing_Rating__c |  | 3 linhas, 3 distintas |
+##07 Listas | gCRM_Primary_Categorisation__c |  | 13 linhas, 13 distintas |
+##07 Listas | gCRM_Primary_Cluster__c |  | 107 linhas, 107 distintas |
+##07 Listas | gCRM_Reason_for_Won_Lost_Abandoned__c |  | 29 linhas, 29 distintas |
+##07 Listas | gCRM_Referral_Source_Category__c |  | 8 linhas, 8 distintas |
+##07 Listas | gCRM_Renewal_Status__c |  | 5 linhas, 5 distintas |
+##07 Listas | gCRM_Solution_Rating__c |  | 3 linhas, 3 distintas |
+##07 Listas | gCRM_Source_of_Opportunity__c |  | 7 linhas, 7 distintas |
+##07 Listas | gCRM_Team_Rating__c |  | 3 linhas, 3 distintas |
+##07 Listas | gCRM_Will_There_Be_An_RFP_Process__c |  | 2 linhas, 2 distintas |
+##07 Listas | Green_Dot_US__c |  | 5 linhas, 5 distintas |
+##07 Listas | HaveraInteracaoEntidadeLocal |  | 2 linhas, 2 distintas |
+##07 Listas | HonorariosContingentes |  | 2 linhas, 2 distintas |
+##07 Listas | IMO_SGO |  | 7 linhas, 7 distintas |
+##07 Listas | InvestorDevelopInnovationEngagement |  | 2 linhas, 2 distintas |
+##07 Listas | LeadSource |  | 11 linhas, 11 distintas |
+##07 Listas | LocalClientServiceLevel |  | 710 linhas, 710 distintas |
+##07 Listas | NivelSuporte |  | 2 linhas, 2 distintas |
+##07 Listas | OfferClassifiedAsNonTraditionalBM |  | 2 linhas, 2 distintas |
+##07 Listas | Operate |  | 2 linhas, 2 distintas |
+##07 Listas | OperateType |  | 2 linhas, 2 distintas |
+##07 Listas | OportunidadeJaCriada |  | 2 linhas, 2 distintas |
+##07 Listas | Oralliance |  | 2 linhas, 2 distintas |
+##07 Listas | OutrasEmpresasEnvolvidas |  | 2 linhas, 2 distintas |
+##07 Listas | OutrasServiceLines |  | 2 linhas, 2 distintas |
+##07 Listas | PDD |  | 2 linhas, 2 distintas |
+##07 Listas | RiscoCliente |  | 3 linhas, 3 distintas |
+##07 Listas | RiscoFinal |  | 3 linhas, 3 distintas |
+##07 Listas | RiscoTrabalho |  | 3 linhas, 3 distintas |
+##07 Listas | ServiceClassifiedAsInnovation |  | 2 linhas, 2 distintas |
+##07 Listas | StageName |  | 10 linhas, 10 distintas |
+##07 Listas | StatusAtendimento |  | 6 linhas, 6 distintas |
+##07 Listas | StatusBck |  | 6 linhas, 6 distintas |
+##07 Listas | StatusCriacaoOportunidade |  | 6 linhas, 6 distintas |
+##07 Listas | StatusDccs |  | 7 linhas, 7 distintas |
+##07 Listas | StatusDesc |  | 6 linhas, 6 distintas |
+##07 Listas | StatusDrms |  | 12 linhas, 12 distintas |
+##07 Listas | StatusEngagement |  | 6 linhas, 6 distintas |
+##07 Listas | StatusPaf |  | 6 linhas, 6 distintas |
+##07 Listas | StatusPmr |  | 6 linhas, 6 distintas |
+##07 Listas | StatusProposta |  | 5 linhas, 5 distintas |
+##07 Listas | StatusSrm |  | 6 linhas, 6 distintas |
+##07 Listas | StrategicGrowthOffering |  | 6 linhas, 6 distintas |
+##07 Listas | Tags |  | 22 linhas, 22 distintas |
+##07 Listas | TeamMemberPapelOportunidade |  | 10 linhas, 10 distintas |
+##07 Listas | TeamMemberPapelSalesCredit |  | 4 linhas, 4 distintas |
+##07 Listas | TipoDocumento |  | 3 linhas, 3 distintas |
+##07 Listas | TipoEngagement |  | 3 linhas, 3 distintas |
+##07 Listas | TipoRequisicao |  | 6 linhas, 6 distintas |
+##07 Listas | TipoTarget |  | 6 linhas, 6 distintas |
+##07 Listas | Type |  | 3 linhas, 3 distintas |
+##07 Listas | UtilizacaoTerceiros |  | 2 linhas, 2 distintas |
+##07 Listas | UtilizarDrmsExistente |  | 2 linhas, 2 distintas |
+##07 Listas | ValidacaoDrmsHub |  | 2 linhas, 2 distintas |
+##08 Service Lines | L3 |  | 8 |
+##08 Service Lines | L4 |  | 25 |
+##08 Service Lines | L5 |  | 243 |
+##08 Service Lines | L4 sem L3 |  | 0 | OK
+##08 Service Lines | L5 sem L4 |  | 0 | OK
+##09 Anexos tipos | BCK_ACOES_DCCS | Ações DCCS | Ativa=0 | Ordem=30 | Aba=KYC | Responsavel=Gerente |
+##09 Anexos tipos | BCK_BCKS | BCK | Ativa=1 | Ordem=10 | Aba=KYC | Responsavel=Time de Suporte ou API |
+##09 Anexos tipos | BCK_QSA_EMPRESAS | QSA | Ativa=1 | Ordem=20 | Aba=KYC | Responsavel=Time de Suporte ou API |
+##09 Anexos tipos | BCK_RESULTADO_DCCS | Resultado DCCS | Ativa=0 | Ordem=20 | Aba=KYC | Responsavel=Time Suporte |
+##09 Anexos tipos | BCK_SRM_APROVADO | SRM Aprovado | Ativa=0 | Ordem=10 | Aba=KYC | Responsavel=Gerente |
+##09 Anexos tipos | IND_DCCS_ACOES | DCCS - Ações | Ativa=1 | Ordem=140 | Aba=INDEPENDENCIA | Responsavel=- |
+##09 Anexos tipos | IND_DCCS_RESULTADO | DCCS - Resultado | Ativa=1 | Ordem=130 | Aba=INDEPENDENCIA | Responsavel=- |
+##09 Anexos tipos | IND_DESC_PESQUISA | DESC - Pesquisa | Ativa=1 | Ordem=110 | Aba=INDEPENDENCIA | Responsavel=- |
+##09 Anexos tipos | IND_SRM_APROVADO | SRM aprovado | Ativa=1 | Ordem=120 | Aba=INDEPENDENCIA | Responsavel=- |
+##09 Anexos tipos | ORC_ACEITE_CLIENTE | Aceite do cliente | Ativa=1 | Ordem=320 | Aba=ORCAMENTO | Responsavel=- |
+##09 Anexos tipos | ORC_PROPOSTA_FINAL | Proposta Final | Ativa=1 | Ordem=310 | Aba=ORCAMENTO | Responsavel=- |
+##09 Anexos tipos | RSC_CALCULADORA_RISCO | Calculadora de risco (aplicável T&T) | Ativa=1 | Ordem=260 | Aba=RISCO | Responsavel=- |
+##09 Anexos tipos | RSC_DRMS_APROVADO | DRMS aprovado | Ativa=1 | Ordem=250 | Aba=RISCO | Responsavel=- |
+##09 Anexos tipos | RSC_MEMORANDO | Memorando (aplicável Auditoria) | Ativa=1 | Ordem=240 | Aba=RISCO | Responsavel=- |
+##09 Anexos tipos | RSC_PAF_DRAFT | PAF draft (aplicável apenas SR&T e T&T) | Ativa=1 | Ordem=230 | Aba=RISCO | Responsavel=- |
+##09 Anexos tipos | RSC_PMR | PMR (se aplicável) | Ativa=1 | Ordem=210 | Aba=RISCO | Responsavel=- |
+##09 Anexos tipos | RSC_PROPOSTA_DRAFT | Proposta draft | Ativa=1 | Ordem=220 | Aba=RISCO | Responsavel=- |
+##10 URLs | /FormularioSolicitacao | frontend | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacao | menu | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacao/Analistas | frontend | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacao/BuscarPessoas | frontend | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacao/Detalhes/{id} | frontend | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacao/Editar/{id} | frontend | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacao/Excluir/{id} | frontend | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacao/Exportar | frontend | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacao/Index | frontend | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacao/Listar | frontend | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacao/Novo | frontend | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacao/Obter/{id} | frontend | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacao/Opcoes | frontend | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacao/Resumo | frontend | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacao/SalvarRascunho | frontend | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacao/ServiceLines3 | frontend | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacao/ServiceLines4 | frontend | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacao/Submeter | frontend | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacaoAnexos/Baixar/{id} | frontend | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacaoAnexos/Configuracao | frontend | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacaoAnexos/Enviar/{id} | frontend | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacaoAnexos/Listar/{id} | frontend | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacaoAnexos/Remover/{id} | frontend | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacaoCliente/Consultar | frontend | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacaoComentarios/Incluir/{id} | frontend | 1 permissão(ões), 3 perfil(is) |
+##10 URLs | /FormularioSolicitacaoComentarios/Listar/{id} | frontend | 1 permissão(ões), 3 perfil(is) |
+#i11 Solicitacoes | sem criador |  | 0 |
+#i11 Solicitacoes | sem título |  | 0 |
+#i11 Solicitacoes | título ZZTESTE- (roteiro de teste) |  | 0 |
+##11 Solicitacoes | splits sem solicitação |  | 0 | OK
+#i11 Solicitacoes | ID da integração repetido (não excluídas) |  | 0 | OK

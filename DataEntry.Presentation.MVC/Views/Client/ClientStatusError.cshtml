@@ -1,0 +1,24 @@
+﻿@{
+    ViewData["Title"] = "Situação Cadastral";
+}
+
+<div class="container mt-5">
+
+    <div class="card shadow-lg border-danger">
+        <div class="card-header bg-danger text-white">
+            <h4 class="mb-0">Atenção</h4>
+        </div>
+
+        <div class="card-body">
+            <p class="fs-5">
+                Não é possível criar/editar a conta: o CNPJ informado está INATIVO na Receita Federal
+            </p>
+            
+            @* <a href="/Client/Manage" class="btn btn-primary mt-3"> *@
+            <a href="@Url.Action("Manage", "Client")" class="btn btn-primary mt-3">
+                Voltar
+            </a>
+        </div>
+    </div>
+
+</div>

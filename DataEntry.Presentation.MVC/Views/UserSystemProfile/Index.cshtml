@@ -1,0 +1,60 @@
+﻿@model IEnumerable<DataEntry.Presentation.MVC.ViewModels.UserSystemProfileViewModel>
+
+@{
+    ViewData["Title"] = "Usuários x Perfis";
+}
+
+<h1>Usuários x Perfis</h1>
+
+<form id="deleteForm" method="post" asp-controller="UserSystemProfile" asp-action="Delete" style="display:none;">
+    @Html.AntiForgeryToken()
+    @Html.Hidden("id", "")
+</form>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Criar Nova Associação</a>
+</p>
+
+<table class="table table-striped table-bordered datatable">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.First().User.Email)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.First().SystemProfile.Name)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(modelItem => item.User.Email)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.SystemProfile.Name)
+                </td>
+                <td>
+                    <a class="btn btn-outline-secondary btn-sm" onclick="return submitDelete(@item.Id)">
+                        Excluir
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<script>
+    function submitDelete(id) {
+        if (confirm("Tem certeza que deseja excluir esta associação?")) {
+            const form = document.getElementById("deleteForm");
+            form.querySelector('input[name="id"]').value = id;
+            form.submit();
+            return true;
+        }
+        return false;
+    }
+</script>

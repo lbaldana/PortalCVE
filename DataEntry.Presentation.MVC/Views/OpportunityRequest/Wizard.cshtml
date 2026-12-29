@@ -1,0 +1,839 @@
+@model DataEntry.Presentation.MVC.ViewModels.OpportunityRequestWizardViewModel
+
+@{
+    ViewData["Title"] = "Dados para Oportunidade";
+    const string hubInfo = "Deverá habilitar apenas para o Hub preencher.";
+}
+
+<link rel="stylesheet" href="~/css/opportunity-request.css" asp-append-version="true" />
+
+<div id="oprApp" class="container-fluid py-3 opr" data-id="@Model.OpportunityRequestId">
+    @Html.AntiForgeryToken()
+
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h4 class="mb-0">Solicitação de oportunidade <span class="text-muted">#@Model.OpportunityRequestId</span></h4>
+        <div class="d-flex align-items-center gap-2">
+            <span id="oprStatusBadge" class="badge bg-secondary"></span>
+            <a href="/OpportunityRequest" class="btn btn-sm btn-outline-secondary"><i class="bi bi-list-ul"></i> Minhas solicitações</a>
+        </div>
+    </div>
+
+    <!-- Abas principais -->
+    <ul id="oprMainTabs" class="opr-main-tabs"></ul>
+
+    <!-- Sub-etapas de "Dados para Oportunidade" -->
+    <ul id="oprSubTabs" class="opr-sub-tabs"></ul>
+
+    <div id="oprLoading" class="text-center py-5">
+        <div class="spinner-border text-success" role="status"></div>
+        <div class="mt-2 text-muted">Carregando...</div>
+    </div>
+
+    <div id="oprBody" class="opr-body d-none">
+
+        <!-- ===================================================================== 1. DADOS GERAIS -->
+        <section class="opr-step" data-step="1">
+            <div class="opr-errors"></div>
+            <div class="alert alert-success-subtle opr-hint">
+                <i class="bi bi-info-circle"></i> Dados gerais da solicitação. Os campos de retorno da integração ficam somente leitura.
+            </div>
+
+            <h6 class="opr-section">Dados do Cliente</h6>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label required-label" for="oprDocType">Tipo de documento</label>
+                    <select id="oprDocType" class="form-select form-select-sm" data-path="documentTypeId" data-type="int">
+                        <option value="">Selecione...</option>
+                        <option value="2">CNPJ</option>
+                        <option value="1">CPF</option>
+                        <option value="3">NIF</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label required-label" for="oprDocNumber">Número do documento</label>
+                    <div class="input-group input-group-sm">
+                        <input id="oprDocNumber" class="form-control" data-path="documentNumber" autocomplete="off" />
+                        <button id="oprLookupBtn" type="button" class="btn btn-outline-success" title="Consultar no Portal de Clientes">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label required-label" for="oprClientName">Nome do cliente</label>
+                    <input id="oprClientName" class="form-control form-control-sm" data-path="clientName" maxlength="250" />
+                </div>
+            </div>
+
+            <!-- Resultado da consulta ao Portal de Clientes -->
+            <div id="oprLookupPanel" class="mt-3" data-field="ClientLookup"></div>
+            <div data-field="ClientConfirmation"></div>
+
+            <h6 class="opr-section">DRMS</h6>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label required-label">Será utilizado um DRMS existente?</label>
+                    <div data-field="UsesExistingDrms">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="oprUsesDrms" id="oprUsesDrmsYes" value="true" data-path="usesExistingDrms" data-type="bool" />
+                            <label class="form-check-label" for="oprUsesDrmsYes">Sim</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="oprUsesDrms" id="oprUsesDrmsNo" value="false" data-path="usesExistingDrms" data-type="bool" />
+                            <label class="form-check-label" for="oprUsesDrmsNo">Não</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="oprDrmsNumber" data-required-when="drms">Número do DRMS</label>
+                    <input id="oprDrmsNumber" class="form-control form-control-sm" data-path="existingDrmsNumber" maxlength="50" />
+                </div>
+                <div class="col-md-4 small text-muted d-flex align-items-end" id="oprDrmsNote"></div>
+            </div>
+
+            <h6 class="opr-section">Pessoas</h6>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Gerente Suplente</label>
+                    <div class="opr-person" data-path="gerenteSuplenteUserId"></div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Sales Manager</label>
+                    <div class="opr-person" data-path="salesManagerUserId"></div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Sales Partner</label>
+                    <div class="opr-person" data-path="salesPartnerUserId"></div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="oprSmPct">Percentual Sales Manager</label>
+                    <div class="input-group input-group-sm">
+                        <input id="oprSmPct" class="form-control text-end opr-percent" data-path="salesManagerPercentage" data-type="decimal" placeholder="0,00" />
+                        <span class="input-group-text">%</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="oprSpPct">Percentual Sales Partner</label>
+                    <div class="input-group input-group-sm">
+                        <input id="oprSpPct" class="form-control text-end opr-percent" data-path="salesPartnerPercentage" data-type="decimal" placeholder="0,00" />
+                        <span class="input-group-text">%</span>
+                    </div>
+                    <div id="oprPctTotal" class="form-text"></div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="oprGip">GIP</label>
+                    <select id="oprGip" class="form-select form-select-sm" data-path="gipCode" data-lookup="GIP"></select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Responsável Hub Riscos</label>
+                    <div class="opr-person" data-path="hubRiscosUserId" data-hub-only></div>
+                    <div class="form-text" id="oprHubRiscosAudit"></div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Responsável Hub Finance</label>
+                    <div class="opr-person" data-path="hubFinanceUserId" data-hub-only></div>
+                    <div class="form-text" id="oprHubFinanceAudit"></div>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <div class="form-text opr-hub-note"><i class="bi bi-lock"></i> Responsáveis do HUB: edição somente pelo time do HUB.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== 2. BASIC INFORMATION -->
+        <section class="opr-step" data-step="2">
+            <div class="opr-errors"></div>
+
+            <h6 class="opr-section">Oportunidade</h6>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" data-req="BasicInfo.OpportunityLeaderUserId">Opportunity Leader</label>
+                    <div class="opr-person" data-path="basicInfo.opportunityLeaderUserId"></div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" data-req="BasicInfo.OpportunityName" for="oprOppName">Opportunity Name</label>
+                    <input id="oprOppName" class="form-control form-control-sm" data-path="basicInfo.opportunityName" maxlength="250" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" data-req="BasicInfo.OpportunityDescription" for="oprOppDesc">Opportunity Description</label>
+                    <textarea id="oprOppDesc" class="form-control form-control-sm opr-counted" rows="2" data-path="basicInfo.opportunityDescription" maxlength="2000"></textarea>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label" data-req="BasicInfo.Stage" for="oprStage">Stage</label>
+                    <select id="oprStage" class="form-select form-select-sm" data-path="basicInfo.stage" data-type="int"></select>
+                    <div class="form-text" id="oprStageNote"></div>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="oprProbability">Probability (%)</label>
+                    <input id="oprProbability" class="form-control form-control-sm text-end" readonly tabindex="-1" data-field="BasicInfo.Probability" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" data-req="BasicInfo.SourceOfOpportunityCode" for="oprSource">Source of Opportunity</label>
+                    <select id="oprSource" class="form-select form-select-sm" data-path="basicInfo.sourceOfOpportunityCode" data-lookup="SOURCE_OF_OPPORTUNITY"></select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" data-req="BasicInfo.OpportunityType">Opportunity Type</label>
+                    <div class="btn-group btn-group-sm d-flex" role="group" data-field="BasicInfo.OpportunityType">
+                        <input type="radio" class="btn-check" name="oprOppType" id="oprOppTypeNew" value="1" data-path="basicInfo.opportunityType" data-type="int" />
+                        <label class="btn btn-outline-success" for="oprOppTypeNew">New</label>
+                        <input type="radio" class="btn-check" name="oprOppType" id="oprOppTypeRenew" value="2" data-path="basicInfo.opportunityType" data-type="int" />
+                        <label class="btn btn-outline-success" for="oprOppTypeRenew">Renew</label>
+                        <input type="radio" class="btn-check" name="oprOppType" id="oprOppTypeExpand" value="3" data-path="basicInfo.opportunityType" data-type="int" />
+                        <label class="btn btn-outline-success" for="oprOppTypeExpand">Expand</label>
+                    </div>
+                </div>
+
+                <div class="col-md-4 d-none" id="oprPredecessorBox">
+                    <label class="form-label required-label" for="oprPredecessor">Código da Opportunity Predecessora</label>
+                    <input id="oprPredecessor" class="form-control form-control-sm" data-path="basicInfo.predecessorOpportunityCode" maxlength="50" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" data-req="BasicInfo.AccountName" for="oprAccountName">Account Name</label>
+                    <input id="oprAccountName" class="form-control form-control-sm" data-path="basicInfo.accountName" maxlength="250" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" data-req="BasicInfo.EnglishAccountName" for="oprEnglishAccount">English Account Name</label>
+                    <input id="oprEnglishAccount" class="form-control form-control-sm" data-path="basicInfo.englishAccountName" maxlength="250" />
+                </div>
+            </div>
+
+            <!-- Encerramento (Closed) -->
+            <div id="oprClosedBox" class="opr-callout mt-3 d-none">
+                <div class="fw-semibold mb-2"><i class="bi bi-flag"></i> Encerramento da oportunidade</div>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label required-label" for="oprClosedReason">Motivo</label>
+                        <select id="oprClosedReason" class="form-select form-select-sm" data-path="basicInfo.closedReasonCode" data-lookup="CLOSED_REASON" data-lookup-parent="stage"></select>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label required-label" for="oprClosedComments">Comentários</label>
+                        <textarea id="oprClosedComments" class="form-control form-control-sm opr-counted" rows="2" maxlength="2000" data-path="basicInfo.closedComments"></textarea>
+                    </div>
+                    <div class="col-md-4 d-none" id="oprCompetitorBasicBox">
+                        <label class="form-label required-label" for="oprCompetitorBasic">Competidor</label>
+                        <select id="oprCompetitorBasic" class="form-select form-select-sm" data-path="basicInfo.competitorCode" data-lookup="COMPETITOR"></select>
+                        <div class="form-text">Indique o competidor (registrado também em Related Details).</div>
+                    </div>
+                </div>
+            </div>
+
+            <h6 class="opr-section">Valores e faturamento</h6>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" data-req="BasicInfo.ContractingCurrencyCode" for="oprCurrency">Contracting Currency</label>
+                    <select id="oprCurrency" class="form-select form-select-sm" data-path="basicInfo.contractingCurrencyCode" data-lookup="CURRENCY"></select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" data-req="BasicInfo.TotalGlobalOpportunityAmount" for="oprTotalAmount">Total Global Opportunity Amount</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text opr-currency-symbol">—</span>
+                        <input id="oprTotalAmount" class="form-control text-end opr-money" data-path="basicInfo.totalGlobalOpportunityAmount" data-type="decimal" placeholder="0,00" />
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" data-req="BasicInfo.BillingArrangement">Billing Arrangement</label>
+                    <div class="opr-multi" data-path="billingArrangement" data-lookup="BILLING_ARRANGEMENT" data-field="BasicInfo.BillingArrangement"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" data-req="BasicInfo.Sgo">SGO</label>
+                    <div class="opr-multi" data-path="sgo" data-lookup="SGO" data-field="BasicInfo.Sgo"></div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" data-req="BasicInfo.IsRecurring">Recurring</label>
+                    <div class="btn-group btn-group-sm d-flex" role="group" data-field="BasicInfo.IsRecurring">
+                        <input type="radio" class="btn-check" name="oprRecurring" id="oprRecurringYes" value="true" data-path="basicInfo.isRecurring" data-type="bool" />
+                        <label class="btn btn-outline-success" for="oprRecurringYes">Yes</label>
+                        <input type="radio" class="btn-check" name="oprRecurring" id="oprRecurringNo" value="false" data-path="basicInfo.isRecurring" data-type="bool" />
+                        <label class="btn btn-outline-success" for="oprRecurringNo">No</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" data-req="BasicInfo.EligibleForRenewal">Eligible for Renewal?</label>
+                    <div class="btn-group btn-group-sm d-flex" role="group" data-field="BasicInfo.EligibleForRenewal">
+                        <input type="radio" class="btn-check" name="oprRenewal" id="oprRenewalYes" value="true" data-path="basicInfo.eligibleForRenewal" data-type="bool" />
+                        <label class="btn btn-outline-success" for="oprRenewalYes">Yes</label>
+                        <input type="radio" class="btn-check" name="oprRenewal" id="oprRenewalNo" value="false" data-path="basicInfo.eligibleForRenewal" data-type="bool" />
+                        <label class="btn btn-outline-success" for="oprRenewalNo">No</label>
+                    </div>
+                </div>
+            </div>
+
+            <div id="oprRecurringBox" class="opr-callout mt-3 d-none">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label required-label" for="oprRecurringYears">Quantidade de anos de duração do contrato</label>
+                        <input id="oprRecurringYears" type="number" min="1" max="30" step="1" class="form-control form-control-sm" data-path="basicInfo.recurringYears" data-type="int" />
+                    </div>
+                </div>
+                <div id="oprRecurringRows" class="row g-2 mt-1"></div>
+            </div>
+
+            <h6 class="opr-section">Datas</h6>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" data-req="BasicInfo.ExpectedCloseDate" for="oprExpectedClose">Expected Close Date</label>
+                    <input id="oprExpectedClose" type="date" class="form-control form-control-sm" data-path="basicInfo.expectedCloseDate" data-type="date" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" data-req="BasicInfo.ProjectStartDate" for="oprProjectStart">Project Start Date</label>
+                    <input id="oprProjectStart" type="date" class="form-control form-control-sm" data-path="basicInfo.projectStartDate" data-type="date" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" data-req="BasicInfo.ProposalDueDate" for="oprProposalDue">Proposal Due Date</label>
+                    <input id="oprProposalDue" type="date" class="form-control form-control-sm" data-path="basicInfo.proposalDueDate" data-type="date" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" data-req="BasicInfo.ProjectEndDate" for="oprProjectEnd">Project End Date</label>
+                    <input id="oprProjectEnd" type="date" class="form-control form-control-sm" data-path="basicInfo.projectEndDate" data-type="date" />
+                </div>
+                <div class="col-12 form-text">Expected Close Date → Project Start Date → Project End Date: cada data não pode ser anterior à anterior.</div>
+            </div>
+
+            <div id="oprBasicPending" class="alert alert-warning mt-3 d-none"></div>
+        </section>
+
+        <!-- ===================================================================== 3. SPLIT INFORMATION -->
+        <section class="opr-step" data-step="3">
+            <div class="opr-errors"></div>
+
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="opr-section mb-0">Splits da oportunidade</h6>
+                    <div class="form-text">Cada split é uma quebra do serviço (linha, líder, geografia, moeda). Pelo menos 1 é obrigatória.</div>
+                </div>
+                <button type="button" class="btn btn-success btn-sm" id="oprAddSplit"><i class="bi bi-plus-lg"></i> Adicionar split</button>
+            </div>
+
+            <div class="opr-split-summary mt-2" data-field="Splits">
+                <div>
+                    <div class="small text-muted">SOMA DAS SPLITS</div>
+                    <div class="fs-5 fw-semibold" id="oprSplitSum">0,00</div>
+                </div>
+                <div class="flex-grow-1 px-4">
+                    <div class="progress" style="height:6px"><div class="progress-bar bg-success" id="oprSplitBar" style="width:0%"></div></div>
+                </div>
+                <div>
+                    <div class="small text-muted">TOTAL GLOBAL OPPORTUNITY AMOUNT</div>
+                    <div class="fs-5 fw-semibold" id="oprSplitTotal">—</div>
+                </div>
+                <div class="ps-4" id="oprSplitDiff"></div>
+            </div>
+
+            <table class="table table-sm align-middle mt-2 opr-table">
+                <thead>
+                    <tr>
+                        <th style="width:40px">#</th>
+                        <th>Split Leader</th>
+                        <th>Geography</th>
+                        <th>Local Client Service Level</th>
+                        <th class="text-end">Amount</th>
+                        <th class="text-end">%</th>
+                        <th style="width:90px"></th>
+                    </tr>
+                </thead>
+                <tbody id="oprSplitRows"></tbody>
+            </table>
+
+            <h6 class="opr-section">Framework Agreement</h6>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label required-label" for="oprIsParent">Is this a Parent Framework Agreement?</label>
+                    <select id="oprIsParent" class="form-select form-select-sm" data-path="splitSettings.isParentFramework" data-type="bool">
+                        <option value="">Selecione...</option>
+                        <option value="true">Yes</option>
+                        <option value="false">No</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label required-label" for="oprIsChild">Is this a Child Framework Agreement?</label>
+                    <select id="oprIsChild" class="form-select form-select-sm" data-path="splitSettings.isChildFramework" data-type="bool">
+                        <option value="">Selecione...</option>
+                        <option value="true">Yes</option>
+                        <option value="false">No</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row g-3 mt-0 d-none" id="oprParentBox">
+                <div class="col-md-3">
+                    <label class="form-label required-label" for="oprFwAmount">Expected Framework Amount</label>
+                    <input id="oprFwAmount" class="form-control form-control-sm text-end opr-money" data-path="splitSettings.expectedFrameworkAmount" data-type="decimal" placeholder="0,00" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label required-label" for="oprFwStart">Framework Duration Start Date</label>
+                    <input id="oprFwStart" type="date" class="form-control form-control-sm" data-path="splitSettings.frameworkStartDate" data-type="date" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label required-label" for="oprFwEnd">Framework Duration End Date</label>
+                    <input id="oprFwEnd" type="date" class="form-control form-control-sm" data-path="splitSettings.frameworkEndDate" data-type="date" />
+                </div>
+            </div>
+            <div class="row g-3 mt-0 d-none" id="oprChildBox">
+                <div class="col-md-4">
+                    <label class="form-label required-label" for="oprFwParent">Framework Parent Opportunity</label>
+                    <input id="oprFwParent" class="form-control form-control-sm" data-path="splitSettings.frameworkParentOpportunityCode" maxlength="50" placeholder="Código da oportunidade Parent" />
+                </div>
+            </div>
+
+            <h6 class="opr-section">Informações adicionais (Jupiter)</h6>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" for="oprAccessType">Access Type</label>
+                    <input id="oprAccessType" class="form-control form-control-sm" value="Default" readonly tabindex="-1" data-field="SplitSettings.AccessType" />
+                    <div class="form-text">Permanece Default para a integração com os sistemas da Firma.</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="oprTag">TAG</label>
+                    <select id="oprTag" class="form-select form-select-sm" data-path="splitSettings.tagCode" data-lookup="TAG"></select>
+                </div>
+                <div class="col-md-4 d-none" id="oprReferredByBox">
+                    <label class="form-label required-label">Team Member – Role "Referred By"</label>
+                    <div class="opr-person" data-path="splitSettings.referredByUserId"></div>
+                </div>
+            </div>
+            <div id="oprMaBox" class="alert alert-warning mt-3 d-none">
+                <i class="bi bi-exclamation-triangle"></i>
+                L3 = M&amp;A: no Jupiter é solicitada a definição do Access Type. Para este fluxo deve ser utilizada a opção <strong>Default</strong>.
+                <div class="form-check mt-2">
+                    <input class="form-check-input" type="checkbox" id="oprAccessConfirm" data-path="splitSettings.accessTypeConfirmed" data-type="checkbox" />
+                    <label class="form-check-label" for="oprAccessConfirm">Confirmo Access Type = Default</label>
+                </div>
+            </div>
+            <div id="oprGipHint" class="alert alert-info mt-3 d-none">
+                <i class="bi bi-info-circle"></i> GIP informado nos Dados Gerais: para programas como o GIP utilize a TAG GIP e o Team Member com Role "Referred By".
+            </div>
+        </section>
+
+        <!-- ===================================================================== 4. OPPORTUNITY DETAILS -->
+        <section class="opr-step" data-step="4">
+            <div class="opr-errors"></div>
+            <div class="alert alert-light border">
+                <i class="bi bi-info-circle"></i> Etapa sem campos definidos no documento de requisitos. Clique em Continuar para seguir para Related Details.
+            </div>
+        </section>
+
+        <!-- ===================================================================== 5. RELATED DETAILS -->
+        <section class="opr-step" data-step="5">
+            <div class="opr-errors"></div>
+            <h6 class="opr-section">Competidores</h6>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" id="oprCompetitorLabel" for="oprCompetitor">Competidor</label>
+                    <select id="oprCompetitor" class="form-select form-select-sm" data-path="basicInfo.competitorCode" data-lookup="COMPETITOR"></select>
+                    <div class="form-text" id="oprCompetitorNote"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== 6. KYC - BCK -->
+        <section class="opr-step" data-step="6">
+            <div class="opr-errors"></div>
+            <h6 class="opr-section">KYC - BCK</h6>
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <label class="form-label" data-hub-req for="oprKycStatus">Status</label>
+                    <input id="oprKycStatus" class="form-control form-control-sm" data-path="kyc.statusDescription" maxlength="250" placeholder="Digite o status" data-hub-only />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" data-hub-req for="oprBckStatus">BCK</label>
+                    <select id="oprBckStatus" class="form-select form-select-sm" data-path="kyc.bckStatus" data-type="int" data-hub-status="Bck" data-hub-only></select>
+                </div>
+                <div class="col-md-3 d-flex align-items-end"><div class="form-text"><i class="bi bi-info-circle"></i> Campos habilitados apenas para o Hub preencher.</div></div>
+            </div>
+
+            <h6 class="opr-section">Cliente</h6>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label required-label" for="oprKycClient">Cliente</label>
+                    <input id="oprKycClient" class="form-control form-control-sm" readonly tabindex="-1" data-field="Kyc.Client" placeholder="Nome do cliente (preenchimento automático)" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label required-label" for="oprKycGup">GUP</label>
+                    <input id="oprKycGup" class="form-control form-control-sm" data-path="kyc.gup" maxlength="250" placeholder="GUP do cliente" />
+                </div>
+            </div>
+
+            <h6 class="opr-section">Clientes adicionais</h6>
+            <table class="table table-sm align-middle opr-table">
+                <thead><tr><th style="width:40px">#</th><th>Razão Social <span class="text-danger">*</span></th><th style="width:130px">Tipo</th><th>CNPJ/CPF/NIF <span class="text-danger">*</span></th><th style="width:60px" class="text-center">Ações</th></tr></thead>
+                <tbody id="oprKycClientRows"></tbody>
+            </table>
+            <button type="button" class="btn btn-outline-success btn-sm" id="oprAddKycClient"><i class="bi bi-plus-lg"></i> Adicionar Cliente</button>
+
+            <h6 class="opr-section">Pesquisas adicionais (pessoas físicas não constantes no QSA)</h6>
+            <table class="table table-sm align-middle opr-table">
+                <thead><tr><th style="width:40px">#</th><th>Nome completo <span class="text-danger">*</span></th><th>Função <span class="text-danger">*</span></th><th style="width:60px" class="text-center">Ações</th></tr></thead>
+                <tbody id="oprKycSearchRows"></tbody>
+            </table>
+            <button type="button" class="btn btn-outline-success btn-sm" id="oprAddKycSearch"><i class="bi bi-plus-lg"></i> Adicionar Pesquisado</button>
+
+            <h6 class="opr-section">Dados da solicitação BCK</h6>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label required-label" for="oprBckNumber">Número da solicitação BCK</label>
+                    <input id="oprBckNumber" class="form-control form-control-sm" data-path="kyc.bckRequestNumber" maxlength="50" placeholder="Digite o número da solicitação" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label required-label" for="oprBckDate">Data da solicitação</label>
+                    <input id="oprBckDate" type="date" class="form-control form-control-sm" data-path="kyc.bckRequestDate" data-type="date" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label required-label" for="oprBckDone">Data de conclusão do BCK</label>
+                    <input id="oprBckDone" type="date" class="form-control form-control-sm" data-path="kyc.bckCompletionDate" data-type="date" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label required-label">Analista responsável</label>
+                    <div class="opr-person" data-path="kyc.analystUserId"></div>
+                </div>
+            </div>
+
+            <h6 class="opr-section">Anexos</h6>
+            <div class="row g-3">
+                <div class="col-md-6"><div class="opr-upload" data-type-id="1" data-name="Bck" data-label="BCK" data-required></div></div>
+                <div class="col-md-6"><div class="opr-upload" data-type-id="2" data-name="Qsa" data-label="QSA" data-required></div></div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== 7. INDEPENDÊNCIA -->
+        <section class="opr-step" data-step="7">
+            <div class="opr-errors"></div>
+            <h6 class="opr-section">Independência</h6>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" data-hub-req for="oprDescStatus">DESC</label>
+                    <select id="oprDescStatus" class="form-select form-select-sm" data-path="independence.descStatus" data-type="int" data-hub-status="Desc" data-hub-only></select>
+                    <div class="form-text"><i class="bi bi-info-circle"></i> @hubInfo</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" data-hub-req for="oprSrmStatus">SRM</label>
+                    <select id="oprSrmStatus" class="form-select form-select-sm" data-path="independence.srmStatus" data-type="int" data-hub-status="Srm" data-hub-only></select>
+                    <div class="form-text"><i class="bi bi-info-circle"></i> @hubInfo</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" data-hub-req for="oprDccsStatus">DCCS</label>
+                    <select id="oprDccsStatus" class="form-select form-select-sm" data-path="independence.dccsStatus" data-type="int" data-hub-status="Dccs" data-hub-only></select>
+                    <div class="form-text"><i class="bi bi-info-circle"></i> @hubInfo</div>
+                </div>
+            </div>
+
+            <h6 class="opr-section">Alguma das condições abaixo se aplica à oportunidade/serviço proposto? <span class="text-danger">*</span></h6>
+            <div class="form-text mb-1">Permite a seleção de uma ou mais opções.</div>
+            <div id="oprConditions" data-field="Independence.Conditions">
+                <div class="form-check"><input class="form-check-input opr-condition" type="checkbox" value="1" id="oprCond1" /><label class="form-check-label" for="oprCond1">O serviço proposto é de auditoria ou asseguração.</label></div>
+                <div class="form-check"><input class="form-check-input opr-condition" type="checkbox" value="2" id="oprCond2" /><label class="form-check-label" for="oprCond2">Existem beneficiários indiretos do serviço ou do entregável, além do cliente/contratante.</label></div>
+                <div class="form-check"><input class="form-check-input opr-condition" type="checkbox" value="3" id="oprCond3" /><label class="form-check-label" for="oprCond3">O serviço está relacionado a falência, recuperação judicial ou reestruturação.</label></div>
+                <div class="form-check"><input class="form-check-input opr-condition" type="checkbox" value="4" id="oprCond4" /><label class="form-check-label" for="oprCond4">O serviço está relacionado a litígio ou disputa.</label></div>
+                <div class="form-check"><input class="form-check-input opr-condition" type="checkbox" value="5" id="oprCond5" /><label class="form-check-label" for="oprCond5">O potencial cliente é estrangeiro e o serviço não é referido, sendo a contratação realizada diretamente pela Deloitte Brasil.</label></div>
+                <div class="form-check"><input class="form-check-input opr-condition" type="checkbox" value="6" id="oprCond6" /><label class="form-check-label" for="oprCond6">Existem other side entities, ou seja, terceiros fora do grupo do cliente envolvidos ou impactados pelo serviço.</label></div>
+                <div class="form-check"><input class="form-check-input opr-condition" type="checkbox" value="99" id="oprCond99" /><label class="form-check-label" for="oprCond99">Nenhuma das condições acima se aplica.</label></div>
+            </div>
+            <div class="alert alert-primary-subtle opr-hint mt-2 small">
+                <i class="bi bi-info-circle"></i>
+                Caso selecione uma ou mais das condições acima, exceto "Nenhuma das condições acima se aplica", o DCCS será obrigatório, mesmo que o cliente conste no DESC.
+                A opção "Nenhuma das condições acima se aplica" exige confirmação e não pode ser selecionada junto com as demais.
+            </div>
+
+            <h6 class="opr-section">DESC</h6>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label required-label">Cliente consta no DESC?</label>
+                    <div data-field="Independence.ClientInDesc">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="oprInDesc" id="oprInDescYes" value="true" data-path="independence.clientInDesc" data-type="bool" />
+                            <label class="form-check-label" for="oprInDescYes">Sim</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="oprInDesc" id="oprInDescNo" value="false" data-path="independence.clientInDesc" data-type="bool" />
+                            <label class="form-check-label" for="oprInDescNo">Não</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label">Nome do LCSP</label>
+                    <div class="opr-person" data-path="independence.lcspUserId" data-enable-when="inDesc"></div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="oprSrmLink">Link do SRM</label>
+                    <input id="oprSrmLink" class="form-control form-control-sm" data-path="independence.srmLink" maxlength="500" placeholder="Insira o link do SRM" data-enable-when="inDesc" />
+                </div>
+            </div>
+
+            <h6 class="opr-section">Dados DCCS <span id="oprDccsBadge" class="badge bg-warning text-dark ms-2 d-none">DCCS obrigatório</span></h6>
+            <div class="row g-3" id="oprDccsBox">
+                <div class="col-md-3">
+                    <label class="form-label" data-dccs-req for="oprDccsNumber">Número DCCS</label>
+                    <input id="oprDccsNumber" class="form-control form-control-sm" data-path="independence.dccsNumber" maxlength="50" placeholder="Digite o número do DCCS" data-enable-when="dccs" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" data-dccs-req for="oprDccsStart">Data Início - DCCS</label>
+                    <input id="oprDccsStart" type="date" class="form-control form-control-sm" data-path="independence.dccsStartDate" data-type="date" data-enable-when="dccs" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="oprDccsEnd">Data Fim - DCCS</label>
+                    <input id="oprDccsEnd" type="date" class="form-control form-control-sm" data-path="independence.dccsEndDate" data-type="date" data-enable-when="dccs" />
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label" data-dccs-req>Analista DCCS</label>
+                    <div class="opr-person" data-path="independence.dccsAnalystUserId" data-enable-when="dccs"></div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="oprDccsNotes">Reservado para texto - DCCS</label>
+                    <textarea id="oprDccsNotes" class="form-control form-control-sm opr-counted" rows="2" maxlength="500" data-path="independence.dccsNotes" placeholder="Digite as observações" data-enable-when="dccs"></textarea>
+                </div>
+            </div>
+
+            <h6 class="opr-section">Anexos</h6>
+            <div class="row g-3">
+                <div class="col-md-3"><div class="opr-upload" data-type-id="3" data-name="DescPesquisa" data-label="DESC - Pesquisa"></div></div>
+                <div class="col-md-3"><div class="opr-upload" data-type-id="4" data-name="SrmAprovado" data-label="SRM aprovado"></div></div>
+                <div class="col-md-3"><div class="opr-upload" data-type-id="5" data-name="DccsResultado" data-label="DCCS – Resultado"></div></div>
+                <div class="col-md-3"><div class="opr-upload" data-type-id="6" data-name="DccsAcoes" data-label="DCCS – Ações"></div></div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== 8. RISCO - DRMS -->
+        <section class="opr-step" data-step="8">
+            <div class="opr-errors"></div>
+            <h6 class="opr-section">Status</h6>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" data-hub-req for="oprPmrStatus">PMR</label>
+                    <select id="oprPmrStatus" class="form-select form-select-sm" data-path="risk.pmrStatus" data-type="int" data-hub-status="Pmr" data-hub-only></select>
+                    <div class="form-text"><i class="bi bi-info-circle"></i> @hubInfo</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" data-hub-req for="oprDrmsStatus">DRMS</label>
+                    <select id="oprDrmsStatus" class="form-select form-select-sm" data-path="risk.drmsStatus" data-type="int" data-hub-status="Drms" data-hub-only></select>
+                    <div class="form-text"><i class="bi bi-info-circle"></i> @hubInfo</div>
+                </div>
+            </div>
+
+            <h6 class="opr-section">Avaliação de risco</h6>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label required-label" for="oprClientRisk">Risco do cliente</label>
+                    <select id="oprClientRisk" class="form-select form-select-sm opr-risk" data-path="risk.clientRisk" data-type="int"></select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label required-label" for="oprWorkRisk">Risco do trabalho</label>
+                    <select id="oprWorkRisk" class="form-select form-select-sm opr-risk" data-path="risk.workRisk" data-type="int"></select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="oprFinalRisk">Risco Final</label>
+                    <input id="oprFinalRisk" class="form-control form-control-sm" readonly tabindex="-1" value="—" />
+                </div>
+                <div class="col-md-3 d-flex align-items-end"><div class="form-text"><i class="bi bi-info-circle"></i> O risco final considera sempre o maior risco entre o risco do cliente e o risco do trabalho.</div></div>
+            </div>
+            <div class="alert alert-primary-subtle opr-hint mt-2 small" id="oprPmrHint">
+                <i class="bi bi-info-circle"></i> Caso o risco final seja "Maior que o Normal" ou "Muito Maior que o Normal", será obrigatório anexar o PMR.
+            </div>
+
+            <h6 class="opr-section">Dados do DRMS</h6>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" for="oprDrmsNum">Número DRMS</label>
+                    <input id="oprDrmsNum" class="form-control form-control-sm" data-path="risk.drmsNumber" maxlength="50" placeholder="Digite o número do DRMS" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="oprDrmsStart">Data de início DRMS</label>
+                    <input id="oprDrmsStart" type="date" class="form-control form-control-sm" data-path="risk.drmsStartDate" data-type="date" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="oprDrmsEnd">Data de conclusão do DRMS</label>
+                    <input id="oprDrmsEnd" type="date" class="form-control form-control-sm" data-path="risk.drmsCompletionDate" data-type="date" />
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label">Analista DRMS</label>
+                    <div class="opr-person" data-path="risk.drmsAnalystUserId"></div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="oprRiskNotes">Reservado para texto - DRMS</label>
+                    <textarea id="oprRiskNotes" class="form-control form-control-sm opr-counted" rows="2" maxlength="500" data-path="risk.notes" placeholder="Digite as observações"></textarea>
+                </div>
+            </div>
+
+            <h6 class="opr-section">Anexos</h6>
+            <div class="row g-3">
+                <div class="col-md-4"><div class="opr-upload" data-type-id="7" data-name="Pmr" data-label="PMR (se aplicável)" data-required-when="pmr"></div></div>
+                <div class="col-md-4"><div class="opr-upload" data-type-id="8" data-name="PropostaDraft" data-label="Proposta draft"></div></div>
+                <div class="col-md-4"><div class="opr-upload" data-type-id="9" data-name="PafDraft" data-label="PAF draft (aplicável apenas SR&amp;T e T&amp;T)"></div></div>
+                <div class="col-md-4"><div class="opr-upload" data-type-id="10" data-name="Memorando" data-label="Memorando (aplicável Auditoria)"></div></div>
+                <div class="col-md-4"><div class="opr-upload" data-type-id="11" data-name="DrmsAprovado" data-label="DRMS aprovado"></div></div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== 9. ORÇAMENTO - PAF -->
+        <section class="opr-step" data-step="9">
+            <div class="opr-errors"></div>
+            <h6 class="opr-section">Status</h6>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" data-hub-req for="oprPropostaStatus">Proposta</label>
+                    <select id="oprPropostaStatus" class="form-select form-select-sm" data-path="budget.propostaStatus" data-type="int" data-hub-status="Proposta" data-hub-only></select>
+                    <div class="form-text"><i class="bi bi-info-circle"></i> @hubInfo</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" data-hub-req for="oprPafStatus">PAF</label>
+                    <select id="oprPafStatus" class="form-select form-select-sm" data-path="budget.pafStatus" data-type="int" data-hub-status="Paf" data-hub-only></select>
+                    <div class="form-text"><i class="bi bi-info-circle"></i> @hubInfo</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" data-hub-req for="oprEngStatus">Engagement</label>
+                    <select id="oprEngStatus" class="form-select form-select-sm" data-path="budget.engagementStatus" data-type="int" data-hub-status="Engagement" data-hub-only></select>
+                    <div class="form-text"><i class="bi bi-info-circle"></i> @hubInfo</div>
+                </div>
+            </div>
+
+            <h6 class="opr-section">Informações da proposta</h6>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="oprPafNumber">Número de envio da PAF</label>
+                    <input id="oprPafNumber" class="form-control form-control-sm" data-path="budget.pafSubmissionNumber" maxlength="50" placeholder="Digite o número de envio da PAF" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="oprEngNumber">Número do engagement criado</label>
+                    <input id="oprEngNumber" class="form-control form-control-sm" data-path="budget.engagementNumber" maxlength="50" placeholder="Preenchimento realizado pelo Hub" data-hub-only />
+                </div>
+            </div>
+
+            <h6 class="opr-section">Reembolso das despesas</h6>
+            <label class="form-label required-label">Reembolso das despesas</label>
+            <div data-field="Budget.ExpenseReimbursement">
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="oprExpense" id="oprExpense1" value="1" data-path="budget.expenseReimbursement" data-type="int" />
+                    <label class="form-check-label" for="oprExpense1">Pagará despesas através de transferência para honorários</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="oprExpense" id="oprExpense2" value="2" data-path="budget.expenseReimbursement" data-type="int" />
+                    <label class="form-check-label" for="oprExpense2">Pagará despesas através de faturamento de despesas</label>
+                </div>
+            </div>
+
+            <h6 class="opr-section">Anexos</h6>
+            <div class="row g-3">
+                <div class="col-md-6"><div class="opr-upload" data-type-id="12" data-name="PropostaFinal" data-label="Proposta Final" data-required></div></div>
+                <div class="col-md-6"><div class="opr-upload" data-type-id="13" data-name="AceiteCliente" data-label="Aceite do cliente" data-required></div></div>
+            </div>
+            <div class="mt-3">
+                <label class="form-label" for="oprBudgetNotes">Reservado para texto - Orçamento</label>
+                <textarea id="oprBudgetNotes" class="form-control form-control-sm opr-counted" rows="2" maxlength="500" data-path="budget.notes" placeholder="Digite as observações"></textarea>
+            </div>
+        </section>
+
+        <!-- Ações da tela -->
+        <div class="opr-footer">
+            <div class="small text-muted" id="oprLastChange"></div>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-secondary" id="oprSaveDraft">Salvar Rascunho</button>
+                <button type="button" class="btn btn-success" id="oprContinue">Continuar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal da split -->
+<div class="modal fade" id="oprSplitModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content opr">
+            <div class="modal-header">
+                <div>
+                    <div class="small text-muted">Split</div>
+                    <h5 class="modal-title mb-0" id="oprSplitTitle">Nova split</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body" id="oprSplitForm">
+                <div class="opr-errors"></div>
+                <h6 class="opr-section mt-0">Responsáveis</h6>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label required-label">Split Leader</label>
+                        <div class="opr-person" data-split-path="splitLeaderUserId"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label required-label">Split Manager</label>
+                        <div class="opr-person" data-split-path="splitManagerUserId"></div>
+                    </div>
+                </div>
+
+                <h6 class="opr-section">Classificação</h6>
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label required-label" for="oprSplitAssets">Are Assets Involved?</label>
+                        <select id="oprSplitAssets" class="form-select form-select-sm" data-split-path="assetsInvolved" data-type="bool">
+                            <option value="">Selecione...</option><option value="true">Yes</option><option value="false">No</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3" data-split-show="assets">
+                        <label class="form-label required-label" for="oprSplitAssetsDetail">Detalhes dos Assets</label>
+                        <input id="oprSplitAssetsDetail" class="form-control form-control-sm" maxlength="500" data-split-path="assetsDetail" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label required-label" for="oprSplitAlliance">Includes Growth Platforms (Alliance/TR)?</label>
+                        <select id="oprSplitAlliance" class="form-select form-select-sm" data-split-path="allianceInvolved" data-type="bool">
+                            <option value="">Selecione...</option><option value="true">Yes</option><option value="false">No</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3" data-split-show="alliance">
+                        <label class="form-label required-label" for="oprSplitAllianceDetail">Alliance</label>
+                        <input id="oprSplitAllianceDetail" class="form-control form-control-sm" maxlength="500" data-split-path="allianceDetail" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label required-label" for="oprSplitL1">L1</label>
+                        <select id="oprSplitL1" class="form-select form-select-sm" data-split-path="l1Code" data-lookup="L1"></select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label required-label" for="oprSplitL2">L2</label>
+                        <select id="oprSplitL2" class="form-select form-select-sm" data-split-path="l2Code" data-lookup="L2" data-split-parent="l1Code"></select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label required-label" for="oprSplitL3">L3</label>
+                        <select id="oprSplitL3" class="form-select form-select-sm" data-split-path="l3Code" data-lookup="L3" data-split-parent="l2Code"></select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label required-label" for="oprSplitL4">L4</label>
+                        <select id="oprSplitL4" class="form-select form-select-sm" data-split-path="l4Code" data-lookup="L4" data-split-parent="l3Code"></select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label required-label" for="oprSplitLcsl">Local Client Service Level</label>
+                        <select id="oprSplitLcsl" class="form-select form-select-sm" data-split-path="localClientServiceLevelCode" data-lookup="LOCAL_CLIENT_SERVICE_LEVEL"></select>
+                    </div>
+                </div>
+
+                <h6 class="opr-section">Valor da split</h6>
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label required-label" for="oprSplitAmount">Split Amount</label>
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text opr-currency-symbol">—</span>
+                            <input id="oprSplitAmount" class="form-control text-end opr-money" data-split-path="amount" data-type="decimal" placeholder="0,00" />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label required-label" for="oprSplitGeo">Split Geography</label>
+                        <select id="oprSplitGeo" class="form-select form-select-sm" data-split-path="geographyCode" data-lookup="SPLIT_GEOGRAPHY"></select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label" for="oprSplitUsd">Split Amount (USD)</label>
+                        <input id="oprSplitUsd" class="form-control form-control-sm" readonly tabindex="-1" placeholder="Preenchido automaticamente" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label" for="oprSplitPct">Split Percentage</label>
+                        <div class="input-group input-group-sm">
+                            <input id="oprSplitPct" class="form-control text-end" readonly tabindex="-1" />
+                            <span class="input-group-text">%</span>
+                        </div>
+                        <div class="form-text">Calculado pelo sistema (Split Amount ÷ Total Global Opportunity Amount).</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-success" id="oprSplitApply">Aplicar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/opportunity-request.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,675 @@
+﻿@* @model MockupContractsDashboardViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = Model.Title;
+
+    var jsonOptions = new JsonSerializerOptions { PropertyNamingPolicy = null, WriteIndented = false };
+    var statusLabelsJson = JsonSerializer.Serialize(Model.StatusLabels, jsonOptions);
+    var statusCountsJson = JsonSerializer.Serialize(Model.StatusCounts, jsonOptions);
+
+    var ownerLabelsJson = JsonSerializer.Serialize(Model.OwnerLabels, jsonOptions);
+    var ownerOpenValuesJson = JsonSerializer.Serialize(Model.OwnerOpenValues, jsonOptions);
+
+    var monthlyLabelsJson = JsonSerializer.Serialize(Model.MonthlyLabels, jsonOptions);
+    var monthlyWonJson = JsonSerializer.Serialize(Model.MonthlyWonValues, jsonOptions);
+    var monthlyOpenJson = JsonSerializer.Serialize(Model.MonthlyOpenValues, jsonOptions);
+
+    var stageLabelsJson = JsonSerializer.Serialize(Model.StageLabels, jsonOptions);
+    var stageCountsJson = JsonSerializer.Serialize(Model.StageCounts, jsonOptions);
+}
+
+<style>
+    :root {
+        --card-bg: #ffffff;
+        --card-border: #e9ecef;
+        --muted: #6c757d;
+        --success: #16a34a;
+        --danger: #dc2626;
+        --primary: #2563eb;
+        --secondary: #64748b;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 1.5rem;
+    }
+
+    .kpis {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+    }
+
+    .card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,.04);
+    }
+
+        .card .card-body {
+            padding: 1rem 1.25rem;
+        }
+
+        .card h5 {
+            margin: 0 0 .25rem;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+    .kpi-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-top: .25rem;
+    }
+
+    .kpi-sub {
+        color: var(--muted);
+        font-size: .9rem;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .chart-wrap {
+        position: relative;
+        height: 320px;
+    }
+    @@media (max-width: 992px) {
+        .kpis
+
+    {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .grid, .grid-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-wrap {
+        height: 280px;
+    }
+
+    }
+
+    .title-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: .5rem;
+    }
+
+        .title-row small {
+            color: var(--muted);
+        }
+
+    .pill {
+        display: inline-block;
+        padding: .15rem .5rem;
+        border-radius: 999px;
+        background: #f1f5f9;
+        color: #334155;
+        font-size: .8rem;
+    }
+</style>
+
+<div class="container">
+    <div class="title-row">
+        <h2>@Model.Title</h2>
+        <small>Atualizado em: @Model.GeneratedAt.ToString("dd/MM/yyyy HH:mm")</small>
+    </div>
+
+    <a class="btn btn-primary" asp-controller="Mockup" asp-action="GenerateExcel">
+        Baixar Excel
+    </a>
+    <br />
+    <br />
+    <!-- KPI Cards -->
+    <div class="kpis">
+        <div class="card">
+            <div class="card-body">
+                <h5>Em Aberto</h5>
+                <div class="kpi-value">@Model.OpenContracts</div>
+                <div class="kpi-sub">Contratos no pipeline</div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <h5>Fechados (Ganhos)</h5>
+                <div class="kpi-value" style="color:var(--success)">@Model.WonContracts</div>
+                <div class="kpi-sub">Win rate: @Model.WinRate.ToString("0.0")%</div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <h5>Perdidos</h5>
+                <div class="kpi-value" style="color:var(--danger)">@Model.LostContracts</div>
+                <div class="kpi-sub">Oportunidades perdidas</div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <h5>Pipeline (R$)</h5>
+                <div class="kpi-value">@Model.PipelineValue.ToString("C0", new System.Globalization.CultureInfo("pt-BR"))</div>
+                <div class="kpi-sub">Ticket médio: @Model.AvgTicket.ToString("C0", new System.Globalization.CultureInfo("pt-BR"))</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div class="grid">
+        <div class="card">
+            <div class="card-body">
+                <div class="title-row">
+                    <h5>Status das Oportunidades</h5>
+                    <span class="pill">Distribuição</span>
+                </div>
+                <div class="chart-wrap">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <div class="title-row">
+                    <h5>Pipeline por Etapa</h5>
+                    <span class="pill">Funnel</span>
+                </div>
+                <div class="chart-wrap">
+                    <canvas id="funnelChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-body">
+                <div class="title-row">
+                    <h5>Valor por Mês</h5>
+                    <span class="pill">Linha</span>
+                </div>
+                <div class="chart-wrap">
+                    <canvas id="lineChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <div class="title-row">
+                    <h5>Pipeline por Vendedor</h5>
+                    <span class="pill">Barras</span>
+                </div>
+                <div class="chart-wrap">
+                    <canvas id="ownerBarChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js (CDN) -->
+<<!-- Chart.js via jsDelivr, sem SRI -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<!-- Dados do servidor -->
+<script>
+    const statusLabels = @Html.Raw(statusLabelsJson);
+    const statusCounts = @Html.Raw(statusCountsJson);
+
+    const ownerLabels = @Html.Raw(ownerLabelsJson);
+    const ownerOpenValues = @Html.Raw(ownerOpenValuesJson);
+
+    const monthlyLabels = @Html.Raw(monthlyLabelsJson);
+    const monthlyWon = @Html.Raw(monthlyWonJson);
+    const monthlyOpen = @Html.Raw(monthlyOpenJson);
+
+    const stageLabels = @Html.Raw(stageLabelsJson);
+    const stageCounts = @Html.Raw(stageCountsJson);
+
+    const currencyBRL = (v) => Number(v ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+
+    // Paletas
+    const palette = {
+        primary: 'rgba(37, 99, 235, 0.9)',
+        primarySoft: 'rgba(37, 99, 235, 0.15)',
+        success: 'rgba(22, 163, 74, 0.9)',
+        successSoft: 'rgba(22, 163, 74, 0.15)',
+        danger: 'rgba(220, 38, 38, 0.9)',
+        warning: 'rgba(245, 158, 11, 0.9)',
+        info: 'rgba(59, 130, 246, 0.9)',
+        gray: 'rgba(100, 116, 139, 0.9)'
+    };
+
+    // Doughnut: Status Distribution
+    (() => {
+        const ctx = document.getElementById('statusChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: statusLabels,
+                datasets: [{
+                    data: statusCounts,
+                    backgroundColor: [
+                        palette.info, palette.primary, palette.success,
+                        palette.warning, 'rgba(99,102,241,0.9)', palette.primary, palette.gray
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '60%',
+                plugins: {
+                    legend: { position: 'bottom' },
+                    tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.parsed} itens` } }
+                }
+            }
+        });
+    })();
+
+    // Funnel Chart (simulado com barras horizontais decrescentes)
+    (() => {
+        const ctx = document.getElementById('funnelChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: stageLabels,
+                datasets: [{
+                    label: 'Contatos',
+                    data: stageCounts,
+                    backgroundColor: 'rgba(99,102,241,0.85)',
+                    borderRadius: 8,
+                    barPercentage: 0.7,
+                    categoryPercentage: 0.8
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: (ctx) => `${ctx.parsed.x} itens` } }
+                },
+                scales: {
+                    x: { beginAtZero: true, grid: { display: true } },
+                    y: { grid: { display: false } }
+                }
+            }
+        });
+    })();
+
+    // Line: Monthly Values (Won vs Open)
+    (() => {
+        const ctx = document.getElementById('lineChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: monthlyLabels,
+                datasets: [
+                    {
+                        label: 'Ganhos',
+                        data: monthlyWon,
+                        borderColor: palette.success,
+                        backgroundColor: palette.successSoft,
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.35,
+                        pointRadius: 3
+                    },
+                    {
+                        label: 'Em Aberto',
+                        data: monthlyOpen,
+                        borderColor: palette.primary,
+                        backgroundColor: palette.primarySoft,
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.35,
+                        pointRadius: 3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { position: 'top' },
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => `${ctx.dataset.label}: ${currencyBRL(ctx.parsed.y)}`
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { callback: (v) => currencyBRL(v) }
+                    }
+                }
+            }
+        });
+    })();
+
+    // Bar: Pipeline by Owner
+    (() => {
+        const ctx = document.getElementById('ownerBarChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ownerLabels,
+                datasets: [{
+                    label: 'Pipeline (R$)',
+                    data: ownerOpenValues,
+                    backgroundColor: 'rgba(75,192,192,0.6)',
+                    borderColor: 'rgba(75,192,192,1)',
+                    borderWidth: 1,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: true },
+                    tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${currencyBRL(ctx.parsed.y)}` } }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { callback: (v) => currencyBRL(v) }
+                    }
+                }
+            }
+        });
+    })();
+</script> *@
+
+
+@model ClientDashboardViewModel
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = Model.Title;
+    var jsonOptions = new JsonSerializerOptions { PropertyNamingPolicy = null, WriteIndented = false };
+
+    var monthsJson = JsonSerializer.Serialize(Model.Months, jsonOptions);
+
+    var newRegistrations = Model.NewRegistrations;
+    var profileChanges = Model.ProfileChanges;
+
+    var changesAJson = JsonSerializer.Serialize(Model.ChangesTypeA, jsonOptions);
+    var changesBJson = JsonSerializer.Serialize(Model.ChangesTypeB, jsonOptions);
+
+    var newAJson = JsonSerializer.Serialize(Model.NewTypeA, jsonOptions);
+    var newBJson = JsonSerializer.Serialize(Model.NewTypeB, jsonOptions);
+
+    var statusLabelsJson = JsonSerializer.Serialize(Model.StatusLabels, jsonOptions);
+    var statusCountsJson = JsonSerializer.Serialize(Model.StatusCounts, jsonOptions);
+}
+
+<style>
+    .container {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 1.25rem;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: .75rem;
+    }
+
+        .header small {
+            color: #64748b;
+        }
+
+    .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    }
+
+        .card .card-body {
+            padding: 1rem;
+        }
+
+        .card h5 {
+            margin: 0 0 .5rem;
+            font-weight: 600;
+        }
+
+    .chart-wrap {
+        position: relative;
+        height: 320px;
+    }
+    @@media (max-width: 992px) {
+        .grid, .grid-2
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-wrap {
+        height: 280px;
+    }
+
+    }
+</style>
+
+<div class="container">
+    <div class="header">
+        <h2>@Model.Title</h2>
+        <small>Atualizado em: @Model.GeneratedAt.ToString("dd/MM/yyyy HH:mm")</small>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <div class="card-body">
+                <h5>Novos Cadastros x Alterações</h5>
+                <div class="chart-wrap"><canvas id="pieNewVsChanges"></canvas></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h5>Alterações por Mês (1 barra + 1 linha)</h5>
+                <div class="chart-wrap"><canvas id="changesByMonth"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-body">
+                <h5>Novos por Mês (1 barra + 1 linha)</h5>
+                <div class="chart-wrap"><canvas id="newByMonth"></canvas></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h5>Cadastros por Status</h5>
+                <div class="chart-wrap"><canvas id="statusBar"></canvas></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js (CDN — não esqueça o src correto) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<script>
+    // Dados do servidor
+    const months       = @Html.Raw(monthsJson);
+    const newRegistr   = @newRegistrations;
+    const profChanges  = @profileChanges;
+
+    const changesA     = @Html.Raw(changesAJson);
+    const changesB     = @Html.Raw(changesBJson);
+
+    const newA         = @Html.Raw(newAJson);
+    const newB         = @Html.Raw(newBJson);
+
+    const statusLabels = @Html.Raw(statusLabelsJson);
+    const statusCounts = @Html.Raw(statusCountsJson);
+
+    const palette = {
+        blue:   'rgba(37, 99, 235, 0.9)',
+        blueS:  'rgba(37, 99, 235, 0.15)',
+        green:  'rgba(16, 185, 129, 0.9)',
+        greenS: 'rgba(16, 185, 129, 0.15)',
+        orange: 'rgba(245, 158, 11, 0.9)',
+        purple: 'rgba(99,102,241,0.9)',
+        gray:   'rgba(100,116,139,0.9)',
+        cyan:   'rgba(34, 197, 218, 0.9)'
+    };
+
+    // 1) Pie: Novos vs Alterações
+    (() => {
+        const ctx = document.getElementById('pieNewVsChanges').getContext('2d');
+        new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: ['Novos Cadastros', 'Alterações de Cadastro'],
+                datasets: [{
+                    data: [newRegistr, profChanges],
+                    backgroundColor: [palette.green, palette.blue],
+                    borderWidth: 0
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+    })();
+
+    // 2) Alterações/mês: 1 barra (A) + 1 linha (B)
+    (() => {
+        const ctx = document.getElementById('changesByMonth').getContext('2d');
+        new Chart(ctx, {
+            data: {
+                labels: months,
+                datasets: [
+                    {
+                        type: 'bar',
+                        label: 'Dados Pessoais',
+                        data: changesA,
+                        backgroundColor: palette.orange,
+                        borderRadius: 6,
+                        order: 2
+                    },
+                    {
+                        type: 'line',
+                        label: 'Endereço/Contato',
+                        data: changesB,
+                        borderColor: palette.purple,
+                        backgroundColor: 'transparent',
+                        borderWidth: 2,
+                        tension: 0.35,
+                        pointRadius: 3,
+                        order: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: { legend: { position: 'top' } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+    })();
+
+    // 3) Novos/mês: 1 barra (A) + 1 linha (B)
+    (() => {
+        const ctx = document.getElementById('newByMonth').getContext('2d');
+        new Chart(ctx, {
+            data: {
+                labels: months,
+                datasets: [
+                    {
+                        type: 'bar',
+                        label: 'Cadastro Web',
+                        data: newA,
+                        backgroundColor: palette.green,
+                        borderRadius: 6,
+                        order: 2
+                    },
+                    {
+                        type: 'line',
+                        label: 'Cadastro Importado',
+                        data: newB,
+                        borderColor: palette.gray,
+                        backgroundColor: 'transparent',
+                        borderWidth: 2,
+                        tension: 0.35,
+                        pointRadius: 3,
+                        order: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: { legend: { position: 'top' } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+    })();
+
+    // 4) Status: barras
+    (() => {
+        const ctx = document.getElementById('statusBar').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: statusLabels,
+                datasets: [{
+                    label: 'Quantidade',
+                    data: statusCounts,
+                    backgroundColor: [palette.green, palette.blue, palette.orange, palette.gray],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+    })();
+</script>

@@ -1,0 +1,195 @@
+﻿    <style>
+        body {
+            background-color: #f3f4f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .kanban-board {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: space-between;
+            padding: 1rem;
+        }
+
+        .kanban-column {
+            background-color: #f9fafb;
+            border: 1px solid #e1e4e8;
+            border-radius: 6px;
+            flex: 1 1 18%;
+            min-width: 240px;
+            max-width: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 0.5rem;
+            position: relative;
+        }
+
+        .kanban-column-header {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #24292f;
+            padding: 0.5rem 0.5rem;
+            border-bottom: 1px solid #e1e4e8;
+            margin-bottom: 0.5rem;
+        }
+
+        .kanban-card {
+            background-color: #ffffff;
+            border: 1px solid #d1d5da;
+            border-radius: 6px;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            transition: background 0.2s ease;
+            cursor: pointer;
+        }
+
+            .kanban-card:hover {
+                background-color: #f3f4f6;
+            }
+
+        .card-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: #24292f;
+        }
+
+        .card-desc {
+            font-size: 0.85rem;
+            color: #586069;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-meta {
+            font-size: 0.75rem;
+            color: #6a737d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge-tag {
+            background-color: #eaecef;
+            color: #586069;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.75rem;
+            margin-right: 4px;
+        }
+
+        /* Cores por status */
+        .status-draft {
+            border-top: 4px solid #6c757d;
+        }
+
+        .status-validacao {
+            border-top: 4px solid #0d6efd;
+        }
+
+        .status-validado {
+            border-top: 4px solid #198754;
+        }
+
+        .status-cadastrado {
+            border-top: 4px solid #20c997;
+        }
+
+        .status-bck {
+            border-top: 4px solid #fd7e14;
+        }
+    </style>
+
+
+    <div class="kanban-board">
+
+        <!-- Draft -->
+        <div class="kanban-column status-draft">
+            <div class="kanban-column-header">Draft</div>
+
+            <div class="kanban-card">
+                <div class="card-title">NovaTech Soluções</div>
+                <div class="card-desc">Cadastro inicial iniciado.</div>
+                <div class="card-meta">
+                    <span>Marcos Silva</span>
+                    <span class="badge-tag">Tecnologia</span>
+                </div>
+            </div>
+
+            <div class="kanban-card">
+                <div class="card-title">Verde Campo Agro</div>
+                <div class="card-desc">Informações básicas preenchidas.</div>
+                <div class="card-meta">
+                    <span>Juliana Reis</span>
+                    <span class="badge-tag">Agro</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Em validação -->
+        <div class="kanban-column status-validacao">
+            <div class="kanban-column-header">Em validação</div>
+
+            <div class="kanban-card">
+                <div class="card-title">AlphaCom Telecom</div>
+                <div class="card-desc">Documentação em análise.</div>
+                <div class="card-meta">
+                    <span>Roberto Dias</span>
+                    <span class="badge-tag">Telecom</span>
+                </div>
+            </div>
+
+            <div class="kanban-card">
+                <div class="card-title">EcoMove Transportes</div>
+                <div class="card-desc">Verificação de CNPJ e endereço.</div>
+                <div class="card-meta">
+                    <span>Carla Mendes</span>
+                    <span class="badge-tag">Logística</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Validado -->
+        <div class="kanban-column status-validado">
+            <div class="kanban-column-header">Validado</div>
+
+            <div class="kanban-card">
+                <div class="card-title">FarmaVida Distribuidora</div>
+                <div class="card-desc">Todos os documentos conferem.</div>
+                <div class="card-meta">
+                    <span>Henrique Souza</span>
+                    <span class="badge-tag">Saúde</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cadastrado -->
+        <div class="kanban-column status-cadastrado">
+            <div class="kanban-column-header">Cadastrado</div>
+
+            <div class="kanban-card">
+                <div class="card-title">SolarTech Energia</div>
+                <div class="card-desc">Empresa registrada com sucesso.</div>
+                <div class="card-meta">
+                    <span>Ana Martins</span>
+                    <span class="badge-tag">Energia</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- BCK -->
+        <div class="kanban-column status-bck">
+            <div class="kanban-column-header">BCK</div>
+
+            <div class="kanban-card">
+                <div class="card-title">Gastronômica Ltda</div>
+                <div class="card-desc">Verificações concluidas em 14/09.</div>
+                <div class="card-meta">
+                    <span>Area de riscos</span>
+                    <span class="badge-tag">Restaurante</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+

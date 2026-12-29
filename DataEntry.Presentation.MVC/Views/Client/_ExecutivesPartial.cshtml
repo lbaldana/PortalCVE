@@ -1,0 +1,181 @@
+﻿@using DataEntry.Shared
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResources> Localizer
+@model List<BCKPersonViewModel>
+@{
+    var newItem = new BCKPersonViewModel();
+    var contactTypes = ViewBag.ContactTypes as List<SelectListItem>;
+    var index = 0;
+}
+
+<h5>@Localizer["PeopleSurveyed"]</h5>
+<p>
+    @Localizer["IndicateTheRespondent"].
+</p>
+<div class="container mt-4">
+
+    <!-- Botão para abrir o modal -->
+    <button type="button" class="btn btn-sm btn-outline-secondary mb-3" onclick="ClientCreatePageStepExecutives.openAddModal()">
+        @Localizer["AddNewSearchedItem"]
+    </button>
+
+    <table class="table table-bordered" id="tabelaRegistros">
+        <thead>
+            <tr>
+                <th>@Localizer["DocumentTypeID"]</th>
+                <th>@Localizer["Document"]</th>
+                <th>@Localizer["Name"]/Razão Social</th>
+                <th>@Localizer["Type"]</th>
+                @* <th>@Localizer["ExpirationDate"]</th> *@
+                @* <th>Data do Último BCK</th> *@
+                <th>@Localizer["Information"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                var documentTypes = ViewBag.DocumentTypeList as List<SelectListItem>;
+
+                @foreach (var executivo in Model)
+                {
+                    //executivo.DocumentNumber = System.Text.RegularExpressions.Regex.Replace(executivo.DocumentNumber, @"\D", "");
+                    var nomeCompleto = $"{executivo.FirstName} {executivo.MiddleName} {executivo.LastName}".Trim();
+                    string tipoDocumento = documentTypes?
+                    .FirstOrDefault(d => d.Value == executivo.DocumentTypeID?.ToString())?.Text ?? "Desconhecido";
+
+                    <tr class="registro-item">
+                        <td>@tipoDocumento</td>
+                        <td>@executivo.DocumentNumber</td>
+                        <td>@nomeCompleto</td>
+                        <td>@executivo.PersonnelTypeName</td>
+                        <td>@(executivo.Date_Expiration_BCK_Normal?.ToString("dd/MM/yyyy") ?? "")</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-secondary me-1"
+                                    onclick='ClientCreatePageStepExecutives.edit(@Html.Raw(Json.Serialize(executivo)))'>
+                                @Localizer["Edit"]
+                            </button>
+
+                            <button class="btn btn-sm btn-outline-secondary"
+                                    onclick="ClientCreatePageStepExecutives.remove(@executivo.BCKPersonID)">
+                                @Localizer["Remove"]
+                            </button>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6" class="text-center">@Localizer["NoRecordsFound"].</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <!-- MODAL com Formulário -->
+    <div class="modal fade" id="executiveModal" tabindex="-1" aria-labelledby="executiveModalLabel" aria-hidden="true">
+        @Html.Hidden("TempExecutiveCPF", TempData.Peek("TempExecutiveCPF"))
+        @Html.Hidden("TempExecutiveName", TempData.Peek("TempExecutiveName"))
+        @Html.Hidden("TempExecutiveLastName", TempData.Peek("TempExecutiveLastName"))
+        @Html.Hidden("TempExecutiveCNPJ", TempData.Peek("TempExecutiveCNPJ"))
+        @Html.Hidden("TempCompanyName", TempData.Peek("TempCompanyName"))
+
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <form id="ExecutivesAddForm" autocomplete="off">
+                    @Html.Hidden("BCKPersonID","")
+
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="executiveModalLabel">@Localizer["AddToSearch"]</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <div class="row">
+
+                            <!-- Card Executivo - lado esquerdo -->
+                            <div class="col-md-12">
+                                <div class="card h-100">
+                                    <div class="card-header">
+                                        @Localizer["DataFromTheRespondent"]
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label asp-for="@newItem.DocumentTypeID" class="control-label  required-label"></label>
+                                                    <select asp-for="@newItem.DocumentTypeID" id="DocumentTypeID"
+                                                            name="DocumentTypeID" class="form-control searchable-select"
+                                                            asp-items="ViewBag.DocumentTypeList">
+                                                        <option value="">@Localizer["Select"]</option>
+                                                    </select>
+                                                    <span asp-validation-for="@newItem.DocumentTypeID" class="text-danger"></span>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label asp-for="@newItem.DocumentNumber" class="form-label  required-label"></label>
+                                                <input asp-for="@newItem.DocumentNumber"
+                                                       id="DocumentNumber"
+                                                       name="DocumentNumber"
+                                                       class="form-control" required />
+                                            </div>
+
+                                            <div class="col-md-6" id="divFirstName">
+                                                <label asp-for="@newItem.FirstName" class="form-label  required-label"></label>
+                                                <input asp-for="@newItem.FirstName"
+                                                       id="FirstName"
+                                                       name="FirstName"
+                                                       class="form-control" required />
+                                            </div>
+
+                                            <div class="col-md-6" id="divFirstLastName">
+                                                <label asp-for="@newItem.LastName" class="form-label  required-label"></label>
+                                                <input asp-for="@newItem.LastName"
+                                                       id="LastName"
+                                                       name="LastName"
+                                                       class="form-control" />
+                                            </div>
+
+                                            <div class="col-md-12">
+                                                <label asp-for="@newItem.BCKPersonnelTypeId" class="control-label  required-label"></label>
+                                                <select asp-for="@newItem.BCKPersonnelTypeId" id="BCKPersonnelTypeId"
+                                                        name="BCKPersonnelTypeId" class="form-control searchable-select"
+                                                        asp-items="ViewBag.BCKPersonnelTypeList">
+                                                    <option value="">@Localizer["Select"]</option>
+                                                </select>
+                                                <span asp-validation-for="@newItem.BCKPersonnelTypeId" class="text-danger"></span>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <input type="hidden" id="Date_Expiration_BCK_Normal" name="Date_Expiration_BCK_Normal" />
+                                                <input type="hidden" id="Date_Expiration_BCK_Adicional" name="Date_Expiration_BCK_Adicional" />
+                                                <input type="hidden" id="Date_Expiration_BCK_Sancoes" name="Date_Expiration_BCK_Sancoes" />
+                                            </div>
+
+                                            <div class="col-md-12">
+                                                <label asp-for="@newItem.Description" class="form-label"></label>
+                                                <textarea asp-for="@newItem.Description"
+                                                          id="Description"
+                                                          name="Description"
+                                                          class="form-control" rows="3"></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                           
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="return ClientCreatePageStepExecutives.save(event)">@Localizer["Save"]</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">@Localizer["Cancel"]</button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+</div>

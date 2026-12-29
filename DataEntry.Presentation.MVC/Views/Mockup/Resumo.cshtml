@@ -1,0 +1,155 @@
+﻿@using Newtonsoft.Json.Linq
+@model JObject
+
+<div class="container py-5" style="max-width:900px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+
+
+    <!-- Dados Básicos -->
+    @if (Model["basicData"] != null)
+    {
+        <section class="mb-4">
+            <h5 class="text-secondary mb-3 border-bottom pb-1" style="font-weight: 500;">Dados Básicos</h5>
+            <dl class="row mb-0">
+
+                @if (Model["basicData"]?["orgName"] != null)
+                {
+                    <dt class="col-sm-3 text-muted">Organização</dt>
+                    <dd class="col-sm-9 fw-normal">@Model["basicData"]["orgName"]</dd>
+                }
+
+                @if (Model["basicData"]?["entityName"] != null)
+                {
+                    <dt class="col-sm-3 text-muted">Entidade</dt>
+                    <dd class="col-sm-9 fw-normal">@Model["basicData"]["entityName"]</dd>
+                }
+
+                @if (Model["basicData"]?["taxID"] != null)
+                {
+                    <dt class="col-sm-3 text-muted">CPF/CNPJ</dt>
+                    <dd class="col-sm-9 fw-normal">@Model["basicData"]["taxID"]</dd>
+                }
+
+                @if (Model["basicData"]?["documentNumber"] != null)
+                {
+                    <dt class="col-sm-3 text-muted">Número do Documento</dt>
+                    <dd class="col-sm-9 fw-normal">@Model["basicData"]["documentNumber"]</dd>
+                }
+
+                @if (Model["basicData"]?["organizationTypeName"] != null)
+                {
+                    <dt class="col-sm-3 text-muted">Tipo de Organização</dt>
+                    <dd class="col-sm-9 fw-normal">@Model["basicData"]["organizationTypeName"]</dd>
+                }
+
+                @if (Model["basicData"]?["categoryName"] != null)
+                {
+                    <dt class="col-sm-3 text-muted">Categoria</dt>
+                    <dd class="col-sm-9 fw-normal">@Model["basicData"]["categoryName"]</dd>
+                }
+
+                @if (Model["basicData"]?["clientStatus"] != null)
+                {
+                    var status = Model["basicData"]["clientStatus"].ToObject<int>() == 1 ? "Ativo" : "Inativo";
+                    <dt class="col-sm-3 text-muted">Status</dt>
+                    <dd class="col-sm-9 fw-normal">@status</dd>
+                }
+
+                @if (Model["basicData"]?["address"] != null || Model["basicData"]?["city"] != null || Model["basicData"]?["state"] != null || Model["basicData"]?["postalCode"] != null)
+                {
+                    <dt class="col-sm-3 text-muted">Endereço</dt>
+                    <dd class="col-sm-9 fw-normal">
+                        @(
+                                        string.Join(", ", new[] {
+                                Model["basicData"]["address"]?.ToString(),
+                                Model["basicData"]["city"]?.ToString(),
+                                Model["basicData"]["state"]?.ToString(),
+                                Model["basicData"]["postalCode"]?.ToString()
+                                        }.Where(x => !string.IsNullOrEmpty(x)))
+                                        )
+                </dd>
+                        }
+            </dl>
+        </section>
+    }
+
+    <hr class="my-4" />
+
+    <!-- Contatos -->
+    @if (Model["contactsData"] != null && Model["contactsData"].HasValues)
+    {
+        <section class="mb-4">
+            <h5 class="text-secondary mb-3 border-bottom pb-1" style="font-weight: 500;">Contatos</h5>
+            <ul class="list-unstyled ps-0 mb-0">
+                @foreach (var contato in Model["contactsData"])
+                {
+                    <li class="mb-2">
+                        <strong>@(contato["contactTypeName"] ?? "Tipo"):</strong>
+                        <span>@(contato["contactValue"] ?? "Valor não informado")</span>
+                        @if (contato["description"] != null)
+                        {
+                            <div class="text-muted fst-italic" style="font-size: 0.9em;">@contato["description"]</div>
+                        }
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    <hr class="my-4" />
+
+    <!-- Executivos -->
+    @if (Model["executivesData"] != null && Model["executivesData"].HasValues)
+    {
+        <section class="mb-4">
+            <h5 class="text-secondary mb-3 border-bottom pb-1" style="font-weight: 500;">Executivos</h5>
+            @foreach (var executivo in Model["executivesData"])
+            {
+                <div class="mb-3">
+                    <div class="fw-semibold fs-5">@($"{executivo["firstName"]} {executivo["lastName"]}".Trim())</div>
+                    @if (executivo["description"] != null)
+                    {
+                        <div class="text-muted fst-italic mb-1" style="font-size: 0.9em;">@executivo["description"]</div>
+                    }
+                    @if (executivo["contacts"] != null && executivo["contacts"].HasValues)
+                    {
+                        <ul class="list-unstyled mb-0" style="font-size: 0.9em;">
+                            @foreach (var c in executivo["contacts"])
+                            {
+                                <li>@(c["contactValue"] ?? "")</li>
+                            }
+                        </ul>
+                    }
+                </div>
+            }
+        </section>
+    }
+
+    <hr class="my-4" />
+
+    <!-- Responsáveis -->
+    @if (Model["responsiblePersonnelData"] != null && Model["responsiblePersonnelData"].HasValues)
+    {
+        <section class="mb-4">
+            <h5 class="text-secondary mb-3 border-bottom pb-1" style="font-weight: 500;">Pessoal Responsável</h5>
+            <ul class="list-unstyled ps-0">
+                @foreach (var resp in Model["responsiblePersonnelData"])
+                {
+                    <li class="mb-2">
+                        <strong>@(resp["userName"] ?? "Nome não informado")</strong><br />
+                        <small class="text-muted">@resp["userEmail"] ?? "Email não informado"</small><br />
+                        <small class="text-muted fst-italic">
+                            @(resp["userFunction"] ?? "") @if (resp["userArea"] != null) {
+                            <text> - @resp["userArea"]</text>
+                        }
+                    </small>
+                </li>
+            }
+        </ul>
+    </section>
+        }
+
+    <div class="d-flex justify-content-end mt-5">
+        <button class="btn btn-outline-primary px-4" type="button">Finalizar Cadastro</button>
+    </div>
+
+</div>

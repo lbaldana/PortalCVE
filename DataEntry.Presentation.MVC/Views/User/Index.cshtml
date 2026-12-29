@@ -1,0 +1,194 @@
+﻿@model IEnumerable<DataEntry.Presentation.MVC.ViewModels.UserViewModel>
+
+@{
+    ViewData["Title"] = "Usuários";
+}
+
+<h1>Usuários</h1>
+
+<form id="deleteForm" method="post" asp-controller="User" asp-action="Delete" style="display:none;">
+    @Html.AntiForgeryToken()
+    @Html.Hidden("id", "")
+</form>
+
+<p>
+    <a asp-action="Create">Criar novo</a>
+</p>
+
+<form id="search" method="POST" action="/user/Search">
+    @Html.AntiForgeryToken()
+
+    <div class="d-flex justify-content-end mb-3">
+        <input id="q" name="q" class="form-control w-auto me-2" placeholder="Buscar por nome, e-mail" />
+        <button id="btnSearch" class="btn btn-primary">Buscar</button>
+    </div>
+
+</form>
+
+
+@if(Model != null && Model.Any())
+{
+
+<table class="table table-striped table-bordered datatable">
+    <thead>
+        <tr>
+         
+            <th>
+                @Html.DisplayNameFor(model => model.Email)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Name)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.AreaID)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Function)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.CreatedAt)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.LastLoginAt)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IsActive)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.AreaName)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+          
+            <td>
+                @Html.DisplayFor(modelItem => item.Email)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Name)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.AreaID)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Function)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.CreatedAt)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.LastLoginAt)
+            </td>
+                <td>
+                    @Html.CheckBoxFor(modelItem => item.IsActive, new { @class = "form-check-input", disabled = "disabled" })
+                </td>
+
+            <td>
+                @Html.DisplayFor(modelItem => item.AreaName)
+            </td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.UserID" class="btn btn-outline-secondary  btn-sm">Editar</a>
+                    <a class="btn btn-outline-secondary btn-sm" onclick="return submitDelete(@item.UserID)">
+                        Excluir
+                    </a>
+
+                </td>
+
+        </tr>
+}
+    </tbody>
+</table>
+
+<script>
+    function submitDelete(id) {
+        if (confirm("Tem certeza que deseja excluir?")) {
+            const form = document.getElementById("deleteForm");
+            form.querySelector('input[name="id"]').value = id;
+            form.submit();
+            return true;
+        }
+        return;
+    }
+    </script>
+}
+else
+
+{
+    <table class="table table-striped table-bordered">
+        <thead>
+            <tr>
+
+                <th>
+                    @Html.DisplayNameFor(model => model.Email)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.Name)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.AreaID)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.Function)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.CreatedAt)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.LastLoginAt)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.IsActive)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.AreaName)
+                </th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Email)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Name)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.AreaID)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Function)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.CreatedAt)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.LastLoginAt)
+                    </td>
+                    <td>
+                        @Html.CheckBoxFor(modelItem => item.IsActive, new { @class = "form-check-input", disabled = "disabled" })
+                    </td>
+
+                    <td>
+                        @Html.DisplayFor(modelItem => item.AreaName)
+                    </td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.UserID" class="btn btn-outline-secondary  btn-sm">Editar</a>
+                        <a class="btn btn-outline-secondary btn-sm" onclick="return submitDelete(@item.UserID)">
+                            Excluir
+                        </a>
+
+                    </td>
+
+                </tr>
+            }
+        </tbody>
+    </table>
+
+}

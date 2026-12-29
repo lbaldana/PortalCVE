@@ -1,0 +1,910 @@
+﻿@inject DataEntry.Presentation.MVC.Helpers.LoggedUserHelper LoggedUser
+@model DataEntry.Presentation.MVC.ViewModels.ClientViewModel
+@using DataEntry.Presentation.MVC.Enums
+@using DataEntry.Shared
+@using System.Net
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResources> Localizer
+
+@{
+
+    var backgroundCheck = ViewBag.BackgroundCheck as DataEntry.Presentation.MVC.ViewModels.BCKViewModel;
+    var contactList = ViewBag.contactList as IEnumerable<DataEntry.Presentation.MVC.ViewModels.ClientContactViewModel>;
+    var executiveList = ViewBag.executiveList as IEnumerable<DataEntry.Presentation.MVC.ViewModels.BCKPersonViewModel>;
+    var responsiblePersonnelList = ViewBag.responsiblePersonnelList as IEnumerable<ClientResponsiblePersonnelWithUserViewModel>;
+    var contactTypeList = ViewBag.ContactTypes as IEnumerable<SelectListItem>;
+    var executivesList = ViewBag.ExecutivesList as IEnumerable<SelectListItem>;
+}
+<style>
+
+    #floating-box.card-box {
+        position: fixed;
+        top: 300px;
+        /* 🔥 Centralizado dinamicamente com base na largura da viewport */
+        right: max(calc((100vw - 1200px) / 2 - 20px), 20px);
+        width: 295px;
+        background-color: #ffffff;
+        border-radius: 10px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        padding: 20px 18px;
+        z-index: 9999;
+        border: 1px solid #e0e0e0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        /* Animação ao carregar */
+        opacity: 0;
+        transform: translateX(30px);
+        animation: slideIn 0.6s ease-out forwards;
+    }
+
+    /* Animação */
+    @@keyframes slideIn {
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+
+    .card-box h3.card-title {
+        margin-top: 0;
+        font-size: 18px;
+        color: #333;
+        margin-bottom: 10px;
+    }
+
+    .card-box .card-text {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 15px;
+    }
+
+    .card-box .form-check {
+        margin-bottom: 12px;
+    }
+
+        .card-box .form-check input[type="checkbox"] {
+            margin-right: 6px;
+        }
+
+    .card-box label {
+        font-size: 14px;
+        color: #444;
+    }
+
+    .card-box .submit-btn {
+        margin-top: 10px;
+        width: 100%;
+        padding: 10px;
+        background-color: #86BC25 !important; /* verde Deloitte */
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s;
+    }
+
+        .card-box .submit-btn:hover {
+            background-color: #0056b3;
+        }
+
+
+
+    .resumetitle {
+        margin-top: 20px !important;
+        color: #86BC25;
+    }
+
+    .info-section {
+        margin-bottom: 2rem;
+    }
+
+        .info-section h5, .info-section h3 {
+            border-bottom: 2px solid #ccc;
+            padding-bottom: 0.25rem;
+            margin-bottom: 1rem;
+        }
+
+    .info-row {
+        display: flex;
+        align-items: center;
+        padding: 6px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .info-label {
+        flex: 0 0 30%;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .info-value {
+        flex: 1;
+        color: #555;
+    }
+</style>
+@if (ViewBag.isReadOnly == null || ViewBag.isReadOnly == false)
+{
+    if (Model.StatusID == 1)
+    {
+        <div id="floating-box" class="card-box">
+            <h3 class="card-title">@Localizer["CompletionOfRegistration"]</h3>
+            <p class="card-text">
+                @Localizer["CheckSummaryShownBelowAndConfirm"]:
+            </p>
+            <form asp-action="Finish">
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.ClientID)
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" />
+                    <label for="riskAnalysis">@Localizer["RegistrationComplete"].</label>
+                </div>
+                <button type="submit" class="submit-btn" onclick="return submitForm(this)">@Localizer["SendToRegistrationCenter"]</button>
+            </form>
+        </div>
+    }
+    else if (Model.StatusID == 3 && LoggedUser.ProfileId == (int)UserProfileEnum.CentralCadastro && Model.RegistrationCenterUserID == LoggedUser.UserId)
+    {
+        @using (Html.BeginForm("Finish", "Client", FormMethod.Post, new { id = "clientForm" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.ClientID)
+
+            <div id="floating-box" class="card-box">
+                <h3 class="card-title"> @Localizer["CompletionOfRegistration"]</h3>
+                <p class="card-text">
+                    @Localizer["CheckSummaryShownBelowAndConfirm"]
+                </p>
+
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-danger" onclick="confirmAction('reprovar')">
+                        <i class="bi bi-x-circle"></i> @Localizer["Reject"]
+                    </button>
+                    <button type="button" class="btn btn-success" onclick="confirmAction('aprovar')">
+                        <i class="bi bi-check-circle"></i> @Localizer["Approve"]
+                    </button>
+                </div>
+            </div>
+        }
+    }
+    else if (Model.StatusID == 5 && LoggedUser.ProfileId == (int)UserProfileEnum.CentralCadastro && Model.RegistrationCenterUserID == LoggedUser.UserId)
+    {
+        <div id="floating-box" class="card-box">
+            <h3 class="card-title">@Localizer["SendApproveListInformation"]</h3>
+            <p class="card-text">
+                @Localizer["SendApproveListResearchers"]:
+            </p>
+            <form asp-action="Finish">
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.ClientID)
+
+                <button type="submit" class="btn btn-outline-secondary" name="btnAction" value="SendApproveListResearchers">@Localizer["Send"]</button>
+            </form>
+        </div>
+    }
+    else if (Model.StatusID == 5 && LoggedUser.ProfileId == (int)UserProfileEnum.Executivo 
+                                && Model.ExecutiveEmail == LoggedUser.Email 
+                                && (Model.BCKs != null && Model.BCKs.Any())
+                                && (executiveList != null && executiveList.Any()))
+    {
+        @using (Html.BeginForm("RejectResearchers", "Client", FormMethod.Post, new { id = "clientForm" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.ClientID)
+
+            <div id="floating-box" class="card-box">
+                <h3 class="card-title"> @Localizer["ListResearchersBCK"]</h3>
+                <p class="card-text">
+                    @Localizer["CheckListResearchersBCKShowBelowAndConfirm"]
+                </p>
+
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-danger" onclick="confirmActionListResearchers('reprovarPesquisados')">
+                        <i class="bi bi-x-circle"></i> @Localizer["Reject"]
+                    </button>
+                    <button type="button" class="btn btn-success" onclick="confirmActionListResearchers('aprovarPesquisados')">
+                        <i class="bi bi-check-circle"></i> @Localizer["Approve"]
+                    </button>
+                </div>
+            </div>
+        }
+    }
+    else if (Model.StatusID == 6 && LoggedUser.ProfileId == (int)UserProfileEnum.CentralCadastro && Model.RegistrationCenterUserID == LoggedUser.UserId)
+    {
+        <div id="floating-box" class="card-box">
+            <h3 class="card-title">@Localizer["CompletionOfRegistration"]</h3>
+            <p class="card-text">
+                @Localizer["CheckSummaryShownBelowAndConfirm"]:
+            </p>
+            <form asp-action="Finish">
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.ClientID)
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" />
+                    <label for="riskAnalysis">@Localizer["BCKCompleted"]</label>
+                </div>
+                <button type="submit" class="submit-btn" onclick="return submitForm(this)">@Localizer["Send"]</button>
+            </form>
+        </div>
+    }
+}
+
+
+
+@if (Model.StatusID == 5 && LoggedUser.ProfileId == (int)UserProfileEnum.Executivo)
+{
+    <section>
+        <h5 class='resumetitle'>@Localizer["ClientData"]</h5>
+        <div class="summary-container">
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="ClientID" class="control-label"></label>
+                </div>
+                <div class="info-value">@Model.ClientID</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="TaxID" class="control-label"></label>
+                </div>
+                <div id="TaxID" class="info-value">@Model.DocumentNumberFormatted</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="EntityName" class="control-label"></label>
+                </div>
+                <div class="info-value">@Model.EntityName</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="Group" class="control-label"></label>
+                </div>
+                <div class="info-value">@Model.Group</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="BusinessUnit" class="control-label"></label>
+                </div>
+                <div class="info-value">@Model.BusinessUnit</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="OrgName" class="control-label"></label>
+                </div>
+                <div class="info-value">@Model.OrgName</div>
+            </div>
+        </div>
+    </section>
+
+    @if (executiveList != null && executiveList.Any())
+    {
+        <section>
+            <h5 class='resumetitle'>@Localizer["PeopleSurveyed"]</h5>
+
+            <div class="table-responsive">
+                <table class="table table-executives">
+                    <thead>
+                        <tr>
+                            <th>@Localizer["DocumentTypeID"]</th>
+                            <th>@Localizer["DocumentNumber"]</th>
+                            <th>@Localizer["Name"]</th>
+                            <th>@Localizer["BCKPersonnelTypeId"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var executivo in executiveList)
+                        {
+                            <tr>
+                                <td>
+                                    @($"{Enum.GetName(typeof(DocumentTypeEnum), executivo.DocumentTypeID)}")
+                                </td>
+                                <td>
+                                    @($"{executivo.DocumentNumber}")
+                                </td>
+                                <td>
+                                    @($"{executivo.FirstName} {executivo.LastName}")
+                                </td>
+                                <td>
+                                    @($"{executivo.PersonnelTypeName}")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+
+}
+else
+{
+    <section>
+        <h5 class='resumetitle'>@Localizer["ClientData"]</h5>
+        <div class="summary-container">
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="ClientID" class="control-label"></label>
+                </div>
+                <div class="info-value">@Model.ClientID</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="TaxID" class="control-label"></label>
+                </div>
+                <div id="TaxID" class="info-value">@Model.DocumentNumberFormatted</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="EntityName" class="control-label"></label>
+                </div>
+                <div class="info-value">@Model.EntityName</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="OrgID" class="control-label"></label>
+                </div>
+                <div class="info-value">@Model.OrgID</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="GMDM_ID" class="control-label"></label>
+                </div>
+                <div class="info-value">@Model.GMDM_ID</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="GroupID" class="control-label"></label>
+                </div>
+                <div class="info-value">@Model.GroupID</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="Group" class="control-label"></label>
+                </div>
+                <div class="info-value">@Model.Group</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="BusinessUnit" class="control-label"></label>
+                </div>
+                <div class="info-value">@Model.BusinessUnit</div>
+            </div>
+
+
+
+
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="OrgName" class="control-label"></label>
+                </div>
+                <div class="info-value">@Model.OrgName</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="AbbreviatedNames" class="control-label"></label>
+                </div>
+                <div class="info-value">@Model.AbbreviatedNames</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="OrganizationTypeID" class="control-label"></label>
+                </div>
+                <div class="info-value">@Model.OrganizationTypeList.FirstOrDefault(x => x.Value == Model.OrganizationTypeID.ToString())?.Text</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="PrimaryIndustry" class="control-label"></label>
+                </div><div class="info-value">@Model.PrimaryIndustry</div>
+            </div>
+
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="Sector" class="control-label"></label>
+                </div>
+                <div class="info-value">@Model.Sector</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="SubSector" class="control-label"></label>
+                </div><div class="info-value">@Model.SubSector</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="CodigoCNAE" class="control-label"></label>
+                </div><div class="info-value">@Model.CodigoCNAE</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="Segment" class="control-label"></label>
+                </div>
+                <div class="info-value">@Model.Segment</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="GlobalSegment" class="control-label"></label>
+                </div><div class="info-value">@Model.GlobalSegment</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="CategoryID" class="control-label"></label>
+                </div><div class="info-value">@Model.CategoryList.FirstOrDefault(x => x.Value == Model.CategoryID.ToString())?.Text</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="PostalCode" class="control-label"></label>
+                </div><div class="info-value">@Model.PostalCode</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="Address" class="control-label"></label>
+                </div><div class="info-value">@Model.Address</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="Number" class="control-label"></label>
+                </div><div class="info-value">@Model.Number</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="Street2" class="control-label"></label>
+                </div><div class="info-value">@Model.Street2</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="District" class="control-label"></label>
+                </div><div class="info-value">@Model.District</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="City" class="control-label"></label>
+                </div><div class="info-value">@Model.City</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="State" class="control-label"></label>
+                </div><div class="info-value">@Model.State</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="StateName" class="control-label"></label>
+                </div><div class="info-value">@Model.StateName</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="Region" class="control-label"></label>
+                </div><div class="info-value">@Model.Region</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="CountryPrefix" class="control-label"></label>
+                </div><div class="info-value">@Model.CountryPrefix</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="CountryName" class="control-label"></label>
+                </div><div class="info-value">@Model.CountryName</div>
+            </div>
+
+            
+
+
+            @if (LoggedUser.ProfileId != 2)
+            {
+
+                <div class="info-row">
+                    <div class="info-label">
+                        <label asp-for="ClientProgramID" class="control-label"></label>
+                    </div><div class="info-value">@Model.ClientProgramList.FirstOrDefault(x => x.Value == Model.ClientProgramID.ToString())?.Text</div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-label">
+                        <label asp-for="OrgRegNumber" class="control-label"></label>
+                    </div><div class="info-value">@Model.OrgRegNumber</div>
+                </div>
+            }
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="OrgHierarchy" class="control-label"></label>
+                </div><div class="info-value">@Model.OrgHierarchy</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="Situation" class="control-label"></label>
+                </div><div class="info-value">@Model.Situation</div>
+            </div>
+
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="DeloittePrivateClientIndicator" class="control-label"></label>
+                </div><div class="info-value">@(Model.DeloittePrivateClientIndicator.HasValue && Model.DeloittePrivateClientIndicator.Value ? "Sim" : "Não")</div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="IsGlobalController" class="control-label"></label>
+                </div>
+                <div class="info-value">@(Model.IsGlobalController.HasValue && Model.IsGlobalController.Value ? "Sim" : "Não")</div>
+            </div>
+
+            @if (Model.IsGlobalController != null && Model.IsGlobalController.Value == false)
+            {
+
+
+                <div class="info-row">
+                    <div class="info-label">
+                        <label asp-for="ControllerDescription" class="control-label"></label>
+                    </div><div class="info-value">@Model.ControllerDescription</div>
+                </div>
+
+
+
+
+            }
+
+
+
+                  <div class="info-row">
+                <div class="info-label">
+                    <label asp-for="UrgentBilling" class="control-label"></label>
+                </div>
+               @*  <div class="info-value">@(Model.UrgentBilling.HasValue && Model.UrgentBilling.Value ? "Sim" : "Não")</div> *@
+                <div class="info-value">@(Model.UrgentBilling == true ? "Sim" : "Não")</div>
+            </div>
+
+
+            @if (LoggedUser.ProfileId != null && LoggedUser.ProfileId != 2)
+            {
+
+                <section>
+                    <h5 class='resumetitle'>@Localizer["GeneralCustomerInformation"]</h5>
+                    <div class="summary-container">
+                        <div class="info-row"><div class="info-label"><label asp-for="CategoryName" class="control-label"></label></div><div class="info-value">@Model.CategoryList.FirstOrDefault(x => x.Value == Model.CategoryID.ToString())?.Text</div></div>
+                        <div class="info-row">
+                            <div class="info-label"><label asp-for="ClientProgramID" class="control-label"></label></div><div class="info-value">@Model.ClientProgramList.FirstOrDefault(x => x.Value == Model.ClientProgramID.ToString())?.Text</div>
+                        </div>
+
+                        <div class="info-row">
+                            <div class="info-label"><label asp-for="PrivateClientCategoryID" class="control-label"></label></div><div class="info-value">@Model.PrivateClientCategoryList.FirstOrDefault(x => x.Value == Model.PrivateClientCategoryID.ToString())?.Text</div>
+                        </div>
+
+                        <div class="info-row">
+                            <div class="info-label">
+                                <label asp-for="OrganizationTypeID" class="control-label"></label>
+                            </div>
+                            <div class="info-value">
+                                @Model.OrganizationTypeList.FirstOrDefault(x => x.Value == Model.OrganizationTypeID.ToString())?.Text
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                @if (Model.StatusID > 4)
+                {
+                    <section>
+                        <h5 class='resumetitle'>@Localizer["BusinessData"]</h5>
+                        <div class="summary-container">
+                            <div class="info-row">
+                                <div class="info-label">
+                                    <label asp-for="SellTo" class="control-label"></label>
+                                </div>
+                                <div class="info-value">
+                                    @Model.SellTo
+                                </div>
+                            </div>
+
+                            <div class="info-row">
+                                <div class="info-label">
+                                    <label asp-for="AccessType" class="control-label"></label>
+                                </div>
+                                <div class="info-value">
+                                    @Model.AccessType
+                                </div>
+                            </div>
+
+                            <div class="info-row">
+                                <div class="info-label">
+                                    <label asp-for="AccountType" class="control-label"></label>
+                                </div>
+                                <div class="info-value">
+                                    @Model.AccountType
+                                </div>
+                            </div>
+
+                            <div class="info-row">
+                                <div class="info-label">
+                                    <label asp-for="EntityDesignation" class="control-label"></label>
+                                </div>
+                                <div class="info-value">
+                                    @Model.EntityDesignation
+                                </div>
+                            </div>
+
+                            <div class="info-row">
+                                <div class="info-label">
+                                    <label asp-for="Description" class="control-label"></label>
+                                </div>
+                                <div class="info-value">
+                                    @Model.Description
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <section>
+                        <h5 class='resumetitle'>@Localizer["TaxonomyData"]</h5>
+                        <div class="summary-container">
+                            <div class="info-row">
+                                <div class="info-label">
+                                    <label asp-for="ClassificationDescription" class="control-label"></label>
+                                </div>
+                                <div class="info-value">
+                                    @Model.ClassificationDescription
+                                </div>
+                            </div>
+
+                            <div class="info-row">
+                                <div class="info-label">
+                                    <label asp-for="HasHadOtherNamesInLastThreeYears" class="control-label"></label>
+                                </div>
+                                <div class="info-value">
+                                    @(Model.HasHadOtherNamesInLastThreeYears ?? false ? "Sim" : "Não")
+                                </div>
+                            </div>
+
+                            <div class="info-row">
+                                <div class="info-label">
+                                    <label asp-for="IsPubliclyListedOrTraded" class="control-label"></label>
+                                </div>
+                                <div class="info-value">
+                                    @(Model.IsPubliclyListedOrTraded ?? false ? "Sim" : "Não")
+                                </div>
+                            </div>
+
+                            <div class="info-row">
+                                <div class="info-label">
+                                    <label asp-for="LocalLanguageName" class="control-label"></label>
+                                </div>
+                                <div class="info-value">
+                                    @Model.LocalLanguageName
+                                </div>
+                            </div>
+
+                            <div class="info-row">
+                                <div class="info-label">
+                                    <label asp-for="OwnershipPercentage" class="control-label"></label>
+                                </div>
+                                <div class="info-value">
+                                    @Model.OwnershipPercentage
+                                </div>
+                            </div>
+
+                            <div class="info-row">
+                                <div class="info-label">
+                                    <label asp-for="ExtendedOwnership" class="control-label"></label>
+                                </div>
+                                <div class="info-value">
+                                    @Model.ExtendedOwnership
+                                </div>
+                            </div>
+
+                            <div class="info-row">
+                                <div class="info-label">
+                                    <label asp-for="EntityRole" class="control-label"></label>
+                                </div>
+                                <div class="info-value">
+                                    @Model.EntityRole
+                                </div>
+                            </div>
+
+                            <div class="info-row">
+                                <div class="info-label">
+                                    <label asp-for="NumberOfEmployees" class="control-label"></label>
+                                </div>
+                                <div class="info-value">
+                                    @Model.NumberOfEmployees
+                                </div>
+                            </div>
+
+
+                        </div>
+                    </section>
+                    if (Model.CurrentBCKID.HasValue && Model.CurrentBCKID.Value > 0)
+                    {
+                        <section>
+                            <h5 class='resumetitle'>Background Check (BCK)</h5>
+
+
+                            <div class="info-row">
+                                <div class="info-label">
+                                    <label asp-for="@Model.CurrentBCK.Business" class="control-label"></label>
+                                </div>
+                                <div class="info-value">@Model.CurrentBCK?.Business</div>
+                            </div>
+
+
+                            <div class="summary-container">
+                                <div class="info-row">
+                                    <div class="info-label">
+                                        <label asp-for="@Model.CurrentBCK.BCKTypeId" class="control-label"></label>
+                                    </div>
+                                    <div class="info-value">@Model.BCKTypesList.FirstOrDefault(x => x.Value == Model.CurrentBCK?.BCKTypeId.ToString())?.Text</div>
+                                </div>
+                            </div>
+
+                            <div class="info-row">
+                                <div class="info-label">
+                                    <label asp-for="@Model.CurrentBCK.BCKFinalization_SN" class="control-label"></label>
+                                </div>
+                                <div class="info-value">@Model.CurrentBCK?.BCKFinalization_SN?.ToString("dd/MM/yyyy")</div>
+                            </div>
+
+                            <div class="info-row">
+                                <div class="info-label">
+                                    <label asp-for="@Model.CurrentBCK.LastUpdate" class="control-label"></label>
+                                </div>
+                                <div class="info-value">@Model.CurrentBCK?.LastUpdate?.ToString("dd/MM/yyyy")</div>
+                            </div>
+
+                        </section>
+                    }
+                }
+
+            }
+
+            @if (contactList != null)
+            {
+                <section>
+                    <h5 class='resumetitle'>@Localizer["Contacts"]</h5>
+                    <div class="summary-container">
+                        @foreach (var contato in contactList)
+                        {
+
+
+                            <div class="info-row">
+                                <div class="info-label">
+                                    <span>@Localizer["Name"]: </span>@($"{contato.Name}")
+                                </div>
+                                <div class="info-value">
+                                </div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-value text-muted fst-italic" style="font-size: 0.9em;">
+                                    <span>@Localizer["Phone"]: </span>@contato.Phone
+                                </div>
+                                <div class="info-value text-muted fst-italic" style="font-size: 0.9em;">
+                                    <span>Email: </span>@contato.Email
+                                </div>
+                                <div class="info-value text-muted fst-italic" style="font-size: 0.9em;">
+                                    <span>@Localizer["Description"]: </span>@contato.Description
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+
+            @if (executiveList != null && executiveList.Any())
+            {
+                <section>
+                    <div class="summary-container">
+
+                        <section>
+                            <h5 class='resumetitle'>@Localizer["PeopleSurveyed"]</h5>
+
+                            <div class="table-responsive">
+                                <table class="table table-executives">
+                                    <thead>
+                                        <tr>
+                                            <th>@Localizer["DocumentTypeID"]</th>
+                                            <th>@Localizer["DocumentNumber"]</th>
+                                            <th>@Localizer["Name"]</th>
+                                            <th>@Localizer["BCKPersonnelTypeId"]</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var executivo in executiveList)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    @($"{Enum.GetName(typeof(DocumentTypeEnum), executivo.DocumentTypeID)}")
+                                                </td>
+                                                <td>
+                                                    @($"{executivo.DocumentNumber}")
+                                                </td>
+                                                <td>
+                                                    @($"{executivo.FirstName} {executivo.LastName}")
+                                                </td>
+                                                <td>
+                                                    @($"{executivo.PersonnelTypeName}")
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+
+                        @foreach (var executivo in executiveList)
+                        {
+                            @if (executivo.Contacts != null && executivo.Contacts.Count > 0)
+                            {
+                                <div class="info-row">
+                                    <div class="info-label mt-2">@Localizer["Contacts"]:</div>
+                                    <ul class="list-unstyled mb-0" style="font-size: 0.9em;">
+                                        @foreach (var c in executivo.Contacts)
+                                        {
+                                            <li>
+                                                @contactTypeList.FirstOrDefault(x => x.Value == c.ContactsTypeID.ToString())?.Text: @(c.ContactValue)
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            }
+                        }
+                    </div>
+                </section>
+            }
+
+            @if (responsiblePersonnelList != null)
+            {
+                <section>
+                    <h5 class='resumetitle'>@Localizer["ResponsibleUsers"]</h5>
+                    <div class="summary-container">
+                        @foreach (var resp in responsiblePersonnelList)
+                        {
+                            <div class="info-row">
+                                <div class="info-label">
+                                    @(string.IsNullOrWhiteSpace(resp.UserName) ? "Nome não informado" : resp.UserName)
+                                </div>
+                                <div class="info-value text-muted">
+                                    @(string.IsNullOrWhiteSpace(resp.UserEmail) ? "Email não informado" : resp.UserEmail)
+                                </div>
+                                <div class="info-value fst-italic text-muted">
+                                    @(resp.ResponsibilityTypeName)
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+
+
+        </div>
+    </section>
+}

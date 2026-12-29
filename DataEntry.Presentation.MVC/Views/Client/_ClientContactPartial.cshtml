@@ -1,0 +1,140 @@
+﻿@using DataEntry.Shared
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResources> Localizer
+
+@model List<ClientContactViewModel>
+@{
+    var contactTypes = ViewBag.ContactTypes as IEnumerable<SelectListItem>;
+}
+<style>
+    .contato-item {
+        position: relative;
+        border: 1px solid #dee2e6;
+        border-radius: 0.375rem;
+        padding: 1rem 2.5rem 1rem 1rem;
+        background-color: #f8f9fa;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 0.5rem;
+    }
+
+        .contato-item .form-group {
+            flex: 1 1 20%;
+            min-width: 150px;
+        }
+
+    .contato-checkbox {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        min-width: 60px;
+    }
+
+    .btn-remove-contato {
+        position: absolute;
+        top: 0.35rem;
+        right: 0.35rem;
+        font-size: 0.85rem;
+        padding: 0.15rem 0.35rem;
+        line-height: 1;
+        border: none;
+        background: transparent;
+        color: #dc3545;
+        opacity: 0.6;
+        transition: opacity 0.2s ease;
+    }
+
+        .btn-remove-contato:hover {
+            opacity: 1;
+            color: #a71d2a;
+            cursor: pointer;
+        }
+</style>
+
+<div id="contatosContainer">
+    @for (int i = 0; i < Model.Count; i++)
+    {
+        <div class="contato-item mb-2" data-index="@i">
+            @Html.Hidden($"ClientContacts[{i}].ClientContactID", Model[i].ClientContactID)
+            @Html.Hidden($"ClientContacts[{i}].ClientID", Model[i].ClientID)
+            @Html.Hidden($"ClientContacts[{i}].ContactValue", "PersonContact")
+            @Html.Hidden($"ClientContacts[{i}].ContactsTypeID", 10)
+
+            <div class="form-group">
+                <label class="form-label required-label">@Localizer["FullName"]</label>
+                <input name="ClientContacts[@i].Name" class="form-control" value="@Model[i].Name" />
+            </div>
+
+            <div class="form-group">
+                <label class="form-label required-label">@Localizer["Phone"]</label>
+                <input name="ClientContacts[@i].Phone" class="form-control" value="@Model[i].Phone" />
+            </div>
+
+            <div class="form-group">
+                <label class="form-label required-label">Email</label>
+                <input name="ClientContacts[@i].Email" class="form-control" value="@Model[i].Email" />
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">@Localizer["Description"]</label>
+                <input name="ClientContacts[@i].Description" class="form-control" value="@Model[i].Description" />
+            </div>
+
+            <div class="contato-checkbox">
+                <label class="form-label">Principal</label>
+                <input type="checkbox" class="form-check-input"
+                       name="ClientContacts[@i].IsPrimary"
+                       value="true" @(Model[i].IsPrimary ? "checked" : "") />
+            </div>
+
+                <button type="button"
+                        class="btn-remove-contato"
+                        title="Remover contato">
+                    <i class="bi bi-x-circle-fill"></i>
+                </button>
+        </div>
+    }
+</div>
+
+<div class="mt-3">
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnAdicionarContato">@Localizer["AddContact"]</button>
+</div>
+
+<template id="templateContato">
+    <div class="contato-item mb-2" data-index="__index__">
+        @Html.Hidden("ClientContacts[__index__].ClientContactID", 0)
+        @Html.Hidden("ClientContacts[__index__].ClientID", 0)
+        @Html.Hidden("ClientContacts[__index__].ContactValue", "PersonContact")
+        @Html.Hidden("ClientContacts[__index__].ContactsTypeID", 10)
+
+        <div class="form-group">
+            <label class="form-label required-label">@Localizer["FullName"]</label>
+            <input name="ClientContacts[__index__].Name" class="form-control" />
+        </div>
+
+        <div class="form-group">
+            <label class="form-label required-label">@Localizer["Phone"]</label>
+            <input name="ClientContacts[__index__].Phone" class="form-control" />
+        </div>
+
+        <div class="form-group">
+            <label class="form-label required-label">Email</label>
+            <input name="ClientContacts[__index__].Email" class="form-control" />
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">@Localizer["Description"]</label>
+            <input name="ClientContacts[__index__].Description" class="form-control" />
+        </div>
+
+        <div class="contato-checkbox">
+            <label class="form-label">Principal</label>
+            <input type="checkbox" class="form-check-input" name="ClientContacts[__index__].IsPrimary" value="true" />
+        </div>
+
+        <button type="button" class="btn-remove-contato" title="Remover contato">
+            <i class="bi bi-x-circle-fill"></i>
+        </button>
+    </div>
+</template>

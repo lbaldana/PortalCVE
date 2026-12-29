@@ -1,0 +1,287 @@
+/* Telas de solicitação HUB (lista e formulário). Origem: HUB-Oportunidade/04-prototipo-tela.html */
+/* Um único verde: o do portal (site.css, .back-global). Texto sobre fundo verde em branco, como no portal; texto em fundo claro em cinza escuro */
+:root{--verde:#86BC25;--fundo:#F2F2F2;--texto:#333;--borda:#dcdcdc;--cinza-aba:#E6E6E6;--erro:#DA291C;--alerta:#ED8B00}
+body{padding-bottom:90px}
+.pagina{padding:16px 24px;max-width:1600px;margin:0 auto;font-size:14px}
+.titulo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.titulo h1{font-size:24px;font-weight:700;margin:0}
+.badge-st{font-size:12px;font-weight:600;border-radius:20px;padding:4px 12px}
+.st-rasc{background:#EEF6E0;color:#333;border:1px solid #CFE5A5}.st-sub{background:#E3F2FD;color:#0D47A1;border:1px solid #90CAF9}.st-pend{background:#007680;color:#fff;border:1px solid #007680;display:inline-block;border-radius:10px;line-height:1.35}.selos-st{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px}
+.salvo{font-size:12px;color:#777;margin-left:auto}
+.cab{background:#fff;border:1px solid var(--borda);border-radius:4px;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;margin-bottom:16px;align-items:center}
+.cab>div{padding:14px 18px;border-right:1px solid #eee}.cab>div:last-child{border-right:0}
+.cab .form-label{font-weight:600;margin-bottom:4px}.cab .campo{width:100%;max-width:none;flex:none;padding:0}
+.cab-info strong{font-size:14px;font-weight:600}
+.person{display:flex;gap:12px;align-items:flex-start}.av{width:44px;height:44px;border-radius:50%;background:#E9ECEF;display:flex;align-items:center;justify-content:center;font-size:22px;color:#777;flex:none}
+.person-meta{font-size:12px;color:#777;margin-top:4px}
+.abas{display:flex;gap:6px;flex-wrap:wrap;border:0;margin-bottom:0}
+.abas .nav-link{background:var(--cinza-aba);color:#333;border:0;border-radius:3px 3px 0 0;font-weight:500;padding:10px 22px;display:flex;align-items:center;gap:8px;position:relative}
+.abas .nav-link.active{background:var(--verde);color:#fff;font-weight:600}
+.abas .nav-link.disabled{opacity:.5}
+.aba-n{font-size:11px;font-weight:700;border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;background:rgba(0,0,0,.08)}
+.active .aba-n{background:rgba(255,255,255,.25)}
+.aba-err,.st-err{background:var(--erro);color:#fff;border-radius:10px;font-size:11px;font-weight:700;padding:0 7px;line-height:18px}
+.conteudo{background:#fff;border:1px solid var(--borda);border-radius:0 4px 4px 4px;padding:20px 24px}
+.bloco{margin-bottom:24px}.bloco-t{font-size:18px;font-weight:600;color:var(--verde);border-left:5px solid var(--verde);padding-left:10px;margin-bottom:16px}
+.pagina .form-label{font-weight:500;font-size:13px;margin-bottom:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.req{color:var(--erro)}
+.pagina .form-control,.pagina .form-select{font-size:13px;border-radius:3px;border-color:#ced4da}
+.pagina .form-control:focus,.pagina .form-select:focus{border-color:var(--verde);box-shadow:0 0 0 .2rem rgba(134,188,37,.25)}
+.pagina .form-control[readonly]{background:#F5F5F5}
+.contador{font-size:11px;color:#888;text-align:right}
+.tag-validar{font-size:10px;font-weight:700;background:#FFF3CD;color:#8A6100;border:1px solid #FFD966;border-radius:3px;padding:0 5px;cursor:help}
+.seg{display:inline-flex;border:1px solid #ced4da;border-radius:3px;overflow:hidden}
+.seg-op{background:#fff;border:0;border-right:1px solid #ced4da;padding:6px 16px;font-size:13px}.seg-op:last-child{border-right:0}
+.seg-op.on{background:var(--verde);color:#fff;font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid #ced4da;border-radius:20px;padding:5px 12px;font-size:13px;cursor:pointer}.chip:has(input:checked){border-color:var(--verde);background:#EEF6E0}
+.is-invalid,.seg.is-invalid,.person.is-invalid .form-select,tr.is-invalid td{border-color:var(--erro)!important}
+tr.is-invalid td{background:#FDECEA}
+.msg-err{color:var(--erro);font-size:12px;margin-top:3px}
+.stepper{list-style:none;display:flex;padding:0;margin:0 0 24px;border-bottom:1px solid #eee}
+.st{flex:1;display:flex;align-items:center;gap:10px;padding:12px 8px;cursor:pointer;border-bottom:3px solid transparent;color:#777;font-weight:500}
+.st-n{min-width:28px;padding:0 6px;height:28px;border-radius:14px;border:2px solid #ccc;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+.st.ativo{color:var(--verde);border-bottom-color:var(--verde)}.st.ativo .st-n{border-color:var(--verde);background:var(--verde);color:#fff}
+.aviso{background:#F4F9EC;border:1px solid #D7EBB5;border-radius:4px;padding:10px 14px;margin-bottom:18px;font-size:13px}
+.alerta{background:#FFF4E5;border:1px solid #FFD8A8;color:#8A4B00;border-radius:4px;padding:10px 14px;font-size:13px}
+.split-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:14px}
+.soma{display:grid;grid-template-columns:auto 1fr auto auto;gap:18px;align-items:center;background:#FAFAFA;border:1px solid #eee;border-radius:4px;padding:12px 16px;margin-bottom:14px}
+.soma-l{display:block;font-size:11px;color:#777;text-transform:uppercase;letter-spacing:.3px}.soma strong{font-size:16px}
+.soma-bar{height:8px;background:#eee;border-radius:4px;overflow:hidden}.soma-bar span{display:block;height:100%;background:var(--verde);width:0}
+.soma-st{font-size:12px;font-weight:600}
+#tb-split thead th,#tb-lista thead th{background:#F7F7F7;font-size:12px;text-transform:uppercase;color:#666;font-weight:600;white-space:nowrap}
+.vazio-split,.vazio{text-align:center;color:#888;padding:28px}.vazio i{font-size:36px;color:#bbb}
+.split-drawer{width:min(860px,100vw)!important}.split-drawer .offcanvas-header{border-bottom:1px solid #eee}
+.offcanvas-footer{border-top:1px solid #eee;padding:12px 16px;display:flex;justify-content:flex-end;gap:8px}
+.split-drawer .col-xl-3{width:50%}
+.g2g .accordion-button{font-weight:600;gap:14px}.g2g .accordion-button:not(.collapsed){background:#F4F9EC;color:#333;box-shadow:inset 4px 0 0 var(--verde)}
+.acc-t{min-width:120px}.acc-n{margin-left:auto;margin-right:12px;font-size:12px;color:#888;font-weight:500}
+.status-chip{font-size:11px;border-radius:12px;padding:2px 10px;background:#eee;color:#555}
+.status-chip[data-v="Competitive"]{background:#FFF3CD;color:#8A6100}.status-chip[data-v="Differentiated"]{background:#EEF6E0;color:#333}.status-chip[data-v="Not Yet Competitive"]{background:#FDE2E0;color:var(--erro)}
+.pergunta{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:12px 0;border-bottom:1px dashed #e5e5e5}
+.pergunta-t{flex:1}.col-id{display:none}
+.rodape{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--borda);padding:12px 24px;display:flex;align-items:center;gap:8px;z-index:1030}
+.rodape .meio{margin:0 auto;font-size:12px;color:#777}
+.pagina .btn,.rodape .btn{font-size:14px;border-radius:3px}
+.rodape .btn-primary,.pagina .btn-primary{background:var(--verde);border-color:var(--verde)}
+.rodape .btn-outline-primary{color:var(--verde);border-color:var(--verde)}.rodape .btn-outline-primary:hover{background:var(--verde);border-color:var(--verde);color:#fff}
+/* Lista */
+.contadores{display:flex;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.cont{background:#fff;border:1px solid var(--borda);border-radius:4px;padding:10px 18px;text-align:left;min-width:150px;border-left:4px solid #ccc}
+.cont span{display:block;font-size:12px;color:#777}.cont strong{font-size:22px}
+.cont.ativo{border-left-color:var(--verde);background:#F4F9EC}
+.filtros{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.filtros .form-select{width:auto;min-width:180px}
+.busca{position:relative;flex:1;min-width:260px}.busca i{position:absolute;left:12px;top:9px;color:#888}.busca input{padding-left:34px}
+.tabela-wrap{background:#fff;border:1px solid var(--borda);border-radius:4px;overflow-x:auto}
+#tb-lista td{font-size:13px}#tb-lista tbody tr:hover{background:#FAFDF5;cursor:pointer}
+.acoes .btn{padding:2px 8px}
+.paginacao{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid #eee;font-size:12px;color:#666;flex-wrap:wrap}
+.pagination .active .page-link{background:var(--verde);border-color:var(--verde)}.pagination .page-link{color:var(--verde)}
+.pagination .active .page-link{color:#fff}
+/* Detalhes (somente leitura) */
+.faixa-det{background:#E3F2FD;border:1px solid #90CAF9;color:#0D47A1;border-radius:4px;padding:8px 14px;margin-bottom:12px;font-size:13px}
+.faixa-pend{background:#DDEFE8;border:1px solid #007680;color:#004F59;border-radius:4px;padding:8px 14px;margin-bottom:12px;font-size:13px}.pagina .faixa-pend .btn-link:not(.text-danger){color:#004F59;font-size:13px;font-weight:600}
+.modo-det .conteudo :is(.form-control,.form-select),.modo-det .cab .form-select{border:0;background:transparent;padding-left:0;box-shadow:none;appearance:none;font-weight:600;color:#222;opacity:1}
+.modo-det .conteudo .input-group-text{border:0;background:transparent;padding-left:0}
+.modo-det .contador,.modo-det .form-text,.modo-det #btn-add-split,.modo-det .acao-split,.modo-det .person .av{display:none}
+.modo-det .seg-op:not(.on){display:none}.modo-det .seg{border:0;pointer-events:none}.modo-det .seg-op.on{background:transparent;color:#222;padding-left:0}
+.modo-det .seg:not(:has(.on))::after{content:"—";font-weight:600}
+.modo-det .chip:not(:has(input:checked)){display:none}.modo-det .chip input{display:none}.modo-det .chip{border:0;background:#EEF6E0;pointer-events:none}
+.modo-det .campo{border-bottom:1px solid #f0f0f0;padding-bottom:6px}
+body:not(.modo-det) .so-det,body:not(.modo-det) .so-det-rasc,body:not(.modo-det) #btn-prox-det{display:none}
+.modo-det .so-edicao,.modo-det .so-editar{display:none}
+body:not(.modo-editar) .so-editar{display:none}
+body:not(.det-rasc) .so-det-rasc{display:none}
+body.modo-det.det-sub #btn-editar{display:inline-block}
+.aviso-tipo{font-size:12px;color:#8A4B00;margin-top:6px}
+.conteudo.bloqueado{opacity:.55}
+.person>div{position:relative;min-width:0}
+.person .select2-container{max-width:100%}
+.person .select2-dropdown{z-index:1061}
+.person .select2-results>.select2-results__options{max-height:240px;overflow-y:auto}
+.person .select2-selection--single{height:38px;border-color:#ced4da;border-radius:3px}
+.person .select2-selection--single .select2-selection__rendered{line-height:36px;font-size:13px}
+.person .select2-selection--single .select2-selection__arrow{height:36px}
+.person.is-invalid .select2-selection{border-color:var(--erro)!important}
+.modo-det .person .select2-selection{border:0;background:transparent}
+.modo-det .person .select2-selection__placeholder,.modo-det .person .select2-selection__arrow{display:none}
+@media(max-width:992px){.cab{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.cab{grid-template-columns:1fr}.pagina{padding:12px}.stepper .st-l{display:none}.split-drawer .col-xl-3{width:100%}
+ .rodape{flex-wrap:wrap;padding:8px 12px}.rodape .meio{order:-1;width:100%;text-align:center}.rodape .btn{flex:1 1 auto}body{padding-bottom:150px}}
+
+/* Cabeçalho da solicitação: Tipo, status e analista lado a lado, acima das abas */
+.cab-sol{grid-template-columns:1.1fr 1.15fr 1.15fr 1.2fr;margin-bottom:8px}
+.cab .form-select{text-overflow:ellipsis}
+.cab-info-linha{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:600px){.cab-sol,.cab-info-linha{grid-template-columns:1fr}}
+
+/* Abas não aplicáveis (DRMS existente): visíveis, fora da sequência */
+.nav-link.nao-aplicavel { opacity: .6; }
+.nav-link.nao-aplicavel .aba-na, .st.nao-aplicavel .aba-na { font-size: .7rem; font-weight: 500; }
+.st.nao-aplicavel { opacity: .7; }
+
+/* Faixa de status das etapas na listagem: um selo por etapa (texto, ícone e cor) */
+.faixa-etapas{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.etp{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;line-height:1;border-radius:10px;padding:3px 7px;border:1px solid transparent;white-space:nowrap}
+.etp:focus-visible{outline:2px solid var(--verde);outline-offset:1px}
+.etp-concluida{background:#E3F2D9;color:#333;border-color:var(--verde)}
+.etp-andamento{background:#FFF4D6;color:#7A5300;border-color:#F2D58A}
+.etp-nao-iniciada{background:#F2F2F2;color:#555;border-color:#D6D6D6}
+.etp-na{background:#fff;color:#777;border-color:#D6D6D6;border-style:dashed}
+.etp-atual{box-shadow:0 0 0 2px var(--verde)}
+.legenda-etapas{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;font-size:12px;color:#666}
+/* Lista compacta: no máximo 2 linhas por solicitação; o texto completo fica no title */
+#tb-lista td,#tb-lista th{padding:6px 4px}
+#tb-lista thead th{font-size:11px;white-space:normal}
+#tb-lista .lim{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tb-lista .lim-tipo{max-width:120px;white-space:normal;overflow:visible}#tb-lista .lim-id{max-width:60px}#tb-lista .lim-titulo{max-width:118px}#tb-lista .lim-cliente{max-width:90px}#tb-lista .lim-lider{max-width:80px}#tb-lista .lim-etapa{max-width:205px}
+@media(min-width:1600px){#tb-lista .lim-titulo{max-width:260px}#tb-lista .lim-cliente{max-width:120px}#tb-lista .lim-lider{max-width:100px}}
+#tb-lista .faixa-etapas{flex-wrap:nowrap;gap:2px;margin-top:2px}
+#tb-lista .etp{font-size:10px;padding:2px 3px;gap:2px;border-radius:8px}
+#tb-lista .acoes .btn{padding:2px 4px}
+#tb-lista .badge-st{font-size:11px;padding:2px 6px}
+.modo-det .area-anexo .soltar,.modo-det [data-remover-anexo]{display:none}
+/* Edição depois do submit: aba Dados para Oportunidade somente leitura */
+.pos-submit #btn-sub,.pos-submit #btn-excluir-ed{display:none}
+/* Submetida: só o HUB altera Dados para Oportunidade (splits, Opportunity Type, Billing e Tags) */
+.pos-submit.perfil-sem-hub:not(.aba1-et) #btn-add-split,.pos-submit.perfil-sem-hub:not(.aba1-et) .acao-split{display:none}
+.pos-submit.perfil-sem-hub:not(.aba1-et) [data-aba-pane="0"] .seg,.pos-submit.perfil-sem-hub:not(.aba1-et) [data-aba-pane="0"] .chip,.trava-filho .seg,.trava-filho .chip{pointer-events:none;opacity:.75}
+/* Celular: cada solicitação vira um cartão (sem rolagem horizontal) */
+@media(max-width:768px){
+#tb-lista thead{display:none}
+#tb-lista,#tb-lista tbody,#tb-lista tr,#tb-lista td{display:block;width:100%}
+#tb-lista tr{border-bottom:1px solid var(--borda);padding:8px 4px}
+#tb-lista td{border:0;padding:3px 8px;text-align:left!important;white-space:normal!important}
+#tb-lista .lim{max-width:none;white-space:normal}#tb-lista .faixa-etapas{flex-wrap:wrap}
+#tb-lista td[data-rotulo]::before{content:attr(data-rotulo);display:block;font-size:11px;color:#777;text-transform:uppercase}
+.tabela-wrap{overflow-x:visible}
+.paginacao{flex-wrap:wrap;gap:8px}
+.busca{min-width:0;flex-basis:100%}.filtros .form-select{flex:1 1 140px;min-width:0}.cont{min-width:0;flex:1 1 30%;padding:8px 10px}
+}
+
+/* Anexos do KYC-BCK e listas de itens (split, KYC-BCK) */
+.area-anexo,.area-anexo-aba{border:1px solid var(--borda);border-radius:4px;padding:10px 12px;background:#fff;height:100%}
+.chips-coluna{flex-direction:column;align-items:flex-start}
+[data-campo="reembolsoDespesas"]{flex-direction:column;align-items:stretch;width:100%}
+[data-campo="reembolsoDespesas"] .seg-op{text-align:left;white-space:normal}
+.seg.seg-radio{border:0;border-radius:0;overflow:visible;flex-wrap:wrap;gap:4px 20px}
+.seg-radio .seg-op,.seg-radio .seg-op:last-child{border:0;background:transparent;padding:3px 0;display:inline-flex;align-items:center;gap:7px;color:#222;font-weight:400;text-align:left}
+.seg-radio .seg-op::before{content:"";flex:none;width:16px;height:16px;border:1px solid #8a8a8a;border-radius:50%;background:#fff}
+.seg-radio .seg-op.on{background:transparent;color:#222;font-weight:400}
+.seg-radio .seg-op.on::before{border-color:var(--verde);background:radial-gradient(circle,var(--verde) 0 4px,#fff 5px)}
+.seg-radio .seg-op:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
+[data-campo="reembolsoDespesas"].seg-radio{flex-direction:column;align-items:flex-start}
+.seg.seg-radio.is-invalid{border:1px solid var(--erro)!important;border-radius:3px;padding:2px 8px}
+.modo-det .seg-radio .seg-op:not(.on){display:none}
+.check-yesno{min-height:31px;display:flex;align-items:center;padding-left:0;margin:0}.check-yesno .form-check-input{width:18px;height:18px;margin:0;float:none}
+.check-yesno .form-check-input:checked{background-color:var(--verde);border-color:var(--verde)}
+.area-anexo .soltar,.soltar-aba{display:block;border:2px dashed #cfcfcf;border-radius:4px;padding:14px;text-align:center;color:#666;cursor:pointer;font-size:13px}
+.area-anexo .soltar:focus-visible,.area-anexo .soltar.sobre,.soltar-aba:focus-visible,.soltar-aba.sobre{border-color:var(--verde);background:#F4F9EC;outline:none}
+.tabela-colecao th{font-size:11px;text-transform:uppercase;color:#666;font-weight:600;white-space:nowrap}
+.tabela-colecao td{min-width:110px}
+.tabela-colecao .col-num{width:36px;min-width:36px;text-align:center}
+.tabela-colecao .col-acao{position:sticky;right:0;min-width:44px;width:44px;background:#fff;z-index:1}
+/* Comentários: aba fixa na borda direita e painel lateral */
+/* Espelho da aba de voltar do portal (.back-global): mesma cor, altura, sombra e comportamento, recolhida na borda direita e aberta no hover */
+/* Aba Comentários vertical, sempre visível na borda direita (pedido da área em 11/11) */
+.coment-aba{position:fixed;right:0;top:45%;z-index:1030;background:var(--verde);color:#fff;border:0;border-radius:6px 0 0 6px;padding:12px 8px;writing-mode:vertical-rl;font-weight:600;display:flex;align-items:center;gap:8px;white-space:nowrap;box-shadow:-1px 1px 4px rgba(0,0,0,.25)}
+.coment-aba:hover,.coment-aba:focus-visible{color:#fff}
+.coment-aba:focus-visible{outline:2px solid #333;outline-offset:1px}
+.coment-aba .bi{writing-mode:horizontal-tb;font-size:16px}
+.coment-aba #coment-rotulo{margin-left:0}
+.coment-painel{position:fixed;right:0;top:0;bottom:0;width:380px;max-width:92vw;z-index:1040;background:#fff;border-left:1px solid var(--borda);box-shadow:-2px 0 10px rgba(0,0,0,.2);display:flex;flex-direction:column}
+.coment-painel[hidden]{display:none}
+.coment-topo{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--borda)}
+.coment-topo h2{font-size:17px;font-weight:600;margin:0}
+.coment-lista{flex:1 1 auto;overflow-y:auto;padding:12px 16px}
+.coment-item{border-bottom:1px solid #eee;padding:8px 0;font-size:13px}
+.coment-meta{color:#777;font-size:11px}
+.coment-texto{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}
+.coment-aviso{padding:12px 16px;color:#555;font-size:13px}
+.coment-aviso[hidden],.coment-novo[hidden]{display:none}
+.coment-novo{border-top:1px solid var(--borda);padding:12px 16px}
+.coment-acoes{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+body.coment-aberto .coment-aba{right:380px}
+
+/* bandeiras de idioma do portal cobriam o botão Salvar split */
+body:has(.split-drawer.show) #languageSelector{display:none}
+/* KYC-BCK: GUP somente leitura com lápis; seções só do HUB em cinza para os demais (padrão do Retorno da integração) */
+.gup-caixa{position:relative}.gup-lapis{position:absolute;right:10px;bottom:8px;color:var(--verde);font-size:15px}.gup-lapis.disabled{color:#aaa;pointer-events:none}
+.somente-hub .form-control:disabled,[data-perfil-edicao="central"]:disabled,[data-perfil-edicao="central"] :disabled{background:#F5F5F5;color:#555}
+.aba-nao-aplicavel .conteudo-aba-na{display:block}
+.selo-anexo{font-size:11px;font-weight:600;border-radius:10px;padding:1px 8px}.selo-anexado{background:#EEF6E0;color:#333;border:1px solid #CFE5A5}
+.selo-pendente{background:#FFF4E5;color:#8A4B00;border:1px solid #FFD8A8}.selo-na{background:#F2F2F2;color:#555;border:1px solid #D6D6D6}
+/* Status com a nota do HUB ao lado; condições em lista (prints do documento de telas) */
+.campo-nota{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,40%);column-gap:10px;align-items:center}.campo-nota>label{grid-column:1/-1}
+.nota-hub{font-size:12px;color:#555;line-height:1.3;display:flex;gap:6px}.nota-hub i{color:var(--verde)}
+.aviso-lista{display:flex;gap:10px}.aviso-lista ul{padding-left:18px}
+.chips-coluna{flex-direction:column;gap:4px}.chips-coluna .chip{border:0;padding:2px 0;border-radius:0;background:transparent}.chips-coluna .chip:has(input:checked){background:transparent}
+/* Botões e verdes de apoio do Bootstrap no mesmo verde do portal (sem verde escuro no hover) */
+.pagina .btn-primary:hover,.pagina .btn-primary:focus,.rodape .btn-primary:hover,.rodape .btn-primary:focus{background:var(--verde);border-color:var(--verde);color:#fff;opacity:.9}
+.pagina .text-success,.rodape .text-success{color:var(--verde)!important}.pagina .bg-success{background:var(--verde)!important}
+.pagina a:not(.btn):not(.page-link):not(.nav-link){color:var(--verde)}
+.pagina .btn-outline-primary{color:var(--verde);border-color:var(--verde)}.pagina .btn-outline-primary:hover,.pagina .btn-outline-primary:focus{background:var(--verde);border-color:var(--verde);color:#fff}
+.pagina .btn-link:not(.text-danger){color:var(--verde)}
+.rodape .btn-link,.rodape a:not(.btn){color:var(--verde)}
+.req-fin{color:var(--erro);cursor:help}
+/* Asterisco de obrigatório para finalizar: só o HUB finaliza as abas */
+.perfil-sem-hub .req-fin{display:none}
+.perfil-sem-hub .req-fin.req-todos{display:inline}
+/* Avisos de campo legíveis (o amarelo do Bootstrap fica sem contraste em fundo branco) */
+.pagina .form-text.text-warning,.cab .form-text.text-warning,.aviso-substeps{color:#8A4B00!important}
+/* Aba não aplicável: o motivo aparece no topo do painel */
+.aviso-aba-na{background:#F2F2F2;border-color:#D6D6D6;color:#333}
+/* Abas numa linha só, mesmo com o selo Não aplicável (em tela estreita, a barra rola para o lado) */
+.abas{flex-wrap:nowrap;overflow-x:auto;gap:4px}.abas .nav-link{padding:10px 14px;white-space:nowrap}
+.abas .nav-link.nao-aplicavel{padding-top:15px}
+.abas .nav-link .aba-na{position:absolute;top:2px;right:6px;margin:0!important;font-size:.58rem;line-height:1;padding:.15em .4em}
+/* Detalhes: Responsável Hub vazio mostra "—" como os demais campos */
+.modo-det .select2-container--disabled .select2-selection{background:transparent!important;border:0}
+.modo-det .person .select2-selection__placeholder{display:inline!important;color:transparent;font-size:0}
+.modo-det .person .select2-selection__placeholder::after{content:"—";color:#222;font-size:1rem;font-weight:600}
+/* Eligible for Renewal: caixa à esquerda do rótulo, com borda visível */
+.campo:has(.check-yesno){display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:10px}
+.campo:has(.check-yesno)>.form-label{margin-bottom:0;cursor:pointer}
+.check-yesno .form-check-input{width:20px;height:20px;border:1.5px solid #6c757d;cursor:pointer}
+/* Comentários: botão principal no verde do portal */
+.coment-painel .btn-primary,.coment-painel .btn-primary:hover,.coment-painel .btn-primary:focus{background:var(--verde);border-color:var(--verde);color:#fff}
+/* Aba não aplicável: quem não é HUB não inclui, remove nem marca (o que o JS monta depois também fica travado) */
+.perfil-sem-hub .aba-nao-aplicavel :is(.soltar, .soltar-aba, [data-remover-anexo], [data-remover-anexo-aba]){display:none!important}
+.perfil-sem-hub .aba-nao-aplicavel :is(input, select, textarea, button, label, .select2){pointer-events:none}
+/* Listagem em largura total, sem rolagem lateral em 1366 px ou mais: textos longos em até 2 linhas (texto inteiro no title),
+   selos compactos e a coluna de ações fixa à direita quando a tela for menor. Só esta página: o restante do portal não muda. */
+.container:has(#tela-lista){max-width:none}
+#tela-lista{max-width:none;padding-left:12px;padding-right:12px}
+@media(min-width:769px){
+#tb-lista .lim{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow:hidden;overflow-wrap:anywhere;text-overflow:clip;line-height:1.25}
+#tb-lista .lim-id{max-width:72px}#tb-lista .lim-tipo{max-width:104px;overflow:hidden}#tb-lista .lim-titulo{max-width:160px}#tb-lista .lim-cliente{max-width:120px}#tb-lista .lim-lider{max-width:104px}
+#tb-lista .lim-etapa{max-width:190px;-webkit-line-clamp:1}
+#tb-lista th:last-child,#tb-lista td.acoes{position:sticky;right:0;z-index:1;background:#fff;box-shadow:-6px 0 6px -6px rgba(0,0,0,.25)}
+#tb-lista thead th:last-child{background:#F7F7F7}
+#tb-lista tbody tr:hover td.acoes{background:#FAFDF5}
+#tb-lista .etp{font-size:9.5px;padding:2px 3px}
+}
+@media(min-width:1600px){#tb-lista .lim-titulo{max-width:260px}#tb-lista .lim-cliente{max-width:200px}#tb-lista .lim-lider{max-width:160px}#tb-lista .lim-tipo{max-width:140px}}
+/* Campo de pessoa bloqueado no mesmo cinza dos demais campos só leitura */
+.select2-container--disabled .select2-selection{background:#F5F5F5!important;color:#555}
+.select2-container--disabled .select2-selection__clear{display:none}
+.select2-container--disabled .select2-selection__arrow{display:none}
+.select2-container--disabled .select2-selection__placeholder{color:transparent}
+/* Campos travados sem convite para agir (texto de exemplo e seta) */
+.campo .person .select2-container--disabled .select2-selection__placeholder{color:transparent!important}
+.campo :is(input,textarea):disabled::placeholder{color:transparent}
+.campo select.form-select:disabled{background-image:none}
+/* Growth Platforms: colunas cabem no painel da split */
+[data-colecao="growthPlatforms"] .tabela-colecao th{white-space:normal;overflow-wrap:anywhere;vertical-align:bottom}
+[data-colecao="growthPlatforms"] .tabela-colecao td{min-width:96px}
+@media(min-width:1600px){.split-drawer{width:min(1100px,70vw)!important}}
+/* Team Member: colunas sem cortar o usuário e o acesso */
+[data-team-member] .tm-pessoa{min-width:260px}[data-team-member] .tm-acesso{min-width:130px}[data-team-member] .tm-papel,[data-team-member] .tm-sales{min-width:140px}
+/* Ícone "i" ao lado do rótulo (Tipo de solicitação): painel com a explicação de cada opção, aberto e fechado pelo hub-form.js */
+.campo-ajuda{position:relative}.btn-ajuda{border:0;background:none;padding:0 2px;color:var(--verde);line-height:1;vertical-align:baseline}.btn-ajuda:focus-visible{outline:2px solid var(--verde);border-radius:3px}
+.ajuda-painel{position:absolute;z-index:30;left:0;top:100%;margin-top:4px;width:min(560px,90vw);background:#fff;border:1px solid #d9d9d9;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.12);padding:10px 12px;font-size:12px;line-height:1.4;color:#333}
+.ajuda-painel .ajuda-t{font-weight:600;margin-bottom:4px}.ajuda-painel ul{margin:0;padding-left:18px}.ajuda-painel li+li{margin-top:3px}
+/* Opportunity Type fixo em Expand (Engagement filho e Aditivo, 24/11) e nota visível (UX 25/11) */
+.nota-seg-fixo{font-size:12px;color:#555;margin-top:4px}.nota-seg-fixo .bi-lock{color:var(--verde)}.nota-seg-fixo .bi-exclamation-circle{color:#b26a00}
+.seg.seg-fixo .seg-op{cursor:not-allowed}.seg.seg-fixo .seg-op:not(.on){opacity:.5}
+/* Get to Green: aviso de questionário incompleto e textos do Júpiter (texto escuro para contraste AA) */
+.g2g-aviso{color:#8A4B00;font-weight:600;margin:-8px 0 8px}.g2g-texto{font-size:13px;margin:0 0 8px;color:var(--texto)}

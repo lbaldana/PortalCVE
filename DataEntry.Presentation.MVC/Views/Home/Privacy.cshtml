@@ -1,0 +1,47 @@
+﻿@using DataEntry.Shared
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResources> Localizer
+@inject DataEntry.Presentation.MVC.Helpers.LoggedUserHelper LoggedUser
+@model PrivacyPolicyViewModel
+@{
+    ViewData["Title"] = @Localizer["PrivacyPolicy"];
+}
+
+<style>
+    .content-container {
+        height: 70vh;
+        overflow-y: auto;
+        padding: 20px;
+        border: 1px solid #ccc;
+        margin-bottom: 20px;
+        border-radius: 6px;
+    }
+
+    .button-container {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+</style>
+
+<h1>@ViewData["Title"]</h1>
+
+<div class="content-container">
+    <p>@Html.Raw(Model.Description)</p>
+</div>
+
+@if (LoggedUser.HasAcceptedLastPrivacyPolicy == false)
+{
+<div class="button-container">
+    <form method="get" asp-controller="Account" asp-action="Logout">
+        <button type="submit" class="btn btn-outline-secondary">@Localizer["Button_Decline"]</button>
+    </form>
+
+    <form method="post" asp-controller="Account" asp-action="AcceptPrivacyPolicy">
+        @Html.AntiForgeryToken()
+        @Html.Hidden("privacyPolicyId", @Model.Id)
+        <button type="submit" class="btn btn-outline-secondary">@Localizer["Button_Accept"]</button>
+    </form>
+
+</div>
+}

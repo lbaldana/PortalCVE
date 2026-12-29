@@ -1,0 +1,169 @@
+﻿@{
+    ViewData["Title"] = "Gerenciar Permissões por Perfil";
+    var systemProfiles = ViewBag.SystemProfiles as List<DataEntry.Presentation.MVC.ViewModels.SystemProfileViewModel>;
+    var permissions = ViewBag.Permissions as List<DataEntry.Presentation.MVC.ViewModels.PermissionViewModel>;
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<div class="mb-3">
+    <label for="profileSelect" class="form-label">Selecione o Perfil</label>
+    <select id="profileSelect" class="form-select">
+        <option value="">-- Selecione um perfil --</option>
+        @foreach (var profile in systemProfiles)
+        {
+            <option value="@profile.Id">@profile.Name</option>
+        }
+    </select>
+</div>
+
+<div id="permissionsSection" style="display:none;">
+    <h5>Permissões</h5>
+    <div class="form-check mb-2">
+        <input type="checkbox"  id="selectAll" class="form-check-input" />
+        <label for="selectAll" class="form-check-label">Selecionar Todas</label>
+    </div>
+
+    <form id="permissionsForm">
+
+        <table class="table table-striped table-bordered datatable">
+            <thead>
+                <tr>
+                    <th>
+                        @Html.DisplayNameFor(model => permissions.FirstOrDefault().Id)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => permissions.FirstOrDefault().Type)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => permissions.FirstOrDefault().Key)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => permissions.FirstOrDefault().Url)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => permissions.FirstOrDefault().Description)
+                    </th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="permissionsTableBody">
+                @foreach (var perm in permissions)
+                {
+                    <tr>
+                        <td>
+                            <input type="checkbox" class="perm-checkbox form-check-input" data-permission-id="@perm.Id" />
+                        </td>
+                        <td>@perm.Type</td>
+                        <td>@perm.Key</td>
+                        <td>@perm.Url</td>
+                        <td>@perm.Description</td>
+                        <td></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        const profileSelect = document.getElementById("profileSelect");
+        const permissionsSection = document.getElementById("permissionsSection");
+        const selectAllCheckbox = document.getElementById("selectAll");
+        const permissionCheckboxes = document.querySelectorAll(".perm-checkbox");
+        const permissionsTableBody = document.getElementById("permissionsTableBody");
+        const permissionsForm = document.getElementById("permissionsForm");
+
+        profileSelect.addEventListener("change", function () {
+            const profileId = this.value;
+            if (!profileId) {
+                permissionsSection.style.display = "none";
+                clearCheckboxes();
+                return;
+            }
+            showLoading();
+            fetch(`/SystemProfilePermission/GetPermissionsByProfile/${profileId}`)
+                .then(response => {
+                    if (!response.ok) throw new Error("Erro ao carregar permissões");
+                    return response.json();
+                    hideLoading();
+                })
+                .then(data => {
+                    // data é array dos IDs das permissões selecionadas
+                    permissionsSection.style.display = "block";
+                    checkPermissions(data);
+                    hideLoading();
+                })
+                .catch(error => {
+                    alert(error);
+                });
+        });
+
+        selectAllCheckbox.addEventListener("change", function () {
+            const checked = this.checked;
+            permissionCheckboxes.forEach(cb => cb.checked = checked);
+        });
+
+        function clearCheckboxes() {
+            selectAllCheckbox.checked = false;
+            permissionCheckboxes.forEach(cb => cb.checked = false);
+        }
+
+        function checkPermissions(selectedPermissionIds) {
+            
+            clearCheckboxes();
+            permissionCheckboxes.forEach(cb => {
+                
+                const permId = parseInt(cb.getAttribute("data-permission-id"));
+                console.log(selectedPermissionIds);
+                if (selectedPermissionIds.includes(permId)) {
+                    cb.checked = true;
+                }
+            });
+            // Atualiza checkbox "selecionar todas"
+            selectAllCheckbox.checked = Array.from(permissionCheckboxes).every(cb => cb.checked);
+        }
+
+                permissionsForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const profileId = profileSelect.value;
+            if (!profileId) {
+                alert("Selecione um perfil antes de salvar.");
+                return;
+            }
+
+            const selectedPermissionIds = Array.from(permissionCheckboxes)
+                .filter(cb => cb.checked)
+                .map(cb => parseInt(cb.getAttribute("data-permission-id")));
+
+            // Construir o corpo no formato application/x-www-form-urlencoded
+            const formData = new URLSearchParams();
+            formData.append("SystemProfileId", profileId);
+            selectedPermissionIds.forEach(id => formData.append("SelectedPermissionIds", id));
+
+            fetch('/SystemProfilePermission/UpdatePermissions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                },
+                body: formData.toString()
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Erro ao salvar permissões.');
+                return response.text(); // ou response.json() se você retornar JSON
+            })
+            .then(result => {
+                alert("Permissões atualizadas com sucesso!");
+            })
+            .catch(error => {
+                alert(error.message || "Erro inesperado.");
+            });
+        });
+
+    </script>
+}

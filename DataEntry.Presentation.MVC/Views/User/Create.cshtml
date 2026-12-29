@@ -1,0 +1,98 @@
+﻿@model DataEntry.Presentation.MVC.ViewModels.UserViewModel
+
+@{
+    ViewData["Title"] = "Criar Usuário";
+}
+
+<h1 class="mb-4">Criar Novo Usuário</h1>
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="row">
+        
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Name" class="form-label"></label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="AreaID" class="form-label"></label>
+                    <input asp-for="AreaID" class="form-control" />
+                    <span asp-validation-for="AreaID" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Function" class="form-label"></label>
+                    <input asp-for="Function" class="form-control" />
+                    <span asp-validation-for="Function" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="AreaName" class="form-label"></label>
+                    <input asp-for="AreaName" class="form-control" />
+                    <span asp-validation-for="AreaName" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <div class="form-check mt-4">
+                        <input class="form-check-input" asp-for="IsActive" />
+                        <label class="form-check-label" asp-for="IsActive"></label>
+                    </div>
+                </div>
+           
+
+
+            <div class="divider text-center my-4 position-relative">
+                <hr>
+                <span class="position-absolute top-50 start-50 translate-middle bg-white px-3 text-muted">Informações dos sistemas</span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="UserSmartnetId" class="form-label"></label>
+                <input asp-for="UserSmartnetId" class="form-control" />
+                <span asp-validation-for="UserSmartnetId" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="UserJupiterId" class="form-label"></label>
+                <input asp-for="UserJupiterId" class="form-control" />
+                <span asp-validation-for="UserJupiterId" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="UserGuid" class="form-label"></label>
+                <input asp-for="UserGuid" class="form-control" />
+                <span asp-validation-for="UserGuid" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="GlobalEmployeeCode" class="form-label"></label>
+                <input asp-for="GlobalEmployeeCode" class="form-control" />
+                <span asp-validation-for="GlobalEmployeeCode" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+                <a asp-action="Index" class="btn btn-secondary">Voltar</a>
+                <button type="submit" class="btn btn-primary">Salvar</button>
+            </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
