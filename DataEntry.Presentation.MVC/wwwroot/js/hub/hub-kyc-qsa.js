@@ -62,8 +62,8 @@
     }
 
     // ---------- Validação da GUP correta (só tela: a marcação ainda não é salva) ----------
-    // Habilita para Central de Cadastro e Administrador com o campo preenchido. Marcado, trava o campo e não desmarca.
-    // O campo é travado com disabled: readOnly tiraria o valor do corpo do salvar.
+    // Habilita para Central de Cadastro e Administrador com o campo preenchido.
+    // Em teste, sem API: nada trava, dá para desmarcar. A trava após validar volta com a gravação do histórico.
     function validacaoGup() {
         const campo = $('[data-campo="gupInformada"]');
         if (!campo) return;
@@ -84,11 +84,10 @@
             chk.addEventListener('input', e => e.stopPropagation());
             chk.addEventListener('change', e => {
                 e.stopPropagation();
-                if (chk.checked) campo.disabled = true;
-                validacaoGup();
             });
         }
-        chk.disabled = chk.checked || !ehHub() || campo.disabled || !campo.value.trim();
+        if (!campo.value.trim()) chk.checked = false; // campo vazio não valida nada
+        chk.disabled = !ehHub() || campo.disabled || !campo.value.trim();
     }
     ['input', 'change'].forEach(tipo => document.addEventListener(tipo, e => {
         if (e.target.matches && e.target.matches('[data-campo="gupInformada"]')) validacaoGup();
