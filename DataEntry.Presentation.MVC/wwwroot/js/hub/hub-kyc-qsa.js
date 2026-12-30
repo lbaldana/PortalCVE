@@ -77,6 +77,8 @@
             linha.insertAdjacentHTML('beforeend', '<div class="form-check flex-shrink-0 mb-0"><input type="checkbox" class="form-check-input" id="gup-validado" disabled><label class="form-check-label" for="gup-validado">Validado</label></div>');
             linha.insertAdjacentHTML('beforeend', '<a href="#" id="gup-historico" class="small flex-shrink-0"><i class="bi bi-journal-text" aria-hidden="true"></i> Histórico de alterações do GUP</a>');
             $('#gup-historico').addEventListener('click', e => { e.preventDefault(); abrirHistoricoGup(); });
+            linha.insertAdjacentHTML('afterend', '<div id="gup-ultima" class="small text-muted mt-1" hidden><i class="bi bi-check-circle" aria-hidden="true"></i> <span></span></div>');
+            carregarHistoricoGup().then(mostrarUltimaAlteracaoGup);
             chk = $('#gup-validado');
             // O checkbox não vai no salvar: não marca a tela como alterada
             chk.addEventListener('input', e => e.stopPropagation());
@@ -110,6 +112,18 @@
         if (!valor) return '—';
         const d = new Date(/(Z|[+-]\d\d:\d\d)$/.test(valor) ? valor : valor + 'Z');
         return isNaN(d) ? '—' : d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+    }
+
+    // "Última alteração" abaixo do campo, pelo registro mais recente; sem registro, a linha fica oculta
+    function mostrarUltimaAlteracaoGup(registros) {
+        const caixa = $('#gup-ultima');
+        if (!caixa) return;
+        const [ultimo] = [...registros].sort((a, b) => String(b.dataHoraAlteracao).localeCompare(String(a.dataHoraAlteracao)));
+        caixa.hidden = !ultimo;
+        if (!ultimo) return;
+        const validador = ultimo.usuarioValidacaoGup ? `, validado por: ${ultimo.usuarioValidacaoGup}` : '';
+        caixa.querySelector('span').textContent =
+            `Última alteração: ${dataLocal(ultimo.dataHoraAlteracao).replace(',', '')} por ${ultimo.usuarioAlteracaoGup || '—'}${validador}`;
     }
 
     function modalHistoricoGup() {
@@ -175,7 +189,7 @@
         bootstrap.Modal.getOrCreateInstance(modal).show();
     }
     // Para conferir o layout pelo console enquanto não há API: hubHistoricoGup.abrir([{ ... }])
-    window.hubHistoricoGup = { abrir: abrirHistoricoGup };
+    window.hubHistoricoGup = { abrir: abrirHistoricoGup, ultima: mostrarUltimaAlteracaoGup };
 
     // ---------- Pesquisa QSA ----------
     // Preenchida pelo HUB: o asterisco só aparece para quem edita
