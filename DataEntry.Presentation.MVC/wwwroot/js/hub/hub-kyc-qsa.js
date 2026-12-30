@@ -61,9 +61,10 @@
         } finally { lendoGup = false; lapisGup(); }
     }
 
-    // ---------- Validação da GUP correta (só tela: a marcação ainda não é salva) ----------
-    // Habilita para Central de Cadastro e Administrador com o campo preenchido.
-    // Em teste, sem API: nada trava, dá para desmarcar. A trava após validar volta com a gravação do histórico.
+    // ---------- Validação da GUP correta ----------
+    // Habilita para Central de Cadastro e Administrador com o campo preenchido. A marcação é gravada ao salvar a solicitação
+    // e, na tela, vem do último registro do histórico. Em teste: dá para desmarcar (sem efeito na API).
+    let ultimoGup = null;   // registro mais recente do histórico
     function validacaoGup() {
         const campo = $('[data-campo="gupInformada"]');
         if (!campo) return;
@@ -78,7 +79,6 @@
             linha.insertAdjacentHTML('beforeend', '<a href="#" id="gup-historico" class="small flex-shrink-0"><i class="bi bi-journal-text" aria-hidden="true"></i> Histórico de alterações do GUP</a>');
             $('#gup-historico').addEventListener('click', e => { e.preventDefault(); abrirHistoricoGup(); });
             linha.insertAdjacentHTML('afterend', '<div id="gup-ultima" class="small text-muted mt-1" hidden><i class="bi bi-check-circle" aria-hidden="true"></i> <span></span></div>');
-            carregarHistoricoGup().then(mostrarUltimaAlteracaoGup);
             chk = $('#gup-validado');
             // O checkbox não vai no salvar: não marca a tela como alterada
             chk.addEventListener('input', e => e.stopPropagation());
@@ -89,11 +89,19 @@
         if (!campo.value.trim()) chk.checked = false; // campo vazio não valida nada
         chk.disabled = !ehHub() || campo.disabled || !campo.value.trim();
     }
+    // Marcado só quando o último registro está validado e é o GUP que está no campo
+    function marcarPeloHistorico() {
+        const chk = $('#gup-validado'), campo = $('[data-campo="gupInformada"]');
+        if (!chk || !campo) return;
+        const texto = campo.value.trim();
+        chk.checked = !!texto && !!ultimoGup && !!ultimoGup.usuarioValidacaoGup && ultimoGup.gupNovo === texto;
+        validacaoGup();
+    }
     ['input', 'change'].forEach(tipo => document.addEventListener(tipo, e => {
-        if (e.target.matches && e.target.matches('[data-campo="gupInformada"]')) validacaoGup();
+        if (e.target.matches && e.target.matches('[data-campo="gupInformada"]')) marcarPeloHistorico();
     }));
 
-    // ---------- Histórico de alterações do GUP (só tela: a API de leitura ainda não existe) ----------
+    // ---------- Histórico de alterações do GUP ----------
     // Status do cadastro (ClientStatusEnum) com o rótulo e a cor de cada um
     const STATUS_CADASTRO = {
         1: ['Draft', 'selo-na'], 2: ['PendingCentralCadastro', 'selo-pendente'], 3: ['EmAnalise', 'st-sub'],
@@ -103,8 +111,59 @@
     const COLUNAS_HISTORICO = ['GUP Anterior', 'Novo GUP', 'Usuário Responsável pela Alteração', 'Data/Hora Alteração',
         'Status do Cadastro', 'Usuário Responsável por Validar o GUP'];
 
-    // TODO: trocar pela consulta na API quando ela existir
-    async function carregarHistoricoGup() { return []; }
+    const URL_GUP = '/FormularioSolicitacaoGup';
+    const POR_PAGINA = 10;
+    const idSolicitacao = () => location.pathname.match(/\/(?:Editar|Detalhes)\/(\d+)/i)?.[1] || cfg.id || null;
+
+    // Devolve o corpo da resposta, ou null quando a chamada falha
+    async function chamarGup(metodo, url, corpo) {
+        const token = ($('input[name="__RequestVerificationToken"]') || {}).value || '';
+        try {
+            const r = await fetch(url, {
+                method: metodo,
+                headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'RequestVerificationToken': token },
+                body: corpo === undefined ? undefined : JSON.stringify(corpo)
+            });
+            return r.ok && !r.redirected ? await r.json() : null;
+        } catch { return null; }
+    }
+
+    const listarGup = (id, pagina, tamanho) =>
+        chamarGup('GET', `${URL_GUP}/Listar?opportunityId=${encodeURIComponent(id)}&pageNumber=${pagina}&pageSize=${tamanho}`);
+
+    // Último registro: alimenta a "Última alteração" e o checkbox
+    async function atualizarUltimoGup(id) {
+        const r = id ? await listarGup(id, 1, 1) : null;
+        if (id && !r) return;
+        ultimoGup = (r && r.data && r.data[0]) || null;
+        mostrarUltimaAlteracaoGup(ultimoGup);
+        marcarPeloHistorico();
+    }
+
+    async function avisarGup(texto) {
+        if (window.Swal) await Swal.fire({ icon: 'warning', text: texto, confirmButtonText: 'OK' });
+        else alert(texto);
+    }
+
+    // Chamado pelo hub-form.js depois que a solicitação é salva ou submetida, com a resposta da API
+    async function aoSalvarGup(solicitacao) {
+        if (cfg.podeEditarStatusBck !== true || !solicitacao) return;
+        const id = solicitacao.id || idSolicitacao();
+        const gup = String(solicitacao.gupInformada || '').trim();
+        if (!id || !gup) return;
+        const marcado = !!($('#gup-validado') || {}).checked;
+        if (!await chamarGup('POST', `${URL_GUP}/Incluir`, { oportunidadeId: Number(id), gupNovo: gup }))
+            return avisarGup('A solicitação foi salva, mas o histórico do GUP não foi gravado. Salve novamente.');
+        if (marcado) {
+            const r = await listarGup(id, 1, 1);
+            const u = r && r.data && r.data[0];
+            const falhou = !r || (u && u.gupNovo === gup && !u.usuarioValidacaoGup
+                && !await chamarGup('POST', `${URL_GUP}/Validar?id=${u.id}`));
+            if (falhou) await avisarGup('A solicitação foi salva, mas a validação do GUP não foi gravada. Marque e salve novamente.');
+        }
+        await atualizarUltimoGup(id);
+    }
+    window.hubGup = { aoSalvar: aoSalvarGup };
 
     // A API grava em UTC; sem fuso no texto, o navegador leria como hora local
     function dataLocal(valor) {
@@ -114,10 +173,9 @@
     }
 
     // "Última alteração" abaixo do campo, pelo registro mais recente; sem registro, a linha fica oculta
-    function mostrarUltimaAlteracaoGup(registros) {
+    function mostrarUltimaAlteracaoGup(ultimo) {
         const caixa = $('#gup-ultima');
         if (!caixa) return;
-        const [ultimo] = [...registros].sort((a, b) => String(b.dataHoraAlteracao).localeCompare(String(a.dataHoraAlteracao)));
         caixa.hidden = !ultimo;
         if (!ultimo) return;
         const validador = ultimo.usuarioValidacaoGup ? `, validado por: ${ultimo.usuarioValidacaoGup}` : '';
@@ -140,13 +198,14 @@
     }
 
     // Os textos entram por textContent: vêm de digitação de usuário
-    function desenharHistoricoGup(registros) {
+    function desenharHistoricoGup(resposta) {
         const corpo = modalHistoricoGup().querySelector('.modal-body');
         corpo.textContent = '';
+        const registros = (resposta && resposta.data) || [];
         if (!registros.length) {
             const vazio = document.createElement('p');
             vazio.className = 'text-muted text-center my-4';
-            vazio.textContent = 'Nenhuma alteração de GUP registrada para esta solicitação.';
+            vazio.textContent = resposta ? 'Nenhuma alteração de GUP registrada para esta solicitação.' : 'Não foi possível carregar o histórico. Tente novamente.';
             corpo.append(vazio);
             return;
         }
@@ -158,9 +217,7 @@
             return el;
         };
         COLUNAS_HISTORICO.forEach(t => celula(corpo.querySelector('thead tr'), 'th', t));
-        [...registros]
-            .sort((a, b) => String(b.dataHoraAlteracao).localeCompare(String(a.dataHoraAlteracao)))
-            .forEach(r => {
+        registros.forEach(r => {
                 const linha = document.createElement('tr');
                 celula(linha, 'td', r.gupAnterior);
                 celula(linha, 'td', r.gupNovo);
@@ -177,18 +234,33 @@
                 }
                 celula(linha, 'td', r.usuarioValidacaoGup);
                 corpo.querySelector('tbody').append(linha);
-            });
+        });
+        const { currentPage, totalPages, totalCount } = resposta;
+        corpo.insertAdjacentHTML('beforeend', '<div class="d-flex justify-content-between align-items-center gap-2"><span class="small text-muted"></span>' +
+            '<div class="btn-group btn-group-sm"><button type="button" class="btn btn-outline-secondary" data-pagina="-1">Anterior</button>' +
+            '<button type="button" class="btn btn-outline-secondary" data-pagina="1">Próxima</button></div></div>');
+        corpo.lastElementChild.querySelector('span').textContent =
+            `Página ${currentPage} de ${totalPages} · ${totalCount} ${totalCount === 1 ? 'registro' : 'registros'}`;
+        $$('[data-pagina]', corpo).forEach(botao => {
+            const destino = currentPage + Number(botao.dataset.pagina);
+            botao.disabled = destino < 1 || destino > totalPages;
+            botao.addEventListener('click', () => { $$('[data-pagina]', corpo).forEach(x => x.disabled = true); carregarPaginaGup(destino); });
+        });
     }
 
-    async function abrirHistoricoGup(registros) {
-        const modal = modalHistoricoGup();
-        const id = location.pathname.match(/\/(?:Editar|Detalhes)\/(\d+)/i)?.[1] || window.hubForm?.id;
-        modal.querySelector('.modal-title').textContent = 'Histórico de Alterações do GUP · Solicitação' + (id ? ` #${id}` : '');
-        desenharHistoricoGup(registros || await carregarHistoricoGup());
-        bootstrap.Modal.getOrCreateInstance(modal).show();
+    async function carregarPaginaGup(pagina) {
+        const id = idSolicitacao();
+        desenharHistoricoGup(id ? await listarGup(id, pagina, POR_PAGINA) : { data: [] });
     }
-    // Para conferir o layout pelo console enquanto não há API: hubHistoricoGup.abrir([{ ... }])
-    window.hubHistoricoGup = { abrir: abrirHistoricoGup, ultima: mostrarUltimaAlteracaoGup };
+
+    async function abrirHistoricoGup() {
+        const modal = modalHistoricoGup();
+        const id = idSolicitacao();
+        modal.querySelector('.modal-title').textContent = 'Histórico de Alterações do GUP · Solicitação' + (id ? ` #${id}` : '');
+        modal.querySelector('.modal-body').textContent = 'Carregando...';
+        bootstrap.Modal.getOrCreateInstance(modal).show();
+        await carregarPaginaGup(1);
+    }
 
     // ---------- Pesquisa QSA ----------
     // Preenchida pelo HUB: o asterisco só aparece para quem edita
@@ -281,6 +353,7 @@
         nomesDoAnalista();
         lapisGup();
         validacaoGup();
+        atualizarUltimoGup(o.id || idSolicitacao());
         $$('[data-colecao="clientesAdicionais"] [data-item="documento"]').forEach(i => { if (i.value.trim()) conferirClienteAdicional(i); });
     });
 

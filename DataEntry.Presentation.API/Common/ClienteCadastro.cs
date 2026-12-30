@@ -26,15 +26,15 @@ public sealed class ClienteCadastro(DataEntryDbContext context, ILogger<ClienteC
             {
                 // O id vale só para o cadastro do mesmo documento da solicitação (id antigo ou de outro cliente é ignorado)
                 var porId = await ativos.Where(c => c.ClientID == clienteId.Value)
-                    .Select(c => new { c.ClientID, c.ControllerDescription, c.TaxID, c.IsGlobalController, c.EntityName }).FirstOrDefaultAsync(cancellationToken);
+                    .Select(c => new { c.ClientID, c.ControllerDescription, c.TaxID, c.IsGlobalController, c.EntityName, c.StatusID }).FirstOrDefaultAsync(cancellationToken);
                 var taxDigitos = new string((porId?.TaxID ?? string.Empty).Where(char.IsDigit).ToArray());
                 if (porId is not null && (digitos.Length > 0 ? taxDigitos == digitos : string.Equals(porId.TaxID?.Trim(), texto, StringComparison.OrdinalIgnoreCase)))
-                    return new ClienteGup(porId.ClientID, Gup(porId.ControllerDescription, porId.IsGlobalController, porId.EntityName));
+                    return new ClienteGup(porId.ClientID, Gup(porId.ControllerDescription, porId.IsGlobalController, porId.EntityName), porId.StatusID);
             }
             // NIF só de letras: compara o texto; dígitos vazios não casam com cliente sem documento
             var achados = await (digitos.Length > 0 ? ativos.Where(c => c.TaxID == digitos || c.TaxID == texto) : ativos.Where(c => c.TaxID == texto))
-                .Select(c => new { c.ClientID, c.ControllerDescription, c.IsGlobalController, c.EntityName }).Take(2).ToListAsync(cancellationToken);
-            return achados.Count == 1 ? new ClienteGup(achados[0].ClientID, Gup(achados[0].ControllerDescription, achados[0].IsGlobalController, achados[0].EntityName)) : null;
+                .Select(c => new { c.ClientID, c.ControllerDescription, c.IsGlobalController, c.EntityName, c.StatusID }).Take(2).ToListAsync(cancellationToken);
+            return achados.Count == 1 ? new ClienteGup(achados[0].ClientID, Gup(achados[0].ControllerDescription, achados[0].IsGlobalController, achados[0].EntityName), achados[0].StatusID) : null;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

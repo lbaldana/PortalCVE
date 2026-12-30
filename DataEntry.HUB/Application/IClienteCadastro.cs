@@ -7,4 +7,4 @@ public interface IClienteCadastro
     Task<ClienteGup?> GupAsync(int? clienteId, string? documento, CancellationToken cancellationToken);
 }
 
-public sealed record ClienteGup(int ClienteId, string? Gup);
+public sealed record ClienteGup(int ClienteId, string? Gup, int? Status = null);

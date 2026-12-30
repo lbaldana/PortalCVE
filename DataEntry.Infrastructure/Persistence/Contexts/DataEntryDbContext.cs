@@ -72,6 +72,7 @@ namespace DataEntry.Infrastructure.Persistence.Contexts
         public DbSet<DataEntry.Opportunity.Domain.Entities.Opportunity> Opportunities { get; set; }
         public DbSet<DataEntry.Opportunity.Domain.Entities.OpportunityDashboard> OpportunitiesDashboard { get; set; }
         public DbSet<DataEntry.Opportunity.Domain.Entities.OpportunitySecurityAccess> OpportunitiesSecurityAccess { get; set; }
+        public DbSet<HUBOpportunityGupHistory> HUBOpportunityGupHistories { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

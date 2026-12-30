@@ -196,6 +196,7 @@ namespace DataEntry.Presentation.API
             builder.Services.AddScoped<IHUBListasRepository, HUBListasRepository>();
             builder.Services.AddScoped<IHUBAnexoRepository, HUBAnexoRepository>();
             builder.Services.AddScoped<IHUBComentarioRepository, HUBComentarioRepository>();
+            builder.Services.AddScoped<IHUBGupHistoryRepository, HUBGupHistoryRepository>();
 
             // Client Domain Services
             builder.Services.AddScoped<IClientAddressDomainService, ClientAddressDomainService>();
