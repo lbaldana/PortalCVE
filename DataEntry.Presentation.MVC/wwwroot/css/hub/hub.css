@@ -285,3 +285,6 @@ body:has(.split-drawer.show) #languageSelector{display:none}
 .seg.seg-fixo .seg-op{cursor:not-allowed}.seg.seg-fixo .seg-op:not(.on){opacity:.5}
 /* Get to Green: aviso de questionário incompleto e textos do Júpiter (texto escuro para contraste AA) */
 .g2g-aviso{color:#8A4B00;font-weight:600;margin:-8px 0 8px}.g2g-texto{font-size:13px;margin:0 0 8px;color:var(--texto)}
+
+/* Histórico de alterações do GUP: cores de status que a listagem não tem */
+.st-risco{background:#FDE2E0;color:#8A1C13;border:1px solid #F5B5B0}.st-fim{background:#86BC25;color:#000;border:1px solid #86BC25}

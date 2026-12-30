@@ -70,10 +70,13 @@
         let chk = $('#gup-validado');
         if (!chk) {
             const linha = document.createElement('div');
-            linha.className = 'd-flex align-items-center gap-3';
+            linha.className = 'd-flex flex-wrap align-items-center gap-3';
             campo.before(linha);
+            campo.classList.add('flex-grow-1', 'w-auto');
             linha.append(campo);
             linha.insertAdjacentHTML('beforeend', '<div class="form-check flex-shrink-0 mb-0"><input type="checkbox" class="form-check-input" id="gup-validado" disabled><label class="form-check-label" for="gup-validado">Validado</label></div>');
+            linha.insertAdjacentHTML('beforeend', '<a href="#" id="gup-historico" class="small flex-shrink-0"><i class="bi bi-journal-text" aria-hidden="true"></i> Histórico de alterações do GUP</a>');
+            $('#gup-historico').addEventListener('click', e => { e.preventDefault(); abrirHistoricoGup(); });
             chk = $('#gup-validado');
             // O checkbox não vai no salvar: não marca a tela como alterada
             chk.addEventListener('input', e => e.stopPropagation());
@@ -88,6 +91,91 @@
     ['input', 'change'].forEach(tipo => document.addEventListener(tipo, e => {
         if (e.target.matches && e.target.matches('[data-campo="gupInformada"]')) validacaoGup();
     }));
+
+    // ---------- Histórico de alterações do GUP (só tela: a API de leitura ainda não existe) ----------
+    // Status do cadastro (ClientStatusEnum) com o rótulo e a cor de cada um
+    const STATUS_CADASTRO = {
+        1: ['Draft', 'selo-na'], 2: ['PendingCentralCadastro', 'selo-pendente'], 3: ['EmAnalise', 'st-sub'],
+        4: ['ValidadoCentralCadastro', 'st-rasc'], 5: ['Cadastrado', 'st-pend'], 6: ['AnaliseDeRisco', 'st-risco'],
+        7: ['Finalizado', 'st-fim'], 8: ['Descartado', 'selo-na']
+    };
+    const COLUNAS_HISTORICO = ['GUP Anterior', 'Novo GUP', 'Usuário Responsável pela Alteração', 'Data/Hora Alteração',
+        'Status do Cadastro', 'Usuário Responsável por Validar o GUP'];
+
+    // TODO: trocar pela consulta na API quando ela existir
+    async function carregarHistoricoGup() { return []; }
+
+    // A API grava em UTC; sem fuso no texto, o navegador leria como hora local
+    function dataLocal(valor) {
+        if (!valor) return '—';
+        const d = new Date(/(Z|[+-]\d\d:\d\d)$/.test(valor) ? valor : valor + 'Z');
+        return isNaN(d) ? '—' : d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+    }
+
+    function modalHistoricoGup() {
+        let modal = $('#modal-historico-gup');
+        if (modal) return modal;
+        document.body.insertAdjacentHTML('beforeend',
+            '<div class="modal fade" id="modal-historico-gup" tabindex="-1" aria-labelledby="titulo-historico-gup" aria-hidden="true">' +
+            '<div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">' +
+            '<div class="modal-header"><h5 class="modal-title" id="titulo-historico-gup"></h5>' +
+            '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>' +
+            '<div class="modal-body"></div>' +
+            '<div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Fechar</button></div>' +
+            '</div></div></div>');
+        return $('#modal-historico-gup');
+    }
+
+    // Os textos entram por textContent: vêm de digitação de usuário
+    function desenharHistoricoGup(registros) {
+        const corpo = modalHistoricoGup().querySelector('.modal-body');
+        corpo.textContent = '';
+        if (!registros.length) {
+            const vazio = document.createElement('p');
+            vazio.className = 'text-muted text-center my-4';
+            vazio.textContent = 'Nenhuma alteração de GUP registrada para esta solicitação.';
+            corpo.append(vazio);
+            return;
+        }
+        corpo.insertAdjacentHTML('beforeend', '<div class="table-responsive"><table class="table table-sm align-middle"><thead><tr></tr></thead><tbody></tbody></table></div>');
+        const celula = (linha, tag, texto) => {
+            const el = document.createElement(tag);
+            el.textContent = texto || '—';
+            linha.append(el);
+            return el;
+        };
+        COLUNAS_HISTORICO.forEach(t => celula(corpo.querySelector('thead tr'), 'th', t));
+        [...registros]
+            .sort((a, b) => String(b.dataHoraAlteracao).localeCompare(String(a.dataHoraAlteracao)))
+            .forEach(r => {
+                const linha = document.createElement('tr');
+                celula(linha, 'td', r.gupAnterior);
+                celula(linha, 'td', r.gupNovo);
+                celula(linha, 'td', r.usuarioAlteracaoGup);
+                celula(linha, 'td', dataLocal(r.dataHoraAlteracao));
+                const [rotulo, cor] = STATUS_CADASTRO[r.statusCadastroAlteracao] || [];
+                const status = celula(linha, 'td', '');
+                if (rotulo) {
+                    status.textContent = '';
+                    const selo = document.createElement('span');
+                    selo.className = `badge-st ${cor}`;
+                    selo.textContent = rotulo;
+                    status.append(selo);
+                }
+                celula(linha, 'td', r.usuarioValidacaoGup);
+                corpo.querySelector('tbody').append(linha);
+            });
+    }
+
+    async function abrirHistoricoGup(registros) {
+        const modal = modalHistoricoGup();
+        const id = location.pathname.match(/\/(?:Editar|Detalhes)\/(\d+)/i)?.[1] || window.hubForm?.id;
+        modal.querySelector('.modal-title').textContent = 'Histórico de Alterações do GUP · Solicitação' + (id ? ` #${id}` : '');
+        desenharHistoricoGup(registros || await carregarHistoricoGup());
+        bootstrap.Modal.getOrCreateInstance(modal).show();
+    }
+    // Para conferir o layout pelo console enquanto não há API: hubHistoricoGup.abrir([{ ... }])
+    window.hubHistoricoGup = { abrir: abrirHistoricoGup };
 
     // ---------- Pesquisa QSA ----------
     // Preenchida pelo HUB: o asterisco só aparece para quem edita
